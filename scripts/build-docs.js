@@ -6,7 +6,7 @@
  * in `build`.
  *
  * GitHub Pages serves `foo.html` for `/foo`, and `foo/index.html` for `/foo/`. This is why each page of the docs is
- * written as a real HTML file, which can be read without JavaScript. Then the docs app (`docs/app/src`) takes over.
+ * written as two real HTML files, which can be read without JavaScript. Then the docs app (`docs/app/src`) takes over.
  */
 
 const fs = require('fs/promises');
@@ -173,7 +173,7 @@ function getFilesTable(files, version) {
         `<tr><td><a href="${version}/${file.name}">${file.name}</a></td>` +
         `<td>${Math.ceil(file.size / 1024)} KB</td><td><samp>${file.integrity}</samp></td></tr>`
     );
-  return `<h2 id="files">Files of version ${version}</h2>
+  return `<h2 id="hashes">Files and hashes of version ${version}</h2>
 <p>Each file is available at <code>${SITE_URL}${version}/</code>, and the most recent version also at
 <code>${SITE_URL}</code>. If you load a file from this site, use the address with the version, and add the hash as the
 <code>integrity</code> attribute, along with <code>crossorigin="anonymous"</code>.</p>
@@ -232,9 +232,7 @@ async function buildPages(versionInfo, files, landingExamples) {
 
     const depth = pagePath.split('/').length - 1;
     await write(`${pagePath}.html`, renderAt(depth));
-    if (paths.some(other => other.startsWith(pagePath + '/'))) {
-      await write(`${pagePath}/index.html`, renderAt(depth + 1));
-    }
+    await write(`${pagePath}/index.html`, renderAt(depth + 1));
   }
 
   async function buildLandingPage() {

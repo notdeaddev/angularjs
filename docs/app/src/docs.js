@@ -24,13 +24,21 @@ angular
     '$document',
     '$location',
     '$templateCache',
+    '$window',
     'getPage',
     'getPartialPath',
-    function ($document, $location, $templateCache, getPage, getPartialPath) {
+    function ($document, $location, $templateCache, $window, getPage, getPartialPath) {
       var content = angular.element($document[0].getElementById('content'));
+      var page = getPage($location.path());
+
+      // This is 404.html, but there is a page for e.g. `/foo/index/`
+      if (page && $document[0].querySelector('meta[name=robots]')) {
+        $window.location.replace(page.path + $window.location.search + $window.location.hash);
+        page = undefined;
+      }
 
       if (content.length) {
-        $templateCache.put(getPartialPath(getPage($location.path())), content.html());
+        $templateCache.put(getPartialPath(page), content.html());
         content.empty();
       }
     }
