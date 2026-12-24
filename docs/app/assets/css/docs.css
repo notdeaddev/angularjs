@@ -484,6 +484,7 @@ tr.error > td:first-child {
 }
 
 .main-content {
+  overflow-wrap: break-word;
   max-width: 58rem;
   min-height: 80vh;
   padding: 1.5rem 0 4rem;
