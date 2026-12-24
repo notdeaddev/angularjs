@@ -326,6 +326,9 @@ function baseExtend(dst, objs, deep) {
     var keys = Object.keys(obj);
     for (var j = 0, jj = keys.length; j < jj; j++) {
       var key = keys[j];
+      // An own `__proto__` property can only come from e.g. `JSON.parse()`. Assigning it to another object
+      // would replace the prototype of that object.
+      if (key === '__proto__') continue;
       var src = obj[key];
 
       if (deep && isObject(src)) {
@@ -338,10 +341,8 @@ function baseExtend(dst, objs, deep) {
         } else if (isElement(src)) {
           dst[key] = src.clone();
         } else {
-          if (key !== '__proto__') {
-            if (!isObject(dst[key])) dst[key] = isArray(src) ? [] : {};
-            baseExtend(dst[key], [src], true);
-          }
+          if (!isObject(dst[key])) dst[key] = isArray(src) ? [] : {};
+          baseExtend(dst[key], [src], true);
         }
       } else {
         dst[key] = src;
@@ -866,8 +867,7 @@ function arrayRemove(array, value) {
   </example>
  */
 function copy(source, destination, maxDepth) {
-  var stackSource = [];
-  var stackDest = [];
+  var copies = new Map();
   maxDepth = isValidObjectMaxDepth(maxDepth) ? maxDepth : NaN;
 
   if (destination) {
@@ -889,8 +889,7 @@ function copy(source, destination, maxDepth) {
       });
     }
 
-    stackSource.push(source);
-    stackDest.push(destination);
+    copies.set(source, destination);
     return copyRecurse(source, destination, maxDepth);
   }
 
@@ -910,25 +909,30 @@ function copy(source, destination, maxDepth) {
     } else if (isBlankObject(source)) {
       // createMap() fast path --- Safe to avoid hasOwnProperty check because prototype chain is empty
       for (key in source) {
-        destination[key] = copyElement(source[key], maxDepth);
+        copyProperty(source, destination, key, maxDepth);
       }
     } else if (source && typeof source.hasOwnProperty === 'function') {
       // Slow path, which must rely on hasOwnProperty
       for (key in source) {
         if (source.hasOwnProperty(key)) {
-          destination[key] = copyElement(source[key], maxDepth);
+          copyProperty(source, destination, key, maxDepth);
         }
       }
     } else {
       // Slowest path --- hasOwnProperty can't be called as a method
       for (key in source) {
         if (hasOwnProperty.call(source, key)) {
-          destination[key] = copyElement(source[key], maxDepth);
+          copyProperty(source, destination, key, maxDepth);
         }
       }
     }
     setHashKey(destination, h);
     return destination;
+  }
+
+  function copyProperty(source, destination, key, maxDepth) {
+    // See `baseExtend()`
+    if (key !== '__proto__') destination[key] = copyElement(source[key], maxDepth);
   }
 
   function copyElement(source, maxDepth) {
@@ -938,9 +942,8 @@ function copy(source, destination, maxDepth) {
     }
 
     // Already copied values
-    var index = stackSource.indexOf(source);
-    if (index !== -1) {
-      return stackDest[index];
+    if (copies.has(source)) {
+      return copies.get(source);
     }
 
     if (isWindow(source) || isScope(source)) {
@@ -955,8 +958,7 @@ function copy(source, destination, maxDepth) {
       needsRecurse = true;
     }
 
-    stackSource.push(source);
-    stackDest.push(destination);
+    copies.set(source, destination);
 
     return needsRecurse ? copyRecurse(source, destination, maxDepth) : destination;
   }
@@ -993,7 +995,8 @@ function copy(source, destination, maxDepth) {
         return new source.constructor(source.valueOf());
 
       case '[object RegExp]':
-        var re = new RegExp(source.source, source.toString().match(/[^/]*$/)[0]);
+        var reSource = source.toString();
+        var re = new RegExp(source.source, reSource.slice(reSource.lastIndexOf('/') + 1));
         re.lastIndex = source.lastIndex;
         return re;
 

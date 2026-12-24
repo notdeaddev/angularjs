@@ -34,7 +34,7 @@ function shallowClearAndCopy(src, dst) {
   });
 
   for (var key in src) {
-    if (src.hasOwnProperty(key) && !(key.charAt(0) === '$' && key.charAt(1) === '$')) {
+    if (src.hasOwnProperty(key) && !(key.charAt(0) === '$' && key.charAt(1) === '$') && key !== '__proto__') {
       dst[key] = src[key];
     }
   }
@@ -612,6 +612,8 @@ angular
               protocolAndIpv6 = '';
 
             var urlParams = (self.urlParams = Object.create(null));
+            var queryIndex = url.indexOf('?');
+            var query = queryIndex === -1 ? '' : url.slice(queryIndex);
             forEach(url.split(/\W/), function (param) {
               if (param === 'hasOwnProperty') {
                 throw $resourceMinErr('badname', 'hasOwnProperty is not a valid parameter name.');
@@ -622,7 +624,7 @@ angular
                 new RegExp('(^|[^\\\\]):' + param + '(\\W|$)').test(url)
               ) {
                 urlParams[param] = {
-                  isQueryParamValue: new RegExp('\\?.*=:' + param + '(?:\\W|$)').test(url)
+                  isQueryParamValue: new RegExp('=:' + param + '(?:\\W|$)').test(query)
                 };
               }
             });
@@ -660,7 +662,9 @@ angular
 
             // strip trailing slashes and set the url (unless this behavior is specifically disabled)
             if (self.defaults.stripTrailingSlashes) {
-              url = url.replace(/\/+$/, '') || '/';
+              var urlEnd = url.length;
+              while (url.charAt(urlEnd - 1) === '/') urlEnd--;
+              url = url.slice(0, urlEnd) || '/';
             }
 
             // Collapse `/.` if found in the last URL path segment before the query.

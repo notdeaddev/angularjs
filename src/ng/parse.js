@@ -47,6 +47,18 @@ function getStringValue(name) {
   return name + '';
 }
 
+function assertAssignableKey(obj, name, isIntermediate) {
+  // The keys of e.g. `data[key1][key2] = value` can come from untrusted data. They must not be able to reach
+  // the constructor and the prototype that are shared by all objects.
+  if (
+    name === '__proto__' ||
+    (name === 'prototype' && isFunction(obj)) ||
+    (isIntermediate && name === 'constructor' && obj && isFunction(obj[name]) && !hasOwnProperty.call(obj, name))
+  ) {
+    throw $parseMinErr('protokey', "Assigning through the computed property '{0}' is not allowed.", name);
+  }
+}
+
 var OPERATORS = createMap();
 forEach('+ - * / % === !== == != < > <= >= && || ! = |'.split(' '), function (operator) {
   OPERATORS[operator] = true;
@@ -861,9 +873,10 @@ ASTCompiler.prototype = {
       'return fn;';
 
     // eslint-disable-next-line no-new-func
-    var fn = new Function('$filter', 'getStringValue', 'ifDefined', 'plus', fnString)(
+    var fn = new Function('$filter', 'getStringValue', 'assertAssignableKey', 'ifDefined', 'plus', fnString)(
       this.$filter,
       getStringValue,
+      assertAssignableKey,
       ifDefined,
       plusFn
     );
@@ -1033,6 +1046,8 @@ ASTCompiler.prototype = {
                   right = self.nextId();
                   self.recurse(ast.property, right);
                   self.getStringValue(right);
+                  if (create)
+                    self.current().body.push('assertAssignableKey(' + left + ',' + right + ',' + (create !== 1) + ');');
                   if (create && create !== 1) {
                     self.if_(
                       self.not(self.computedMember(left, right)),
@@ -1659,6 +1674,7 @@ ASTInterpreter.prototype = {
       if (lhs != null) {
         rhs = right(scope, locals, assign, inputs);
         rhs = getStringValue(rhs);
+        if (create) assertAssignableKey(lhs, rhs, create !== 1);
         if (create && create !== 1) {
           if (lhs && !lhs[rhs]) {
             lhs[rhs] = {};

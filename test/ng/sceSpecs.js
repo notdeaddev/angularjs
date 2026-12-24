@@ -396,7 +396,7 @@ describe('SCE', function () {
     });
 
     describe('adjustMatcher', function () {
-      /* global adjustMatcher: false */
+      /* global adjustMatcher: false, matchGlob: false */
       it('should rewrite regex into regex and add ^ & $ on either end', function () {
         expect(adjustMatcher(/a.*b/).exec('a.b')).not.toBeNull();
         expect(adjustMatcher(/a.*b/).exec('-a.b-')).toBeNull();
@@ -406,7 +406,7 @@ describe('SCE', function () {
       });
 
       it('should should match * and **', function () {
-        expect(adjustMatcher('*://*.example.com/**').exec('http://www.example.com/path')).not.toBeNull();
+        expect(matchGlob(adjustMatcher('*://*.example.com/**'), 'http://www.example.com/path')).toBe(true);
       });
     });
 

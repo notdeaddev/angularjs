@@ -130,7 +130,10 @@
 angular.module('ngSanitize').filter('linky', [
   '$sanitize',
   function ($sanitize) {
-    var LINKY_URL_REGEXP = /((s?ftp|https?):\/\/|(www\.)|(mailto:)?[A-Za-z0-9._%+-]+@)\S*[^\s.;,(){}<>"\u201d\u2019]/i,
+    // The local part of an e-mail address is limited to 64 characters (RFC 5321). Without a limit, long texts
+    // without a match would take quadratic time.
+    var LINKY_URL_REGEXP =
+        /((s?ftp|https?):\/\/|(www\.)|(mailto:)?[A-Za-z0-9._%+-]{1,64}@)\S*[^\s.;,(){}<>"\u201d\u2019]/i,
       MAILTO_REGEXP = /^mailto:/i;
 
     var linkyMinErr = angular.$$minErr('linky');

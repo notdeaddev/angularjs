@@ -51,24 +51,62 @@ function adjustMatcher(matcher) {
   if (matcher === 'self') {
     return matcher;
   } else if (isString(matcher)) {
-    // Strings match exactly except for 2 wildcards - '*' and '**'.
-    // '*' matches any character except those from the set ':/.?&'.
-    // '**' matches any character (like .* in a RegExp).
-    // More than 2 *'s raises an error as it's ill defined.
+    // Strings are matched by `matchGlob()`. More than 2 *'s raises an error as it's ill defined.
     if (matcher.indexOf('***') > -1) {
       throw $sceMinErr('iwcard', 'Illegal sequence *** in string matcher.  String: {0}', matcher);
     }
-    matcher = escapeForRegexp(matcher)
-      .replace(/\\\*\\\*/g, '.*')
-      .replace(/\\\*/g, '[^:/.?&;]*');
-    return new RegExp('^' + matcher + '$');
+    return matcher;
   } else if (isRegExp(matcher)) {
     // The only other type of matcher allowed is a Regexp.
     // Match entire URL / disallow partial matches.
     // Flags are reset (i.e. no global, ignoreCase or multiline)
-    return new RegExp('^' + matcher.source + '$');
+    // The group is needed for the anchors to apply to all alternatives of e.g. `/a|b/`.
+    return new RegExp('^(?:' + matcher.source + ')$');
   } else {
     throw $sceMinErr('imatcher', 'Matchers may only be "self", string patterns or RegExp objects');
+  }
+}
+
+var WILDCARD_STOP_REGEXP = /[:/.?&;]/;
+var URL_CREDENTIALS_REGEXP = /^([a-z][a-z\d+.-]*:\/\/)[^/?#]*@/i;
+
+/**
+ * Match an entire string against a pattern that can contain 2 wildcards:
+ * - `*` matches zero or more characters except for `:`, `/`, `.`, `?`, `&` and `;`
+ * - `**` matches zero or more characters
+ *
+ * This is not implemented by converting the pattern to a RegExp, because backtracking makes patterns
+ * with several wildcards take polynomial time. Here the time is at most `pattern.length * str.length`.
+ */
+function matchGlob(pattern, str) {
+  var tokens = pattern.match(/\*\*|[\s\S]/g) || [];
+  // `states[i]` is true, if the first `i` tokens match the part of `str` that has been read so far
+  var states = skipWildcards([true]);
+
+  for (var pos = 0; pos < str.length && states.length; pos++) {
+    var char = str.charAt(pos);
+    var nextStates = [];
+
+    for (var i = 0; i < states.length; i++) {
+      if (!states[i] || i === tokens.length) continue;
+
+      if (tokens[i] === '**' || (tokens[i] === '*' && !WILDCARD_STOP_REGEXP.test(char))) {
+        nextStates[i] = true;
+      } else if (tokens[i] === char && char !== '*') {
+        nextStates[i + 1] = true;
+      }
+    }
+    states = skipWildcards(nextStates);
+  }
+
+  return !!states[tokens.length];
+
+  // Wildcards can match nothing
+  function skipWildcards(states) {
+    for (var i = 0; i < states.length; i++) {
+      if (states[i] && (tokens[i] === '*' || tokens[i] === '**')) states[i + 1] = true;
+    }
+    return states;
   }
 }
 
@@ -298,10 +336,12 @@ function $SceDelegateProvider() {
       function matchUrl(matcher, parsedUrl) {
         if (matcher === 'self') {
           return urlIsSameOrigin(parsedUrl) || urlIsSameOriginAsBaseUrl(parsedUrl);
-        } else {
-          // definitely a regex.  See adjustMatchers()
-          return !!matcher.exec(parsedUrl.href);
         }
+        // Ignore credentials (`https://user:password@host/`). They do not change what is loaded, but they could
+        // make a URL look like it belongs to a trusted host, or hide that it belongs to a banned one.
+        var href = parsedUrl.href.replace(URL_CREDENTIALS_REGEXP, '$1');
+        // If it is not a string, it is definitely a regex.  See adjustMatchers()
+        return isString(matcher) ? matchGlob(matcher, href) : matcher.test(href);
       }
 
       function isResourceUrlAllowedByPolicy(url) {

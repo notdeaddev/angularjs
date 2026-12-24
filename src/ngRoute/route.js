@@ -602,7 +602,7 @@ function $RouteProvider() {
 
         if (!route.regexp) return null;
 
-        var m = route.regexp.exec(on);
+        var m = route.$$exec(on);
         if (!m) return null;
 
         for (var i = 1, len = m.length; i < len; ++i) {

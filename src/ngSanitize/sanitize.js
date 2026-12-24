@@ -415,6 +415,12 @@ function $SanitizeProvider() {
 
   var validAttrs = extend({}, uriAttrs, svgAttrs, htmlAttrs);
 
+  // SVG attributes that can load a document with `url(...)`. Only references to elements of the same
+  // document, e.g. `url(#gradient) red`, are safe. A backslash could be used to hide the function name.
+  var svgReferenceAttrs = stringToMap('fill,stroke,marker-start,marker-mid,marker-end');
+  var EXTERNAL_REFERENCE_REGEXP = /url|src|\\/i;
+  var LOCAL_REFERENCE_REGEXP = /^\s*url\(\s*["']?#[\w:.-]+["']?\s*\)\s*(?:#?\w+\s*)?$/i;
+
   function stringToMap(str, lowercaseKeys) {
     return arrayToMap(str.split(','), lowercaseKeys);
   }
@@ -524,7 +530,7 @@ function $SanitizeProvider() {
     while (node) {
       switch (node.nodeType) {
         case 1: // ELEMENT_NODE
-          handler.start(node.nodeName.toLowerCase(), attrToMap(node.attributes));
+          handler.start(node.nodeName.toLowerCase(), attrToMap(node));
           break;
         case 3: // TEXT NODE
           handler.chars(node.textContent);
@@ -556,12 +562,12 @@ function $SanitizeProvider() {
     }
   }
 
-  function attrToMap(attrs) {
+  function attrToMap(node) {
     var map = {};
-    for (var i = 0, ii = attrs.length; i < ii; i++) {
-      var attr = attrs[i];
-      map[attr.name] = attr.value;
-    }
+    // Do not use `node.attributes`, because accessing its items takes quadratic time
+    forEach(node.getAttributeNames(), function (name) {
+      map[name] = node.getAttribute(name);
+    });
     return map;
   }
 
@@ -611,8 +617,17 @@ function $SanitizeProvider() {
           out(tag);
           forEach(attrs, function (value, key) {
             var lkey = lowercase(key);
-            var isImage = (tag === 'img' && lkey === 'src') || lkey === 'background';
-            if (validAttrs[lkey] === true && (uriAttrs[lkey] !== true || uriValidator(value, isImage))) {
+            var isImage =
+              (tag === 'img' && lkey === 'src') ||
+              (tag === 'image' && (lkey === 'href' || lkey === 'xlink:href')) ||
+              lkey === 'background';
+            if (
+              validAttrs[lkey] === true &&
+              (uriAttrs[lkey] !== true || uriValidator(value, isImage)) &&
+              (svgReferenceAttrs[lkey] !== true ||
+                !EXTERNAL_REFERENCE_REGEXP.test(value) ||
+                LOCAL_REFERENCE_REGEXP.test(value))
+            ) {
               out(' ');
               out(key);
               out('="');

@@ -1,0 +1,18 @@
+@ngdoc error
+@name $parse:protokey
+@fullName Assigning Through a Prototype
+@description
+
+This error occurs when an expression assigns a value, and one of the computed keys (`object[key]`) on the left side is
+`__proto__`, or leads to the constructor or prototype of an object.
+
+```
+<input ng-model="data[field.group][field.name]">
+```
+
+If `field` comes from untrusted data, then a `group` of `__proto__` would change `Object.prototype`, which means that
+the value would appear on every object of the application. This is called prototype pollution.
+
+To resolve this error, validate the keys before you use them, or store the values in an object without a prototype
+(`Object.create(null)`) and with other key names. Keys that are written literally in the expression, e.g.
+`data.constructor.prototype.x = 1`, are not checked, because expressions are trusted code.
