@@ -158,7 +158,7 @@ the parameters in the function declaration.
 ### Implicit Annotation
 
 <div class="alert alert-danger">
-**Careful:** If you plan to [minify](http://en.wikipedia.org/wiki/Minification_(programming&#41;)
+**Careful:** If you plan to [minify](https://en.wikipedia.org/wiki/Minification_(programming&#41;)
 your code, your service names will get renamed and break your app.
 </div>
 
@@ -181,8 +181,9 @@ function parameters. You can also freely reorder dependencies.
 However this method will not work with JavaScript minifiers/obfuscators because of how they
 rename parameters.
 
-Tools like [ng-annotate](https://github.com/olov/ng-annotate) let you use implicit dependency
-annotations in your app and automatically add inline array annotations prior to minifying.
+Tools like [babel-plugin-angularjs-annotate](https://github.com/schmod/babel-plugin-angularjs-annotate) let
+you use implicit dependency annotations in your app and automatically add inline array annotations prior to
+minifying.
 If you decide to take this approach, you probably want to use `ng-strict-di`.
 
 Because of these caveats, we recommend avoiding this style of annotation.
@@ -217,7 +218,8 @@ angular.module('myApp', [])
 ```
 
 When the `willBreak` service is instantiated, AngularJS will throw an error because of strict mode.
-This is useful when using a tool like [ng-annotate](https://github.com/olov/ng-annotate) to
+This is useful when using a tool like
+[babel-plugin-angularjs-annotate](https://github.com/schmod/babel-plugin-angularjs-annotate) to
 ensure that all of your application components have annotations.
 
 If you're using manual bootstrapping, you can also use strict DI by providing `strictDi: true` in
@@ -236,8 +238,8 @@ angular.bootstrap(document, ['myApp'], {
 This section motivates and explains AngularJS's use of DI. For how to use DI, see above.
 
 For in-depth discussion about DI, see
-[Dependency Injection](http://en.wikipedia.org/wiki/Dependency_injection) at Wikipedia,
-[Inversion of Control](http://martinfowler.com/articles/injection.html) by Martin Fowler,
+[Dependency Injection](https://en.wikipedia.org/wiki/Dependency_injection) at Wikipedia,
+[Inversion of Control](https://martinfowler.com/articles/injection.html) by Martin Fowler,
 or read about DI in your favorite software design pattern book.
 
 There are only three ways a component (object or function) can get a hold of its dependencies:
@@ -274,7 +276,7 @@ code that constructs `SomeClass`.
 
 To manage the responsibility of dependency creation, each AngularJS application has an {@link
 angular.injector injector}. The injector is a
-[service locator](http://en.wikipedia.org/wiki/Service_locator_pattern) that is responsible for
+[service locator](https://en.wikipedia.org/wiki/Service_locator_pattern) that is responsible for
 construction and lookup of dependencies.
 
 Here is an example of using the injector service:
@@ -312,7 +314,7 @@ var greeter = injector.get('greeter');
 
 Asking for dependencies solves the issue of hard coding, but it also means that the injector needs
 to be passed throughout the application. Passing the injector breaks the
-[Law of Demeter](http://en.wikipedia.org/wiki/Law_of_Demeter). To remedy this, we use a declarative
+[Law of Demeter](https://en.wikipedia.org/wiki/Law_of_Demeter). To remedy this, we use a declarative
 notation in our HTML templates, to hand the responsibility of creating components over to the
 injector, as in this example:
 
@@ -346,5 +348,5 @@ having to deal with the injector. This setup does not break the Law of Demeter.
 
 <div class="alert alert-info">
 **Note:** AngularJS uses
-[**constructor injection**](http://misko.hevery.com/2009/02/19/constructor-injection-vs-setter-injection/).
+[**constructor injection**](https://web.archive.org/web/20181019025756/http://misko.hevery.com/2009/02/19/constructor-injection-vs-setter-injection/).
 </div>

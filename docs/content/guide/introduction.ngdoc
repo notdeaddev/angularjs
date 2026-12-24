@@ -49,7 +49,6 @@ is just a starting point you can easily change. AngularJS comes with the followi
   * Everything you need to build a CRUD app in a cohesive set: Data-binding, basic templating
     directives, form validation, routing, deep-linking, reusable components and dependency injection.
   * Testability story: Unit-testing, end-to-end testing, mocks and test harnesses.
-  * Seed application with directory layout and test scripts as a starting point.
 
 
 ## AngularJS's sweet spot

@@ -35,7 +35,7 @@ When AngularJS {@link guide/bootstrap bootstraps} your application, the
 For AngularJS, "compilation" means attaching directives to the HTML to make it interactive.
 The reason we use the term "compile" is that the recursive process of attaching directives
 mirrors the process of compiling source code in
-[compiled programming languages](http://en.wikipedia.org/wiki/Compiled_languages).
+[compiled programming languages](https://en.wikipedia.org/wiki/Compiled_languages).
 </div>
 
 
@@ -69,7 +69,7 @@ And the following `<person>` element **matches** the `person` directive:
 
 AngularJS **normalizes** an element's tag and attribute name to determine which elements match which
 directives. We typically refer to directives by their case-sensitive
-[camelCase](http://en.wikipedia.org/wiki/CamelCase) **normalized** name (e.g. `ngModel`).
+[camelCase](https://en.wikipedia.org/wiki/CamelCase) **normalized** name (e.g. `ngModel`).
 However, since HTML is case-insensitive, we refer to directives in the DOM by lower-case
 forms, typically using [dash-delimited](https://en.wikipedia.org/wiki/Letter_case#Special_case_styles)
 attributes on DOM elements (e.g. `ng-model`).
