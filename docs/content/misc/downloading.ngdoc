@@ -39,7 +39,15 @@ automatically:
 }
 ```
 
-All AngularJS packages must have **exactly the same version**. Then read
+All AngularJS packages must have **exactly the same version**.
+
+Some third-party modules depend on `angular` themselves. npm gives them the package above, but Yarn and pnpm can install
+the original one next to it. Check with `yarn why angular` or `pnpm why angular`, and replace it for all the modules with
+`"angular": "npm:@notdeaddev/angular@~1.9.0"` in the
+[`resolutions`](https://classic.yarnpkg.com/en/docs/selective-version-resolutions/) of Yarn, or in the
+[`overrides`](https://pnpm.io/settings) of pnpm.
+
+Then read
 {@link guide/migration Migrating from Previous Versions}.
 
 ## Starting a new application

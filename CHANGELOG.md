@@ -1,6 +1,6 @@
 <a name="1.9.0"></a>
 
-# 1.9.0 undead-resurrection (unreleased)
+# 1.9.0 undead-resurrection (2026-12-24)
 
 First release of the independent, community-maintained continuation of AngularJS, based on AngularJS 1.8.3. This
 project is not affiliated with Google.
@@ -53,6 +53,8 @@ Similar problems without a CVE are fixed, too:
 - **$sce:** all alternatives of a RegExp in the resource URL lists have to match the complete URL. Credentials, and the
   trailing dot of the host name, are ignored. A pattern that starts with a wildcard, except for `**`, does not trust
   `javascript:` and `data:` URLs.
+- **$sanitize:** the SVG attributes `fill`, `stroke` and `marker-*` can only refer to elements of the same document.
+- **$compile:** the text of `<script>` in `ng-prop-text` has to be trusted, and `poster` and `background` are sanitized.
 - **number, currency:** show at most 100 fraction digits.
 - **form:** a form is not published on the scope, if its interpolated name is not a plain path. `__proto__` is not a
   valid name for forms, controls, directives, services and modules.
