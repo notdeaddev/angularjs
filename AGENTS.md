@@ -101,7 +101,7 @@ Examples:
 - **Coverage**: Maintain or improve coverage. If the repo defines thresholds, they must stay green.
 - **Unit tests**: `npm test` builds AngularJS and runs all the suites in a headless browser, with jqLite and with several versions of jQuery. Run one suite with, for example, `npm run test:jqlite`. Set `TEST_BROWSER=firefox` to use Firefox.
 - **End-to-end tests**: `npm run test:e2e` runs Playwright. Run `npm run docs` before, because the tests of the examples are extracted from the docs.
-- **Both browsers**: The specs must pass in Chromium and in Firefox, as CI runs them.
+- **Browsers**: CI runs the unit specs in Chromium and in Firefox, and the end-to-end tests in Chromium.
 
 ---
 
