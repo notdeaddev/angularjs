@@ -50,7 +50,7 @@
     "jasmine": "^7.1.0",
     "jasmine-browser-runner": "^5.1.0",
     "jasmine-core": "^7.1.0",
-    "jquery": "^3.8.0",
+    "jquery": "^4.1.0",
     "jquery-2.1": "npm:jquery@2.1.4",
     "jquery-2.2": "npm:jquery@2.2.4",
     "lodash": "^4.18.1",
