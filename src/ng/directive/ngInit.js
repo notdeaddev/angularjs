@@ -52,13 +52,13 @@
      </div>
    </div>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should alias index positions', function() {
-         var elements = element.all(by.css('.example-init'));
-         expect(elements.get(0).getText()).toBe('list[ 0 ][ 0 ] = a;');
-         expect(elements.get(1).getText()).toBe('list[ 0 ][ 1 ] = b;');
-         expect(elements.get(2).getText()).toBe('list[ 1 ][ 0 ] = c;');
-         expect(elements.get(3).getText()).toBe('list[ 1 ][ 1 ] = d;');
+     <file name="e2e.spec.js" type="e2e">
+       test('should alias index positions', async ({ page }) => {
+         const elements = page.locator('.example-init');
+         await expect(elements.first()).toHaveText('list[ 0 ][ 0 ] = a;');
+         await expect(elements.nth(1)).toHaveText('list[ 0 ][ 1 ] = b;');
+         await expect(elements.nth(2)).toHaveText('list[ 1 ][ 0 ] = c;');
+         await expect(elements.nth(3)).toHaveText('list[ 1 ][ 1 ] = d;');
        });
      </file>
    </example>

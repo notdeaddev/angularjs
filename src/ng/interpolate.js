@@ -52,9 +52,11 @@ $interpolateMinErr.interr = function (text, err) {
     //demo.label//
 </div>
 </file>
-<file name="protractor.js" type="protractor">
-  it('should interpolate binding with custom symbols', function() {
-    expect(element(by.binding('demo.label')).getText()).toBe('This binding is brought you by // interpolation symbols.');
+<file name="e2e.spec.js" type="e2e">
+  test('should interpolate binding with custom symbols', async ({ page }) => {
+    await expect(page.locator('[ng-controller]')).toHaveText(
+      'This binding is brought you by // interpolation symbols.'
+    );
   });
 </file>
 </example>

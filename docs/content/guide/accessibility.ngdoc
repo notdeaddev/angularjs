@@ -159,32 +159,36 @@ attributes (if they have not been explicitly specified by the developer):
       content: '\2611';
     }
   </file>
-  <file name="protractor.js" type="protractor">
-    var checkbox = element(by.css('custom-checkbox'));
-    var checkedCheckbox = element(by.css('custom-checkbox.checked'));
+  <file name="e2e.spec.js" type="e2e">
+    let checkbox, checkedCheckbox;
 
-    it('should have the `checked` class only when checked', function() {
-      expect(checkbox.isPresent()).toBe(true);
-      expect(checkedCheckbox.isPresent()).toBe(false);
-
-      checkbox.click();
-      expect(checkedCheckbox.isPresent()).toBe(true);
-
-      checkbox.click();
-      expect(checkedCheckbox.isPresent()).toBe(false);
+    test.beforeEach(({ page }) => {
+      checkbox = page.locator('custom-checkbox');
+      checkedCheckbox = page.locator('custom-checkbox.checked');
     });
 
-    it('should have the `aria-checked` attribute set to the appropriate value', function() {
-      expect(checkedCheckbox.isPresent()).toBe(false);
-      expect(checkbox.getAttribute('aria-checked')).toBe('false');
+    test('should have the `checked` class only when checked', async () => {
+      await expect(checkbox).toHaveCount(1);
+      await expect(checkedCheckbox).toHaveCount(0);
 
-      checkbox.click();
-      expect(checkedCheckbox.isPresent()).toBe(true);
-      expect(checkbox.getAttribute('aria-checked')).toBe('true');
+      await checkbox.click();
+      await expect(checkedCheckbox).toHaveCount(1);
 
-      checkbox.click();
-      expect(checkedCheckbox.isPresent()).toBe(false);
-      expect(checkbox.getAttribute('aria-checked')).toBe('false');
+      await checkbox.click();
+      await expect(checkedCheckbox).toHaveCount(0);
+    });
+
+    test('should have the `aria-checked` attribute set to the appropriate value', async () => {
+      await expect(checkedCheckbox).toHaveCount(0);
+      await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+
+      await checkbox.click();
+      await expect(checkedCheckbox).toHaveCount(1);
+      await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+
+      await checkbox.click();
+      await expect(checkedCheckbox).toHaveCount(0);
+      await expect(checkbox).toHaveAttribute('aria-checked', 'false');
     });
   </file>
 </example>

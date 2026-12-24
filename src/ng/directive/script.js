@@ -25,10 +25,10 @@
       <a ng-click="currentTpl='/tpl.html'" id="tpl-link">Load inlined template</a>
       <div id="tpl-content" ng-include src="currentTpl"></div>
     </file>
-    <file name="protractor.js" type="protractor">
-      it('should load template defined inside script tag', function() {
-        element(by.css('#tpl-link')).click();
-        expect(element(by.css('#tpl-content')).getText()).toMatch(/Content of the template/);
+    <file name="e2e.spec.js" type="e2e">
+      test('should load template defined inside script tag', async ({ page }) => {
+        await page.locator('#tpl-link').click();
+        await expect(page.locator('#tpl-content')).toHaveText(/Content of the template/);
       });
     </file>
   </example>

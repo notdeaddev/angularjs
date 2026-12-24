@@ -98,15 +98,10 @@ For example, the following forms are all equivalent and match the {@link ngBind}
         $scope.name = 'Max Karl Ernst Ludwig Planck (April 23, 1858 – October 4, 1947)';
       }]);
   </file>
-  <file name="protractor.js" type="protractor">
-    it('should show off bindings', function() {
-      var containerElm = element(by.css('div[ng-controller="Controller"]'));
-      var nameBindings = containerElm.all(by.binding('name'));
-
-      expect(nameBindings.count()).toBe(5);
-      nameBindings.each(function(elem) {
-        expect(elem.getText()).toEqual('Max Karl Ernst Ludwig Planck (April 23, 1858 – October 4, 1947)');
-      });
+  <file name="e2e.spec.js" type="e2e">
+    test('should show off bindings', async ({ page }) => {
+      const name = 'Max Karl Ernst Ludwig Planck (April 23, 1858 – October 4, 1947)';
+      await expect(page.locator('span')).toHaveText(Array(5).fill(name));
     });
   </file>
 </example>

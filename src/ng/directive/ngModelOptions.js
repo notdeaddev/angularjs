@@ -217,26 +217,30 @@ defaultModelOptions = new ModelOptions({
  *         };
  *       }]);
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *     var model = element(by.binding('user.name'));
- *     var input = element(by.model('user.name'));
- *     var other = element(by.model('user.data'));
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let model, input, other;
  *
- *     it('should allow custom events', function() {
- *       input.sendKeys(' hello');
- *       input.click();
- *       expect(model.getText()).toEqual('say');
- *       other.click();
- *       expect(model.getText()).toEqual('say hello');
+ *     test.beforeEach(({ page }) => {
+ *       model = page.locator('[ng-bind="user.name"]');
+ *       input = page.getByLabel('Name:');
+ *       other = page.getByLabel('Other data:');
  *     });
  *
- *     it('should $rollbackViewValue when model changes', function() {
- *       input.sendKeys(' hello');
- *       expect(input.getAttribute('value')).toEqual('say hello');
- *       input.sendKeys(protractor.Key.ESCAPE);
- *       expect(input.getAttribute('value')).toEqual('say');
- *       other.click();
- *       expect(model.getText()).toEqual('say');
+ *     test('should allow custom events', async () => {
+ *       await input.fill('say hello');
+ *       await input.click();
+ *       await expect(model).toHaveText('say');
+ *       await other.click();
+ *       await expect(model).toHaveText('say hello');
+ *     });
+ *
+ *     test('should $rollbackViewValue when model changes', async () => {
+ *       await input.fill('say hello');
+ *       await expect(input).toHaveValue('say hello');
+ *       await input.press('Escape');
+ *       await expect(input).toHaveValue('say');
+ *       await other.click();
+ *       await expect(model).toHaveText('say');
  *     });
  *   </file>
  * </example>

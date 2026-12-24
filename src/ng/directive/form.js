@@ -522,25 +522,24 @@ addSetValidityMethod({
          <code>myForm.$error.required = {{!!myForm.$error.required}}</code><br>
         </form>
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should initialize to model', function() {
-          var userType = element(by.binding('userType'));
-          var valid = element(by.binding('myForm.input.$valid'));
+      <file name="e2e.spec.js" type="e2e">
+        test('should initialize to model', async ({ page }) => {
+          const userType = page.getByText('userType =');
+          const valid = page.getByText('myForm.input.$valid =');
 
-          expect(userType.getText()).toContain('guest');
-          expect(valid.getText()).toContain('true');
+          await expect(userType).toContainText('guest');
+          await expect(valid).toContainText('true');
         });
 
-        it('should be invalid if empty', function() {
-          var userType = element(by.binding('userType'));
-          var valid = element(by.binding('myForm.input.$valid'));
-          var userInput = element(by.model('userType'));
+        test('should be invalid if empty', async ({ page }) => {
+          const userType = page.getByText('userType =');
+          const valid = page.getByText('myForm.input.$valid =');
+          const userInput = page.locator('[ng-model="userType"]');
 
-          userInput.clear();
-          userInput.sendKeys('');
+          await userInput.fill('');
 
-          expect(userType.getText()).toEqual('userType =');
-          expect(valid.getText()).toContain('false');
+          await expect(userType).toHaveText('userType =');
+          await expect(valid).toContainText('false');
         });
       </file>
     </example>

@@ -41,12 +41,10 @@
         <div id="template1" ng-cloak>{{ 'hello' }}</div>
         <div id="template2" class="ng-cloak">{{ 'world' }}</div>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should remove the template directive and css class', function() {
-         expect($('#template1').getAttribute('ng-cloak')).
-           toBeNull();
-         expect($('#template2').getAttribute('ng-cloak')).
-           toBeNull();
+     <file name="e2e.spec.js" type="e2e">
+       test('should remove the template directive and css class', async ({ page }) => {
+         await expect(page.locator('#template1')).not.toHaveAttribute('ng-cloak');
+         await expect(page.locator('#template2')).not.toHaveAttribute('ng-cloak');
        });
      </file>
    </example>

@@ -24,11 +24,11 @@
         count: {{count}}
       </span>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-click', function() {
-         expect(element(by.binding('count')).getText()).toMatch('0');
-         element(by.css('button')).click();
-         expect(element(by.binding('count')).getText()).toMatch('1');
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-click', async ({ page }) => {
+         await expect(page.getByText('count:')).toContainText('0');
+         await page.locator('button').click();
+         await expect(page.getByText('count:')).toContainText('1');
        });
      </file>
    </example>
@@ -388,19 +388,20 @@ function createEventDirective($parse, $rootScope, $exceptionHandler, directiveNa
         <pre>list={{list}}</pre>
       </form>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-submit', function() {
-         expect(element(by.binding('list')).getText()).toBe('list=[]');
-         element(by.css('#submit')).click();
-         expect(element(by.binding('list')).getText()).toContain('hello');
-         expect(element(by.model('text')).getAttribute('value')).toBe('');
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-submit', async ({ page }) => {
+         await expect(page.getByText('list=')).toHaveText('list=[]');
+         await page.locator('#submit').click();
+         await expect(page.getByText('list=')).toContainText('hello');
+         await expect(page.locator('[ng-model="text"]')).toHaveValue('');
        });
-       it('should ignore empty strings', function() {
-         expect(element(by.binding('list')).getText()).toBe('list=[]');
-         element(by.css('#submit')).click();
-         element(by.css('#submit')).click();
-         expect(element(by.binding('list')).getText()).toContain('hello');
-        });
+
+       test('should ignore empty strings', async ({ page }) => {
+         await expect(page.getByText('list=')).toHaveText('list=[]');
+         await page.locator('#submit').click();
+         await page.locator('#submit').click();
+         await expect(page.getByText('list=')).toContainText('hello');
+       });
      </file>
    </example>
  */

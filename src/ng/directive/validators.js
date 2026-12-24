@@ -47,18 +47,22 @@
  *       </form>
  *     </div>
  *   </file>
- *   <file name="protractor.js" type="protractor">
-       var required = element(by.binding('form.input.$error.required'));
-       var model = element(by.binding('model'));
-       var input = element(by.id('input'));
-
-       it('should set the required error', function() {
-         expect(required.getText()).toContain('true');
-
-         input.sendKeys('123');
-         expect(required.getText()).not.toContain('true');
-         expect(model.getText()).toContain('123');
-       });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let required, model, input;
+ *
+ *     test.beforeEach(({ page }) => {
+ *       required = page.locator('code').first();
+ *       model = page.locator('code').last();
+ *       input = page.locator('#input');
+ *     });
+ *
+ *     test('should set the required error', async () => {
+ *       await expect(required).toContainText('true');
+ *
+ *       await input.fill('123');
+ *       await expect(required).not.toContainText('true');
+ *       await expect(model).toContainText('123');
+ *     });
  *   </file>
  * </example>
  */
@@ -159,19 +163,21 @@ var requiredDirective = [
  *       </form>
  *     </div>
  *   </file>
- *   <file name="protractor.js" type="protractor">
-       var model = element(by.binding('model'));
-       var input = element(by.id('input'));
-
-       it('should validate the input with the default pattern', function() {
-         input.sendKeys('aaa');
-         expect(model.getText()).not.toContain('aaa');
-
-         input.clear().then(function() {
-           input.sendKeys('123');
-           expect(model.getText()).toContain('123');
-         });
-       });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let model, input;
+ *
+ *     test.beforeEach(({ page }) => {
+ *       model = page.locator('code').last();
+ *       input = page.locator('#input');
+ *     });
+ *
+ *     test('should validate the input with the default pattern', async () => {
+ *       await input.fill('aaa');
+ *       await expect(model).not.toContainText('aaa');
+ *
+ *       await input.fill('123');
+ *       await expect(model).toContainText('123');
+ *     });
  *   </file>
  * </example>
  */
@@ -288,19 +294,21 @@ var patternDirective = [
  *       </form>
  *     </div>
  *   </file>
- *   <file name="protractor.js" type="protractor">
-       var model = element(by.binding('model'));
-       var input = element(by.id('input'));
-
-       it('should validate the input with the default maxlength', function() {
-         input.sendKeys('abcdef');
-         expect(model.getText()).not.toContain('abcdef');
-
-         input.clear().then(function() {
-           input.sendKeys('abcde');
-           expect(model.getText()).toContain('abcde');
-         });
-       });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let model, input;
+ *
+ *     test.beforeEach(({ page }) => {
+ *       model = page.locator('code').last();
+ *       input = page.locator('#input');
+ *     });
+ *
+ *     test('should validate the input with the default maxlength', async () => {
+ *       await input.fill('abcdef');
+ *       await expect(model).not.toContainText('abcdef');
+ *
+ *       await input.fill('abcde');
+ *       await expect(model).toContainText('abcde');
+ *     });
  *   </file>
  * </example>
  */
@@ -386,17 +394,21 @@ var maxlengthDirective = [
  *       </form>
  *     </div>
  *   </file>
- *   <file name="protractor.js" type="protractor">
-       var model = element(by.binding('model'));
-       var input = element(by.id('input'));
-
-       it('should validate the input with the default minlength', function() {
-         input.sendKeys('ab');
-         expect(model.getText()).not.toContain('ab');
-
-         input.sendKeys('abc');
-         expect(model.getText()).toContain('abc');
-       });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let model, input;
+ *
+ *     test.beforeEach(({ page }) => {
+ *       model = page.locator('code').last();
+ *       input = page.locator('#input');
+ *     });
+ *
+ *     test('should validate the input with the default minlength', async () => {
+ *       await input.fill('ab');
+ *       await expect(model).not.toContainText('ab');
+ *
+ *       await input.fill('abc');
+ *       await expect(model).toContainText('abc');
+ *     });
  *   </file>
  * </example>
  */

@@ -516,51 +516,48 @@ In these examples we use `<base href="/base/index.html" />`. The inputs represen
     });
   </file>
 
-  <file name="protractor.js" type="protractor">
+  <file name="e2e.spec.js" type="e2e">
+    async function expectLocation(page, url, parts) {
+      await expect(page.locator('#addressBar')).toHaveValue(url);
+      for (const [name, value] of Object.entries(parts)) {
+        await expect(page.locator(`[ng-bind="$location.${name}()"]`)).toHaveText(value);
+      }
+    }
 
-    var addressBar = element(by.css("#addressBar")),
-        url = 'http://www.example.com/base/path?a=b#h';
-
-
-    it("should show fake browser info on load", function() {
-      expect(addressBar.getAttribute('value')).toBe(url);
-
-      expect(element(by.binding('$location.protocol()')).getText()).toBe('http');
-      expect(element(by.binding('$location.host()')).getText()).toBe('www.example.com');
-      expect(element(by.binding('$location.port()')).getText()).toBe('80');
-      expect(element(by.binding('$location.path()')).getText()).toBe('/path');
-      expect(element(by.binding('$location.search()')).getText()).toBe('{"a":"b"}');
-      expect(element(by.binding('$location.hash()')).getText()).toBe('h');
-
+    test('should show fake browser info on load', async ({ page }) => {
+      await expectLocation(page, 'http://www.example.com/base/path?a=b#h', {
+        protocol: 'http',
+        host: 'www.example.com',
+        port: '80',
+        path: '/path',
+        search: '{"a":"b"}',
+        hash: 'h'
+      });
     });
 
-    it("should change $location accordingly", function() {
-      var navigation = element.all(by.css("#navigation a"));
+    test('should change $location accordingly', async ({ page }) => {
+      const navigation = page.locator('#navigation a');
 
-      navigation.get(0).click();
+      await navigation.nth(0).click();
+      await expectLocation(page, 'http://www.example.com/base/first?a=b', {
+        protocol: 'http',
+        host: 'www.example.com',
+        port: '80',
+        path: '/first',
+        search: '{"a":"b"}',
+        hash: ''
+      });
 
-      expect(addressBar.getAttribute('value')).toBe("http://www.example.com/base/first?a=b");
-
-      expect(element(by.binding('$location.protocol()')).getText()).toBe('http');
-      expect(element(by.binding('$location.host()')).getText()).toBe('www.example.com');
-      expect(element(by.binding('$location.port()')).getText()).toBe('80');
-      expect(element(by.binding('$location.path()')).getText()).toBe('/first');
-      expect(element(by.binding('$location.search()')).getText()).toBe('{"a":"b"}');
-      expect(element(by.binding('$location.hash()')).getText()).toBe('');
-
-
-      navigation.get(1).click();
-
-      expect(addressBar.getAttribute('value')).toBe("http://www.example.com/base/sec/ond?flag#hash");
-
-      expect(element(by.binding('$location.protocol()')).getText()).toBe('http');
-      expect(element(by.binding('$location.host()')).getText()).toBe('www.example.com');
-      expect(element(by.binding('$location.port()')).getText()).toBe('80');
-      expect(element(by.binding('$location.path()')).getText()).toBe('/sec/ond');
-      expect(element(by.binding('$location.search()')).getText()).toBe('{"flag":true}');
-      expect(element(by.binding('$location.hash()')).getText()).toBe('hash');
+      await navigation.nth(1).click();
+      await expectLocation(page, 'http://www.example.com/base/sec/ond?flag#hash', {
+        protocol: 'http',
+        host: 'www.example.com',
+        port: '80',
+        path: '/sec/ond',
+        search: '{"flag":true}',
+        hash: 'hash'
+      });
     });
-
   </file>
 
 </example>
@@ -670,49 +667,47 @@ In these examples we use `<base href="/base/index.html" />`. The inputs represen
     });
   </file>
 
-  <file name="protractor.js" type="protractor">
+  <file name="e2e.spec.js" type="e2e">
+    async function expectLocation(page, url, parts) {
+      await expect(page.locator('#addressBar')).toHaveValue(url);
+      for (const [name, value] of Object.entries(parts)) {
+        await expect(page.locator(`[ng-bind="$location.${name}()"]`)).toHaveText(value);
+      }
+    }
 
-    var addressBar = element(by.css("#addressBar")),
-         url = 'http://www.example.com/base/index.html#!/path?a=b#h';
-
-    it("should show fake browser info on load", function() {
-      expect(addressBar.getAttribute('value')).toBe(url);
-
-      expect(element(by.binding('$location.protocol()')).getText()).toBe('http');
-      expect(element(by.binding('$location.host()')).getText()).toBe('www.example.com');
-      expect(element(by.binding('$location.port()')).getText()).toBe('80');
-      expect(element(by.binding('$location.path()')).getText()).toBe('/path');
-      expect(element(by.binding('$location.search()')).getText()).toBe('{"a":"b"}');
-      expect(element(by.binding('$location.hash()')).getText()).toBe('h');
-
+    test('should show fake browser info on load', async ({ page }) => {
+      await expectLocation(page, 'http://www.example.com/base/index.html#!/path?a=b#h', {
+        protocol: 'http',
+        host: 'www.example.com',
+        port: '80',
+        path: '/path',
+        search: '{"a":"b"}',
+        hash: 'h'
+      });
     });
 
-    it("should change $location accordingly", function() {
-      var navigation = element.all(by.css("#navigation a"));
+    test('should change $location accordingly', async ({ page }) => {
+      const navigation = page.locator('#navigation a');
 
-      navigation.get(0).click();
+      await navigation.nth(0).click();
+      await expectLocation(page, 'http://www.example.com/base/index.html#!/first?a=b', {
+        protocol: 'http',
+        host: 'www.example.com',
+        port: '80',
+        path: '/first',
+        search: '{"a":"b"}',
+        hash: ''
+      });
 
-      expect(addressBar.getAttribute('value')).toBe("http://www.example.com/base/index.html#!/first?a=b");
-
-      expect(element(by.binding('$location.protocol()')).getText()).toBe('http');
-      expect(element(by.binding('$location.host()')).getText()).toBe('www.example.com');
-      expect(element(by.binding('$location.port()')).getText()).toBe('80');
-      expect(element(by.binding('$location.path()')).getText()).toBe('/first');
-      expect(element(by.binding('$location.search()')).getText()).toBe('{"a":"b"}');
-      expect(element(by.binding('$location.hash()')).getText()).toBe('');
-
-
-      navigation.get(1).click();
-
-      expect(addressBar.getAttribute('value')).toBe("http://www.example.com/base/index.html#!/sec/ond?flag#hash");
-
-      expect(element(by.binding('$location.protocol()')).getText()).toBe('http');
-      expect(element(by.binding('$location.host()')).getText()).toBe('www.example.com');
-      expect(element(by.binding('$location.port()')).getText()).toBe('80');
-      expect(element(by.binding('$location.path()')).getText()).toBe('/sec/ond');
-      expect(element(by.binding('$location.search()')).getText()).toBe('{"flag":true}');
-      expect(element(by.binding('$location.hash()')).getText()).toBe('hash');
-
+      await navigation.nth(1).click();
+      await expectLocation(page, 'http://www.example.com/base/index.html#!/sec/ond?flag#hash', {
+        protocol: 'http',
+        host: 'www.example.com',
+        port: '80',
+        path: '/sec/ond',
+        search: '{"flag":true}',
+        hash: 'hash'
+      });
     });
   </file>
 

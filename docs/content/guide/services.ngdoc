@@ -60,10 +60,9 @@ subsystem takes care of the rest.
       }]);
   </file>
 
-  <file name="protractor.js" type="protractor">
-    it('should test service', function() {
-      expect(element(by.id('simple')).element(by.model('message')).getAttribute('value'))
-          .toEqual('test');
+  <file name="e2e.spec.js" type="e2e">
+    test('should test service', async ({ page }) => {
+      await expect(page.locator('#simple [ng-model="message"]')).toHaveValue('test');
     });
   </file>
 </example>

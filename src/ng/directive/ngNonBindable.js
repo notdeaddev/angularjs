@@ -23,11 +23,11 @@
       <div>Normal: {{1 + 2}}</div>
       <div ng-non-bindable>Ignored: {{1 + 2}}</div>
     </file>
-    <file name="protractor.js" type="protractor">
-     it('should check ng-non-bindable', function() {
-       expect(element(by.binding('1 + 2')).getText()).toContain('3');
-       expect(element.all(by.css('div')).last().getText()).toMatch(/1 \+ 2/);
-     });
+    <file name="e2e.spec.js" type="e2e">
+      test('should check ng-non-bindable', async ({ page }) => {
+        await expect(page.getByText('Normal:')).toContainText('3');
+        await expect(page.locator('div').last()).toHaveText(/1 \+ 2/);
+      });
     </file>
   </example>
  */

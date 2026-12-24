@@ -39,14 +39,13 @@
          Hello <span ng-bind="name"></span>!
        </div>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-bind', function() {
-         var nameInput = element(by.model('name'));
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-bind', async ({ page }) => {
+         const nameInput = page.locator('[ng-model="name"]');
 
-         expect(element(by.binding('name')).getText()).toBe('Whirled');
-         nameInput.clear();
-         nameInput.sendKeys('world');
-         expect(element(by.binding('name')).getText()).toBe('world');
+         await expect(page.locator('[ng-bind="name"]')).toHaveText('Whirled');
+         await nameInput.fill('world');
+         await expect(page.locator('[ng-bind="name"]')).toHaveText('world');
        });
      </file>
    </example>
@@ -103,20 +102,18 @@ var ngBindDirective = [
         <pre ng-bind-template="{{salutation}} {{name}}!"></pre>
        </div>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-bind', function() {
-         var salutationElem = element(by.binding('salutation'));
-         var salutationInput = element(by.model('salutation'));
-         var nameInput = element(by.model('name'));
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-bind', async ({ page }) => {
+         const salutationElem = page.locator('[ng-bind-template]');
+         const salutationInput = page.locator('[ng-model="salutation"]');
+         const nameInput = page.locator('[ng-model="name"]');
 
-         expect(salutationElem.getText()).toBe('Hello World!');
+         await expect(salutationElem).toHaveText('Hello World!');
 
-         salutationInput.clear();
-         salutationInput.sendKeys('Greetings');
-         nameInput.clear();
-         nameInput.sendKeys('user');
+         await salutationInput.fill('Greetings');
+         await nameInput.fill('user');
 
-         expect(salutationElem.getText()).toBe('Greetings user!');
+         await expect(salutationElem).toHaveText('Greetings user!');
        });
      </file>
    </example>
@@ -180,10 +177,11 @@ var ngBindTemplateDirective = [
          }]);
      </file>
 
-     <file name="protractor.js" type="protractor">
-       it('should check ng-bind-html', function() {
-         expect(element(by.binding('myHTML')).getText()).toBe(
-             'I am an HTMLstring with links! and other stuff');
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-bind-html', async ({ page }) => {
+         await expect(page.locator('[ng-bind-html="myHTML"]')).toHaveText(
+           'I am an HTMLstring with links! and other stuff'
+         );
        });
      </file>
    </example>

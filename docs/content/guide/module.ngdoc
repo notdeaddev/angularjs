@@ -51,9 +51,9 @@ I'm in a hurry. How do I get a Hello World module working?
     });
   </file>
 
-  <file name="protractor.js" type="protractor">
-    it('should add Hello to the name', function() {
-      expect(element(by.binding("'World' | greet")).getText()).toEqual('Hello, World!');
+  <file name="e2e.spec.js" type="e2e">
+    test('should add Hello to the name', async ({ page }) => {
+      await expect(page.locator('[ng-app="myApp"] > div')).toHaveText('Hello, World!');
     });
   </file>
 </example>
@@ -128,9 +128,9 @@ The above is a suggestion. Tailor it to your needs.
 
   </file>
 
-  <file name="protractor.js" type="protractor">
-    it('should add Hello to the name', function() {
-      expect(element(by.binding("greeting")).getText()).toEqual('Bonjour World!');
+  <file name="e2e.spec.js" type="e2e">
+    test('should add Hello to the name', async ({ page }) => {
+      await expect(page.locator('[ng-controller="XmplController"]')).toHaveText('Bonjour World!');
     });
   </file>
 
