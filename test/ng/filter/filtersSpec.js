@@ -373,6 +373,15 @@ describe('filters', function () {
       expect(date(noon, 'MMMM dd, y GGGG')).toEqual('September 03, 2010 Anno Domini');
     });
 
+    it('should use the names of the months for `LLLL`, if the locale has no standalone ones', inject(function (
+      $locale
+    ) {
+      var standAloneMonth = $locale.DATETIME_FORMATS.STANDALONEMONTH;
+      delete $locale.DATETIME_FORMATS.STANDALONEMONTH;
+      expect(date(noon, 'LLLL')).toEqual('September');
+      $locale.DATETIME_FORMATS.STANDALONEMONTH = standAloneMonth;
+    }));
+
     it('should support STANDALONEMONTH in format (`LLLL`)', inject(function ($locale) {
       var standAloneMonth = $locale.DATETIME_FORMATS.STANDALONEMONTH;
       var september = standAloneMonth[8];

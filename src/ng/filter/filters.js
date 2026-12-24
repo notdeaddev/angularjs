@@ -399,7 +399,8 @@ function dateStrGetter(name, shortForm, standAlone) {
     var propPrefix = (standAlone ? 'STANDALONE' : '') + (shortForm ? 'SHORT' : '');
     var get = uppercase(propPrefix + name);
 
-    return formats[get][value];
+    // Some locales have no standalone names
+    return (formats[get] || formats[uppercase(name)])[value];
   };
 }
 
