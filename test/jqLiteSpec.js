@@ -231,19 +231,6 @@ describe('jqLite', function () {
           }
         );
       });
-
-      it('should allow to restore legacy insecure behavior', function () {
-        // jQuery doesn't have this API.
-        if (!_jqLiteMode) return;
-
-        // eslint-disable-next-line new-cap
-        angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement();
-
-        var elem = jqLite('<div/><span/>');
-        expect(elem.length).toBe(2);
-        expect(elem[0].nodeName.toLowerCase()).toBe('div');
-        expect(elem[1].nodeName.toLowerCase()).toBe('span');
-      });
     });
   });
 
