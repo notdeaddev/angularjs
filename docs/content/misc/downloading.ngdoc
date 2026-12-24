@@ -12,7 +12,7 @@ entirely in the browser: you only need npm to download the files, or no npm at a
 
 Existing applications, and the third-party modules they use, refer to AngularJS as `angular`. Install
 the packages under their original names, with an
-[npm alias](https://docs.npmjs.com/cli/commands/npm-install), and nothing else needs to change: neither
+[npm alias](https://docs.npmjs.com/cli/commands/npm-install), and nothing else needs to change in your code: neither
 your `require('angular')` or `import` statements, nor your `node_modules/angular/...` paths.
 
 ```
@@ -44,8 +44,8 @@ All AngularJS packages must have **exactly the same version**.
 Some third-party modules depend on `angular` themselves. npm gives them the package above, but Yarn and pnpm can install
 the original one next to it. Check with `yarn why angular` or `pnpm why angular`, and replace it for all the modules with
 `"angular": "npm:@notdeaddev/angular@~1.9.0"` in the
-[`resolutions`](https://classic.yarnpkg.com/en/docs/selective-version-resolutions/) of Yarn, or in the
-[`overrides`](https://pnpm.io/settings) of pnpm.
+[`resolutions`](https://classic.yarnpkg.com/en/docs/selective-version-resolutions/) of `package.json` for Yarn, or in the
+[`overrides`](https://pnpm.io/settings) of `pnpm-workspace.yaml` for pnpm.
 
 Then read
 {@link guide/migration Migrating from Previous Versions}.
