@@ -55,12 +55,13 @@ $compile('<my-header></my-header><my-content></my-content>')(scope);
 
 A single empty element, like `angular.element('<div/>')`, is not affected.
 
-This applies to all HTML strings: arguments of `angular.element()`, `append()`, `html()` and so on, and
-directive and component templates. This command lists the lines to review (elements in an inline `<svg>` or
-`<math>` can legitimately be self-closed):
+This applies to the HTML strings that jqLite parses: directive and component templates, and the arguments of
+`angular.element()`, `append()`, `after()` and so on. (`html()` never had the legacy behavior.) This command
+lists the lines to review. Elements in an inline `<svg>` or `<math>` can legitimately be self-closed. It does
+not find the tags that span several lines, or that have a `>` in an attribute:
 
 ```
-git grep -nP '<(?!(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)\b)[\w:-]+[^<>]*/>' -- '*.html' '*.js'
+git grep -nP '<(?!(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)[\s/])[\w:-]+[^<>]*/>' -- '*.html' '*.js'
 ```
 
 This function only ever patched jqLite. If you use jQuery, read the
