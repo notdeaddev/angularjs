@@ -34,13 +34,30 @@ function resolveFile(pathname) {
   if (pathname.startsWith('/node_modules/')) return findFile(path.join(root, pathname));
 
   const doc = path.join(docs, pathname);
-  return findFile(doc, path.join(doc, 'index.html'), `${doc}.html`);
+  return findFile(doc, `${doc}.html`, path.join(doc, 'index.html'));
 }
 
 http
   .createServer((req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const url = new URL(req.url, 'http://localhost');
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      pathname = '..';
+    }
+    // Encoded slashes can hide `..` segments from the URL parser
+    if (pathname.split(/[\\/]/).includes('..')) {
+      res.statusCode = 400;
+      return res.end('Bad Request');
+    }
+
     let file = resolveFile(pathname);
+    // Without this, the relative URLs of the page would be resolved against the parent directory
+    if (file && path.basename(file) === 'index.html' && !/(\/|\/index|\.html)$/.test(pathname)) {
+      res.writeHead(301, { Location: `${url.pathname}/${url.search}` });
+      return res.end();
+    }
     if (!file) {
       res.statusCode = 404;
       file = findFile(path.join(docs, '404.html'));
