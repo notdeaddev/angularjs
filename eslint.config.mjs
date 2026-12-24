@@ -266,7 +266,6 @@ export default defineConfig([
         VALIDITY_STATE_PROPERTY: false,
         reloadWithDebugInfo: false,
         stringify: false,
-        UNSAFE_restoreLegacyJqLiteXHTMLReplacement: false,
         NODE_TYPE_ELEMENT: false,
         NODE_TYPE_ATTRIBUTE: false,
         NODE_TYPE_TEXT: false,
