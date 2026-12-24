@@ -1,44 +1,109 @@
 'use strict';
 
 angular
-  .module('DocsController', ['currentVersionData'])
+  .module('DocsController', ['docsData'])
+
+  // Find the page that is shown for a given `$location.path()`
+  .factory('getPage', [
+    'NG_PAGES',
+    function (NG_PAGES) {
+      return function getPage(path) {
+        path = path.replace(/^\/?(.+?)(\/index)?(\.html)?\/?$/, '$1');
+        return NG_PAGES.hasOwnProperty(path) ? NG_PAGES[path] : undefined;
+      };
+    }
+  ])
+
+  .value('getPartialPath', function getPartialPath(page) {
+    return page ? 'partials/' + page.path + '.html' : 'Error404.html';
+  })
+
+  // The content of the page has been rendered into the HTML at build time. Hand it over to `ngInclude`, which would
+  // otherwise request the very same content again.
+  .run([
+    '$document',
+    '$location',
+    '$templateCache',
+    '$window',
+    'getPage',
+    'getPartialPath',
+    function ($document, $location, $templateCache, $window, getPage, getPartialPath) {
+      var content = angular.element($document[0].getElementById('content'));
+      var page = getPage($location.path());
+
+      // This is 404.html, but there is a page for e.g. `/foo/index/`
+      if (page && $document[0].querySelector('meta[name=robots]')) {
+        $window.location.replace(page.path + $window.location.search + $window.location.hash);
+        page = undefined;
+      }
+
+      if (content.length) {
+        $templateCache.put(getPartialPath(page), content.html());
+        content.empty();
+      }
+    }
+  ])
 
   .controller('DocsController', [
     '$scope',
-    '$rootScope',
     '$location',
     '$window',
-    '$cookies',
+    '$document',
     '$anchorScroll',
-    'NG_PAGES',
+    'getPage',
+    'getPartialPath',
     'NG_NAVIGATION',
     'CURRENT_NG_VERSION',
+    'NG_PAGES',
     function (
       $scope,
-      $rootScope,
       $location,
       $window,
-      $cookies,
+      $document,
       $anchorScroll,
-      NG_PAGES,
+      getPage,
+      getPartialPath,
       NG_NAVIGATION,
-      CURRENT_NG_VERSION
+      CURRENT_NG_VERSION,
+      NG_PAGES
     ) {
-      var errorPartialPath = 'Error404.html';
+      var document = $document[0];
+      var initialPath = $location.path();
+      var isFirstPage = true;
+      var isLandingPage = !!document.querySelector('.landing');
+
+      $scope.version = CURRENT_NG_VERSION.full + ' ' + CURRENT_NG_VERSION.codeName;
+      $scope.loading = false;
+      $scope.loadingError = false;
 
       $scope.navClass = function (navItem) {
         return {
-          active: navItem.href && this.currentPage && this.currentPage.path,
-          current: this.currentPage && this.currentPage.path === navItem.href,
+          current: !!$scope.currentPage && $scope.currentPage.path === navItem.href,
           'nav-index-section': navItem.type === 'section'
         };
       };
 
+      $scope.focusMain = function (event) {
+        event.preventDefault();
+        document.getElementById('main').focus();
+      };
+
+      // Everything that is not a page of this app (home page, examples, downloads) has to be requested from the server
+      $scope.$on('$locationChangeStart', function (event, newUrl) {
+        var path = $location.path();
+        if (path !== initialPath && (isLandingPage || !getPage(path))) {
+          event.preventDefault();
+          $window.location.href = newUrl;
+        }
+      });
+
       $scope.$on('$includeContentLoaded', function () {
-        var pagePath = $scope.currentPage ? $scope.currentPage.path : $location.path();
-        $window._gaq.push(['_trackPageview', pagePath]);
         $scope.loading = false;
-        $anchorScroll();
+
+        // Do not touch the scroll position of a page that the user may already be reading
+        if (!isFirstPage || $location.hash()) $anchorScroll();
+        if (!isFirstPage) document.getElementById('main').focus({ preventScroll: true });
+        isFirstPage = false;
       });
 
       $scope.$on('$includeContentError', function () {
@@ -51,51 +116,32 @@ angular
           return $location.path();
         },
         function docsPathWatchAction(path) {
-          path = path.replace(/^\/?(.+?)(\/index)?\/?$/, '$1');
+          // `$locationChangeStart` is about to leave this app, see above
+          if (isLandingPage || (path !== initialPath && !getPage(path))) return;
 
-          var currentPage = ($scope.currentPage = NG_PAGES[path]);
+          var page = ($scope.currentPage = getPage(path));
+          var partialPath = getPartialPath(page);
 
-          $scope.loading = true;
-          $scope.loadingError = false;
+          $scope.toc = false;
+          $scope.currentArea = NG_NAVIGATION[page ? page.area : 'api'];
+          $scope.breadcrumb = [];
 
-          if (currentPage) {
-            $scope.partialPath = 'partials/' + path + '.html';
-            $scope.currentArea = NG_NAVIGATION[currentPage.area];
-            var pathParts = currentPage.path.split('/');
-            var breadcrumb = ($scope.breadcrumb = []);
-            var breadcrumbPath = '';
-            angular.forEach(pathParts, function (part) {
-              breadcrumbPath += part;
-              breadcrumb.push({
-                name: (NG_PAGES[breadcrumbPath] && NG_PAGES[breadcrumbPath].name) || part,
-                url: breadcrumbPath
-              });
-              breadcrumbPath += '/';
-            });
-          } else {
-            $scope.currentArea = NG_NAVIGATION['api'];
-            $scope.breadcrumb = [];
-            $scope.partialPath = errorPartialPath;
+          if (partialPath !== $scope.partialPath) {
+            $scope.loading = true;
+            $scope.loadingError = false;
+            $scope.partialPath = partialPath;
+          }
+
+          if (page) {
+            page.path.split('/').reduce(function (parentPath, part) {
+              var url = parentPath + part;
+              $scope.breadcrumb.push({ name: (NG_PAGES[url] && NG_PAGES[url].name) || part, url: url });
+              return url + '/';
+            }, '');
+
+            if (!isFirstPage) document.title = page.name + ' - ' + $scope.currentArea.name + ' - AngularJS';
           }
         }
       );
-
-      $scope.hasError = function () {
-        return $scope.partialPath === errorPartialPath || $scope.loadingError;
-      };
-
-      /**********************************
-   Initialize
-   ***********************************/
-
-      $scope.versionNumber = CURRENT_NG_VERSION.full;
-      $scope.version = CURRENT_NG_VERSION.full + ' ' + CURRENT_NG_VERSION.codeName;
-      $scope.loading = false;
-      $scope.loadingError = false;
-
-      var INDEX_PATH = /^(\/|\/index[^.]*.html)$/;
-      if (!$location.path() || INDEX_PATH.test($location.path())) {
-        $location.path('/api').replace();
-      }
     }
   ]);

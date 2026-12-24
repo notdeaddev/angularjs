@@ -1,9 +1,8 @@
-describe('angular-loader', function () {
-  beforeEach(function () {
-    loadFixture('loader');
-  });
+const { test, expect } = require('@playwright/test');
 
-  it('should not be broken by loading the modules before core', function () {
-    expect(element(by.binding('text')).getText()).toBe('Hello, world!');
+test.describe('angular-loader', () => {
+  test('should not be broken by loading the modules before core', async ({ page }) => {
+    await page.goto('loader/');
+    await expect(page.locator('p')).toHaveText('Hello, world!');
   });
 });

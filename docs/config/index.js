@@ -1,7 +1,20 @@
 'use strict';
 
 var path = require('canonical-path');
+var execSync = require('child_process').execSync;
 var packagePath = __dirname;
+var rootPath = path.resolve(packagePath, '../..');
+
+// Both files are written by `npm run build`. The docs make no sense without them: let it fail if they are missing.
+var version = require('../../build/version.json');
+var minErrors = require('../../build/errors.json').errors;
+
+var pkg = require('../../package.json');
+var repoUrl = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
+
+// Link to the sources that these docs were generated from, so that the line numbers match. Not GITHUB_SHA: docs.yml
+// builds another commit than the one of the workflow.
+var commit = execSync('git rev-parse HEAD', { cwd: rootPath, encoding: 'utf8' }).trim();
 
 var Package = require('dgeni').Package;
 
@@ -10,28 +23,20 @@ var Package = require('dgeni').Package;
 module.exports = new Package('angularjs', [
   require('dgeni-packages/ngdoc'),
   require('dgeni-packages/nunjucks'),
-  require('dgeni-packages/examples'),
-  require('dgeni-packages/git')
+  require('dgeni-packages/examples')
 ])
 
-  .factory(require('./services/errorNamespaceMap'))
-  .factory(require('./services/getMinerrInfo'))
-  .factory(require('./services/getVersion'))
-
-  .factory(require('./services/deployments/debug'))
-  .factory(require('./services/deployments/default'))
-  .factory(require('./services/deployments/jquery'))
-  .factory(require('./services/deployments/test'))
-  .factory(require('./services/deployments/production'))
+  .factory('minErrors', function () {
+    return minErrors;
+  })
 
   .factory(require('./inline-tag-defs/type'))
+  .factory(require('./services/renderMarkdown'))
 
+  .processor(require('./processors/e2e-tests'))
   .processor(require('./processors/error-docs'))
-  .processor(require('./processors/index-page'))
   .processor(require('./processors/keywords'))
   .processor(require('./processors/pages-data'))
-  .processor(require('./processors/versions-data'))
-  .processor(require('./processors/sitemap'))
 
   .config(function (dgeni, log, readFilesProcessor, writeFilesProcessor) {
     dgeni.stopOnValidationError = true;
@@ -39,7 +44,7 @@ module.exports = new Package('angularjs', [
 
     log.level = 'info';
 
-    readFilesProcessor.basePath = path.resolve(__dirname, '../..');
+    readFilesProcessor.basePath = rootPath;
     readFilesProcessor.sourceFiles = [
       { include: 'src/**/*.js', exclude: 'src/angular.bind.js', basePath: 'src' },
       { include: 'docs/content/**/*.ngdoc', basePath: 'docs/content' }
@@ -60,13 +65,17 @@ module.exports = new Package('angularjs', [
     inlineTagProcessor.inlineTagDefinitions.push(typeInlineTagDef);
   })
 
-  .config(function (templateFinder, renderDocsProcessor, gitData) {
+  .config(function (templateFinder, renderDocsProcessor) {
     // We are completely overwriting the folders
     templateFinder.templateFolders.length = 0;
     templateFinder.templateFolders.unshift(path.resolve(packagePath, 'templates/examples'));
     templateFinder.templateFolders.unshift(path.resolve(packagePath, 'templates/ngdoc'));
     templateFinder.templateFolders.unshift(path.resolve(packagePath, 'templates/app'));
-    renderDocsProcessor.extraData.git = gitData;
+    renderDocsProcessor.extraData.repoUrl = repoUrl;
+    renderDocsProcessor.extraData.commit = commit;
+    renderDocsProcessor.extraData.version = version;
+    renderDocsProcessor.extraData.npmScope = pkg.name.split('/')[0];
+    renderDocsProcessor.extraData.siteUrl = 'https://angularjs.notdead.dev';
   })
 
   .config(function (computePathsProcessor, computeIdsProcessor) {
@@ -97,13 +106,7 @@ module.exports = new Package('angularjs', [
     computePathsProcessor.pathTemplates.push({
       docTypes: ['e2e-test'],
       getPath: function () {},
-      outputPathTemplate: 'ptore2e/${example.id}/${deployment.name}_test.js'
-    });
-
-    computePathsProcessor.pathTemplates.push({
-      docTypes: ['indexPage'],
-      pathTemplate: '.',
-      outputPathTemplate: '${id}.html'
+      outputPathTemplate: '../docs-e2e/${example.id}/${deployment.name}.spec.js'
     });
 
     computePathsProcessor.pathTemplates.push({
@@ -118,7 +121,7 @@ module.exports = new Package('angularjs', [
     });
 
     computeIdsProcessor.idTemplates.push({
-      docTypes: ['overview', 'tutorial', 'e2e-test', 'indexPage'],
+      docTypes: ['overview', 'tutorial', 'e2e-test'],
       getId: function (doc) {
         return doc.fileInfo.baseName;
       },
@@ -152,42 +155,33 @@ module.exports = new Package('angularjs', [
   .config(function (checkAnchorLinksProcessor) {
     checkAnchorLinksProcessor.base = '/';
     checkAnchorLinksProcessor.errorOnUnmatchedLinks = true;
+    // Examples are generated, too, but they are not pages
+    checkAnchorLinksProcessor.ignoredLinks.push(/^examples\//);
     // We are only interested in docs that have an area (i.e. they are pages)
     checkAnchorLinksProcessor.checkDoc = function (doc) {
       return doc.area;
     };
   })
 
-  .config(
-    function (
-      generateIndexPagesProcessor,
-      generateProtractorTestsProcessor,
-      generateExamplesProcessor,
-      debugDeployment,
+  .config(function (generateE2eTestsProcessor, generateProtractorTestsProcessor, generateExamplesProcessor) {
+    function deployment(name, scripts) {
+      return { name: name, examples: { commonFiles: { scripts: scripts }, dependencyPath: '../../' } };
+    }
+
+    var jqueryPath = '../../components/jquery-' + require('jquery/package.json').version + '/jquery.js';
+    var defaultDeployment = deployment('default', ['../../angular.min.js']);
+    var jqueryDeployment = deployment('jquery', [jqueryPath, '../../angular.js']);
+
+    generateE2eTestsProcessor.deployments = [defaultDeployment, jqueryDeployment];
+    generateProtractorTestsProcessor.$enabled = false;
+
+    generateExamplesProcessor.deployments = [
+      deployment('debug', ['../../angular.js']),
       defaultDeployment,
       jqueryDeployment,
-      testDeployment,
-      productionDeployment
-    ) {
-      generateIndexPagesProcessor.deployments = [
-        debugDeployment,
-        productionDeployment,
-        jqueryDeployment,
-        testDeployment
-      ];
-
-      generateProtractorTestsProcessor.deployments = [defaultDeployment, jqueryDeployment];
-
-      generateProtractorTestsProcessor.basePath = 'build/docs/';
-
-      generateExamplesProcessor.deployments = [
-        debugDeployment,
-        defaultDeployment,
-        jqueryDeployment,
-        productionDeployment
-      ];
-    }
-  )
+      deployment('production', ['../../angular.min.js'])
+    ];
+  })
 
   .config(function (generateKeywordsProcessor) {
     generateKeywordsProcessor.docTypesToIgnore = ['componentGroup'];

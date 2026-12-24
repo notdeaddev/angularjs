@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run prettier:check
+      - run: npm run lint
+
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browser: ${{ matrix.browser }}
+      - run: npm test
+        env:
+          TEST_BROWSER: ${{ matrix.browser }}
+
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browser: chromium
+      - run: npm run package
+      - run: npm run test:packages
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          browser: chromium
+      - run: npm run docs
+      - run: npm run test:e2e
+        env:
+          CHROME_BIN: '' # GitHub sets it to its own Chrome, instead of the one of Playwright
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-results
+          path: build/e2e-results
+          if-no-files-found: ignore
+
+  # The only check to require in the settings of the repository
+  ci:
+    if: always()
+    needs: [lint, unit, packages, docs]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - run: echo "$RESULTS" && [ "$RESULTS" = "success success success success" ]
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

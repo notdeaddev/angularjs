@@ -11,23 +11,67 @@ keep in mind as you build your application.
 
 ## Reporting a security issue
 
-Email us at [security@angularjs.org](mailto:security@angularjs.org) to report any potential
-security issues in AngularJS.
+Please **do not open a public issue**. Report the vulnerability privately with
+[GitHub's security advisories](https://github.com/notdeaddev/angularjs/security/advisories/new). See also our
+[security policy](https://github.com/notdeaddev/angularjs/blob/master/SECURITY.md).
 
-Please keep in mind the points below about AngularJS's expression language.
+Before you report an issue, please read the section about
+[templates and expressions](guide/security#angularjs-templates-and-expressions): the ability to run code from
+a template that you control is not a vulnerability.
 
 
-## Use the latest AngularJS possible
+## Staying secure
 
-Like any software library, it is critical to keep AngularJS up to date. Please track the
-[CHANGELOG](https://github.com/angular/angular.js/blob/master/CHANGELOG.md) and make sure you are aware
-of upcoming security patches and other updates.
+AngularJS protects you by default, provided that you do not work against it. In order of importance:
 
-Be ready to update rapidly when new security-centric patches are available.
+1. **Never let users control templates.** No user input, sanitized or not, in the HTML that AngularJS compiles,
+   nor in the strings that you pass to `$compile`, `$parse`, `$interpolate` or `$scope.$eval`. This
+   includes the HTML rendered by your server inside of the `ng-app` element: escaping HTML is not enough, as
+   `{{` is not a special character in HTML. No other protection can make up for that mistake.
+   See [below](guide/security#angularjs-templates-and-expressions).
 
-Those that stray from AngularJS standards (such as modifying AngularJS's core) may have difficulty updating,
-so keeping to AngularJS standards is not just a functionality issue, it's also critical in order to
-facilitate rapid security updates.
+2. **Use a supported version.** Only the latest version
+   {@link misc/version-support-status is supported}. AngularJS 1.8.3 and older have known, publicly
+   documented vulnerabilities.
+
+3. **Leave {@link $sce Strict Contextual Escaping} on**, which is the default, and treat each call to
+   `$sce.trustAs...()` as code that needs a security review. To display HTML that comes from users, use
+   {@link ngBindHtml} with the {@link ngSanitize} module, and never `$sce.trustAsHtml()`.
+
+4. **Keep the list of trusted resource URLs short.** By default, AngularJS only loads templates from the origin
+   of your application. If you need to add another one with
+   {@link ng.$sceDelegateProvider#trustedResourceUrlList `trustedResourceUrlList`}, trust a specific path,
+   with `https`, and never use `**` in the scheme or in the host name:
+
+   ```js
+   angular.module('myApp', []).config(['$sceDelegateProvider', function($sceDelegateProvider) {
+     $sceDelegateProvider.trustedResourceUrlList([
+       'self',
+       'https://static.example.com/my-app/templates/**'
+     ]);
+   }]);
+   ```
+
+5. **Send a Content Security Policy.** It limits the damage when everything else failed. AngularJS works
+   without `unsafe-eval` and without `unsafe-inline`: put {@link directive:ngCsp `ng-csp`} on the root
+   element, and load `angular-csp.css`. This policy is a good start for an application that hosts all of its files:
+
+   ```
+   Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'
+   ```
+
+   A policy that allows scripts from a whole public CDN is of little use, because these CDNs serve
+   every library that was ever published, including the vulnerable ones.
+
+6. **Turn on {@link di#using-strict-dependency-injection `ng-strict-di`}.** It does not stop attacks, but it
+   ensures that your application works the same way once minified, so that you can deploy an update quickly and
+   without surprises.
+
+7. **Keep an eye on the libraries around AngularJS** too: jQuery (3.5.0 or later) and the third-party
+   modules, many of which are not maintained anymore. Note that security scanners may identify AngularJS by
+   its original name, `angular`, or by its file name, and therefore report issues that are fixed in this version, or miss
+   those that are specific to it. The
+   [changelog](https://github.com/notdeaddev/angularjs/blob/master/CHANGELOG.md) is the reference.
 
 
 ## AngularJS Templates and Expressions
@@ -134,8 +178,10 @@ Similarly the browser itself offers `localStorage` and `sessionStorage` objects 
 For instance in a long running Single Page Application (SPA), one user may "log out", but then another user
 may access the application without refreshing, in which case all the cached data is still available.
 
-For more information please visit [Web Storage Security](https://www.whitehatsec.com/blog/web-storage-security/).
+For more information please visit OWASP's
+[HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html).
 
 ## See also
 
-* {@link ng.directive:ngCsp Content Security Policy}
+* {@link ng.directive:ngCsp The `ngCsp` directive}
+* [Content Security Policy Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)

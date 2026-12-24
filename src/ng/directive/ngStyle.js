@@ -38,15 +38,19 @@
          color: black;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       var colorSpan = element(by.css('span'));
+     <file name="e2e.spec.js" type="e2e">
+       let colorSpan;
 
-       it('should check ng-style', function() {
-         expect(colorSpan.getCssValue('color')).toMatch(/rgba\(0, 0, 0, 1\)|rgb\(0, 0, 0\)/);
-         element(by.css('input[value=\'set color\']')).click();
-         expect(colorSpan.getCssValue('color')).toMatch(/rgba\(255, 0, 0, 1\)|rgb\(255, 0, 0\)/);
-         element(by.css('input[value=clear]')).click();
-         expect(colorSpan.getCssValue('color')).toMatch(/rgba\(0, 0, 0, 1\)|rgb\(0, 0, 0\)/);
+       test.beforeEach(({ page }) => {
+         colorSpan = page.locator('span');
+       });
+
+       test('should check ng-style', async ({ page }) => {
+         await expect(colorSpan).toHaveCSS('color', 'rgb(0, 0, 0)');
+         await page.getByRole('button', { name: 'set color' }).click();
+         await expect(colorSpan).toHaveCSS('color', 'rgb(255, 0, 0)');
+         await page.getByRole('button', { name: 'clear' }).click();
+         await expect(colorSpan).toHaveCSS('color', 'rgb(0, 0, 0)');
        });
      </file>
    </example>

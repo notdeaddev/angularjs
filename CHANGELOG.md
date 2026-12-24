@@ -1,8 +1,80 @@
-**AngularJS support has officially ended as of January 2022.
-[See what ending support means](https://docs.angularjs.org/misc/version-support-status)
-and [read the end of life announcement](https://goo.gle/angularjs-end-of-life).**
+<a name="1.9.0"></a>
 
-**Visit [angular.io](https://angular.io) for the actively supported Angular.**
+# 1.9.0 undead-resurrection (unreleased)
+
+First release of the independent, community-maintained continuation of AngularJS, based on AngularJS 1.8.3. This
+project is not affiliated with Google.
+
+## Security Fixes
+
+These vulnerabilities of AngularJS 1.8.3 are fixed:
+
+- **$compile:** `srcset` of `<img>` and `<source>` could load images from untrusted URLs, or need too much time:
+  [CVE-2024-8372](https://nvd.nist.gov/vuln/detail/CVE-2024-8372),
+  [CVE-2024-8373](https://nvd.nist.gov/vuln/detail/CVE-2024-8373),
+  [CVE-2024-21490](https://nvd.nist.gov/vuln/detail/CVE-2024-21490)
+- **$compile, $sanitize:** the `href` of `<area>` and of SVG `<image>` was not sanitized:
+  [CVE-2026-155758](https://nvd.nist.gov/vuln/detail/CVE-2026-155758),
+  [CVE-2025-0716](https://nvd.nist.gov/vuln/detail/CVE-2025-0716),
+  [CVE-2025-2336](https://nvd.nist.gov/vuln/detail/CVE-2025-2336)
+- **$sce:** URLs could bypass the trusted resource URL list, or need too much time:
+  [CVE-2026-11998](https://nvd.nist.gov/vuln/detail/CVE-2026-11998),
+  [CVE-2026-133441](https://nvd.nist.gov/vuln/detail/CVE-2026-133441),
+  [CVE-2026-155759](https://nvd.nist.gov/vuln/detail/CVE-2026-155759)
+- Denial of service through regular expressions in **angular.copy()**
+  ([CVE-2023-26116](https://nvd.nist.gov/vuln/detail/CVE-2023-26116)), **$resource**
+  ([CVE-2023-26117](https://nvd.nist.gov/vuln/detail/CVE-2023-26117)), **input[url]**
+  ([CVE-2023-26118](https://nvd.nist.gov/vuln/detail/CVE-2023-26118)), **linky**
+  ([CVE-2025-4690](https://nvd.nist.gov/vuln/detail/CVE-2025-4690)) and **currency**
+  ([CVE-2022-25844](https://nvd.nist.gov/vuln/detail/CVE-2022-25844))
+
+[CVE-2022-25869](https://nvd.nist.gov/vuln/detail/CVE-2022-25869) only affects Internet Explorer, which is not supported.
+
+Similar problems without a CVE are fixed, too:
+
+- **$compile:** check links, images, forms and embedded documents also for elements with a namespace, for directives
+  with `replace: true`, and for `ng-prop-*`. Do not allow bindings to change links through SVG animations.
+- **$parse, angular.copy(), angular.merge(), $resource:** do not change prototypes
+- **form:** do not run code from interpolated names
+- **ngRoute, date, $sanitize:** need only linear time for untrusted values
+
+## Breaking Changes
+
+- **npm:** the packages are now published under the `@notdeaddev` scope: `@notdeaddev/angular`,
+  `@notdeaddev/angular-route`, etc. Existing applications can keep the original names with an alias:
+  `npm install angular@npm:@notdeaddev/angular`. Packages for Bower are no longer published.
+- **jqLite:** `angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement()`, which restored a behavior vulnerable to XSS
+  attacks, has been removed. Close the non-void elements explicitly in HTML strings: write
+  `<div></div><span></span>` instead of `<div/><span/>`.
+- **browsers:** Internet Explorer is no longer tested or supported.
+- **$compile:** interpolated values of `<link ng-href>`, `<base ng-href>`, `<script href>` and `<object data>` have to be
+  trusted resource URLs. Bindings that can change a link through an SVG animation throw `$compile:svganim`.
+- **$parse:** assignments that change a prototype, or a function through a computed key, throw `$parse:protokey`.
+- **$sce:** all alternatives of a RegExp in the resource URL lists have to match the complete URL. Credentials, and the
+  trailing dot of the host name, are ignored. A pattern that starts with a wildcard, except for `**`, does not trust
+  `javascript:` and `data:` URLs.
+- **number, currency:** show at most 100 fraction digits.
+- **form:** a form is not published on the scope, if its interpolated name is not a plain path. `__proto__` is not a
+  valid name for forms, controls, directives, services and modules.
+- **minErr:** error messages link to <https://angularjs.notdead.dev/error>, and the links do not contain the version.
+
+See the [migration guide](https://angularjs.notdead.dev/guide/migration) for more details.
+
+## Tooling
+
+- Replace Grunt and the Closure Compiler with npm scripts and [esbuild](https://esbuild.github.io/).
+- Replace Karma with [Jasmine](https://jasmine.github.io/) in real browsers, and Protractor with
+  [Playwright](https://playwright.dev/).
+- Run all the tests in Chrome, and the unit tests in Firefox, too.
+
+## Documentation
+
+- The landing page, the API reference, the developer guide, the tutorial and the error reference are now
+  published together, at <https://angularjs.notdead.dev/>.
+- Rewrite the pages about downloading, browser support, security and running in production.
+- Update the tutorial for current versions of Node.js and Chrome.
+- Fix or remove the dead links.
+- **errors:** the page of the `ngRoute:norout` error is now at the address used in the error message.
 
 <a name="1.8.3"></a>
 

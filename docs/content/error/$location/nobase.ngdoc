@@ -56,7 +56,7 @@ use relative URLs throughout your app:
 ```
 
 Additionally, if you want to support [browsers that don't have the `history.pushState`
-API](http://caniuse.com/#feat=history), the fallback mechanism provided by `$location`
+API](https://caniuse.com/#feat=history), the fallback mechanism provided by `$location`
 won't work well without specifying the base url of the application.
 
 In order to make it easier to migrate from hashbang mode to html5 mode, we require that the base

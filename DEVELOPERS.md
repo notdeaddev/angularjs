@@ -1,171 +1,91 @@
 # Developing AngularJS
 
-- [Development Setup](#setup)
-- [Running Tests](#tests)
+- [Development setup](#setup)
+- [Running tests](#tests)
 - [Coding Rules](#rules)
-- [Commit Message Guidelines](#commits)
+- [Commit messages](#commits)
 - [Writing Documentation](#documentation)
 
-## <a name="setup"> Development Setup
+## <a name="setup"></a> Development setup
 
-This document describes how to set up your development environment to build and test AngularJS, and
-explains the basic mechanics of using `git` and `node`.
-
-### Installing Dependencies
-
-Before you can build AngularJS, you must install and configure the following dependencies on your
-machine:
-
-- [Git](http://git-scm.com/): The [Github Guide to
-  Installing Git][git-setup] is a good source of information.
-
-- [Node.js v8.x (LTS)](http://nodejs.org): We use Node to generate the documentation, run a
-  development web server, run tests, and generate distributable files. Depending on your system,
-  you can install Node either from source or as a pre-packaged bundle.
-
-  We recommend using [nvm](https://github.com/creationix/nvm) (or
-  [nvm-windows](https://github.com/coreybutler/nvm-windows))
-  to manage and install Node.js, which makes it easy to change the version of Node.js per project.
-
-- [npm](https://www.npmjs.com/): We use npm to install our Node.js module dependencies.
-
-- [Java](http://www.java.com): We minify JavaScript using
-  [Closure Tools](https://developers.google.com/closure/), which require Java (version 7 or higher)
-  to be installed and included in your
-  [PATH](http://docs.oracle.com/javase/tutorial/essential/environment/paths.html) variable.
-
-- [esbuild](https://esbuild.github.io/): Used for bundling the project. It is installed automatically via npm scripts.
-
-### Forking AngularJS on Github
-
-To contribute code to AngularJS, you must have a GitHub account so you can push code to your own
-fork of AngularJS and open Pull Requests in the [GitHub Repository][github].
-
-To create a Github account, follow the instructions [here](https://github.com/signup/free).
-Afterwards, go ahead and [fork](http://help.github.com/forking) the
-[main AngularJS repository][github].
-
-### Building AngularJS
-
-To build AngularJS, you clone the source code repository and use the provided scripts to generate the non-minified
-and minified AngularJS files:
+You need [Git](https://git-scm.com/) and [Node.js](https://nodejs.org/), in the version of [.nvmrc](.nvmrc) (22.13
+is the minimum).
 
 ```shell
-# Clone your Github repository:
-git clone https://github.com/<github username>/angular.js.git
-
-# Go to the AngularJS directory:
-cd angular.js
-
-# Add the main AngularJS repository as an upstream remote to your repository:
-git remote add upstream "https://github.com/angular/angular.js.git"
-
-# Install JavaScript dependencies:
-npm ci
-
-# Build AngularJS:
+git clone https://github.com/<your GitHub name>/angularjs.git
+cd angularjs
+git remote add upstream https://github.com/notdeaddev/angularjs.git
+npm ci --ignore-scripts
+npx playwright install chromium
 npm run build
-npm run build:min
 ```
 
-The build output is in the `dist` directory and contains:
+The last command creates everything in `build/`:
 
-- `angular.js` / `angular.min.js` — The regular and minified core AngularJS script file.
+- `angular.js`, `angular-route.js`, etc., with their `.min.js` files and source maps
+- `angular-csp.css` and `i18n/`
+- `version.json` and `errors.json`, which the documentation uses
 
-### <a name="local-server"></a> Running a Local Development Web Server
+The version comes from `package.json`. The build is a release if the current commit has the tag of this version, and
+a snapshot otherwise.
 
-To debug code, run end-to-end tests, and serve the docs, it is often useful to have a local
-HTTP server. For this purpose, we have made available a local web server based on Node.js.
+| Command                 | What it does                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `npm run build`         | Builds AngularJS in `build/`                                                       |
+| `npm run docs`          | The same, then builds the web site in `build/docs/`                                |
+| `npm run package`       | The same as `build`, then creates the npm packages in `build/packages/`            |
+| `npm test`              | Builds, then runs all the unit tests at the same time                              |
+| `npm run test:packages` | Installs the npm packages in an application, and checks that it works in a browser |
+| `npm run test:e2e`      | Runs the end-to-end tests                                                          |
+| `npm run lint`          | Runs ESLint, and checks that `angularFiles.js` lists all the source files          |
+| `npm run prettier`      | Formats the code                                                                   |
 
-1. To start the web server, run:
+## <a name="tests"></a> Running tests
 
-   ```shell
-   npx -y http-server .
-   ```
+### <a name="unit-tests"></a> Unit tests
 
-2. To access the local server, enter the following URL into your web browser:
+The unit tests use [Jasmine](https://jasmine.github.io/), in headless browsers that
+[Playwright](https://playwright.dev/) starts.
 
-   ```text
-   http://localhost:8000/
-   ```
+`npm test` runs all these suites, and tells which ones failed:
 
-   By default, it serves the contents of the AngularJS project directory.
+| Suite                                               | What it tests                                              |
+| --------------------------------------------------- | ---------------------------------------------------------- |
+| `test:jqlite`                                       | The sources, with jqLite                                   |
+| `test:jquery`, `test:jquery-2.2`, `test:jquery-2.1` | The sources, with each supported version of jQuery         |
+| `test:modules`                                      | The modules (`ngRoute`, etc.), with the built `angular.js` |
+| `test:modules-ngAnimate`, `test:modules-ngMock`     | The modules that cannot be loaded together with the others |
+| `test:docs`                                         | The application of the web site                            |
+| `test:node`                                         | `$q` with the Promises/A+ tests, and the i18n scripts      |
 
-3. To access the locally served docs, visit this URL:
-   ```text
-   http://localhost:8000/build/docs/
-   ```
-
-## <a name="tests"> Running Tests
-
-### <a name="unit-tests"></a> Running the Unit Test Suite
-
-We write unit and integration tests with Jasmine and execute them with Karma. To run all of the
-tests once on Chrome run:
+While you work, run one suite, and only the specs whose name contains some text:
 
 ```shell
-npm test
+npm run test:jqlite -- "ngRepeat"
 ```
 
-To run the tests on other browsers use the command line flag:
+The suites that test the modules use the files in `build/`: run `npm run build` when you change the sources.
+
+To debug, add `--serve` and open the URL that it prints in any browser. Click on a spec to run it alone.
 
 ```shell
-npm test --browsers=Chrome,Firefox
+npm run test:jqlite -- --serve
 ```
 
-**Note:** there should be _no spaces between browsers_. `Chrome, Firefox` is INVALID.
+By default, the tests run in the Chromium of Playwright. Two environment variables change this:
 
-If you have a Saucelabs or Browserstack account, you can also run the unit tests on these services
-via our pre-defined customLaunchers. See the [karma config file](/karma-shared.conf.js) for all pre-configured browsers.
+- `TEST_BROWSER=firefox` runs them in Firefox (install it with `npx playwright install firefox`)
+- `CHROME_BIN=<path>` uses your own Chrome
 
-For example, to run the whole unit test suite on selected browsers:
+### <a name="e2e-tests"></a> End-to-end tests
 
-```shell
-# Browserstack
-npm test --browsers=BS_Chrome,BS_Firefox,BS_Safari,BS_IE_9,BS_IE_10,BS_IE_11,BS_EDGE,BS_iOS_10
-# Saucelabs
-npm test --browsers=SL_Chrome,SL_Firefox,SL_Safari,SL_IE_9,SL_IE_10,SL_IE_11,SL_EDGE,SL_iOS_10
-```
-
-Running these commands requires you to set up [Karma Browserstack][karma-browserstack] or
-[Karma-Saucelabs][karma-saucelabs], respectively.
-
-During development, however, it's more productive to continuously run unit tests every time the
-source or test files change. To execute tests in this mode run:
-
-1. To start the Karma server, capture Chrome browser and run unit tests, run:
-
-   ```shell
-   npx -y karma start karma-jqlite.conf.js
-   ```
-
-2. To capture more browsers, open this URL in the desired browser (URL might be different if you
-   have multiple instance of Karma running, read Karma's console output for the correct URL):
-
-   ```text
-   http://localhost:9876/
-   ```
-
-3. To re-run tests just change any source or test file.
-
-To see available npm scripts run:
-
-```shell
-npm run
-```
-
-### <a name="e2e-tests"></a> Running the End-to-end Test Suite
-
-AngularJS's end to end tests are run with Protractor and exercise the docs-generated example app.
-Build the docs and install a ChromeDriver version that matches your local Chrome before running the tests:
+The end-to-end tests use Playwright too. They test the fixtures in `test/e2e/`, the examples of the documentation,
+and the web site, which must be built first:
 
 ```shell
 npm run docs
-npx webdriver-manager update --gecko=false --standalone=false
 npm run test:e2e
 ```
-
-This will start the webserver and run the tests on Chrome.
 
 ## <a name="rules"></a> Coding Rules
 
@@ -175,11 +95,12 @@ To ensure consistency throughout the source code, keep these rules in mind as yo
 - All public API methods **must be documented** with ngdoc, an extended version of jsdoc (we added
   support for markdown and templating via @ngdoc tag). To see how we document our APIs, please check
   out the existing source code and see the section about [writing documentation](#documentation)
+- [Prettier](https://prettier.io/) formats the code: run `npm run prettier`, and do not format by hand.
+- The library runs without a transpiler and is distributed as **ES5**: do not use newer syntax or APIs in `src/`.
 - With the exceptions listed below, we follow the rules contained in
   [Google's JavaScript Style Guide][js-style-guide]:
   - **Do not use namespaces**: Instead, wrap the entire AngularJS code base in an anonymous
     closure and export our API explicitly rather than implicitly.
-  - Wrap all code at **100 characters**.
   - Instead of complex inheritance hierarchies, we **prefer simple objects**. We use prototypal
     inheritance only when absolutely necessary.
   - We **love functions and closures** and, whenever possible, prefer them over objects.
@@ -211,17 +132,13 @@ User-facing errors should be thrown with [`minErr`][code.minErr], a special erro
 errors ids, templated error messages, and adds a link to a detailed error description.
 
 The `$compile:badrestrict` error is a good example for a well-defined `minErr`:
-[code][code.badrestrict] and [description][docs.badrestrict].
+[code][code.badrestrict] and [description][docs.badrestrict]. The build fails if an error has no page in
+`docs/content/error/<module>/<code>.ngdoc`.
 
-## <a name="commits"></a> Git Commit Guidelines
+## <a name="commits"></a> Commit messages
 
-We have very precise rules over how our git commit messages can be formatted. This leads to **more
-readable messages** that are easy to follow when looking through the **project history**. But also,
-we use the git commit messages to **generate the AngularJS change log**.
-
-The commit message formatting can be added using a typical git workflow or through the use of a CLI
-wizard ([Commitizen](https://github.com/commitizen/cz-cli)). To use the wizard, run `npm run commit`
-in your terminal after staging your changes in git.
+The messages follow the [Conventional Commits](https://www.conventionalcommits.org/) format. They make the history
+readable, and they are the source of the change log.
 
 ### Commit Message Format
 
@@ -236,7 +153,8 @@ format that includes a **type**, a **scope** and a **subject**:
 <footer>
 ```
 
-The **header** is mandatory and the **scope** of the header is optional.
+The **header** is mandatory and the **scope** of the header is
+optional, but recommended.
 
 Any line of the commit message cannot be longer than 100 characters! This allows the message to be easier
 to read on GitHub as well as in various git tools.
@@ -260,8 +178,9 @@ Must be one of the following:
 - **refactor**: A code change that neither fixes a bug nor adds a feature
 - **perf**: A code change that improves performance
 - **test**: Adding missing or correcting existing tests
-- **chore**: Changes to the build process or auxiliary tools and libraries such as documentation
-  generation
+- **build**: Changes to the build, the packages or the dependencies
+- **ci**: Changes to the GitHub workflows
+- **chore**: Any other change that does not affect the library
 
 ### Scope
 
@@ -291,18 +210,16 @@ The footer should contain any information about **Breaking Changes** and is also
 **Breaking Changes** should start with the word `BREAKING CHANGE:` with a space or two newlines.
 The rest of the commit message is then used for this.
 
-A detailed explanation can be found in this [document][commit-message-format].
-
 ## <a name="documentation"></a> Writing Documentation
 
-The AngularJS project uses a form of [jsdoc](http://usejsdoc.org/) called ngdoc for all of its code
+The AngularJS project uses a form of [jsdoc](https://jsdoc.app/) called ngdoc for all of its code
 documentation.
 
 This means that all the docs are stored inline in the source code and so are kept in sync as it
 changes.
 
 There is also extra content (the developer guide, error pages, the tutorial,
-and misceallenous pages) that live inside the AngularJS repository as markdown files.
+and miscellaneous pages) that live inside the AngularJS repository as markdown files.
 
 This means that since we generate the documentation from the source code, we can easily provide
 version-specific documentation by simply checking out a version of AngularJS and running the build.
@@ -312,24 +229,12 @@ documentation generation tool [Dgeni][dgeni].
 
 ### Building and viewing the docs locally
 
-The docs can be built from scratch using the build scripts:
-
 ```shell
-npm run build
+npm run docs
+node test/e2e/server.js
 ```
 
-This defers the doc-building task to `gulp`.
-
-Note that the docs app is using the local build files to run. This means you might first have to run
-the minified build:
-
-```shell
-npm run build:min
-```
-
-(This is also necessary if you are making changes to minErrors).
-
-To view the docs, see [Running a Local Development Web Server](#local-server).
+Then open http://localhost:8000/. This serves `build/docs/` like GitHub Pages does.
 
 ### Writing jsdoc
 
@@ -430,8 +335,9 @@ important that they work correctly. To ensure this, all these e2e scenarios are 
 continuous integration tests.
 
 If you are adding an example with an e2e test, you should [run the test locally](#e2e-tests) first
-to ensure it passes. You can change `it(...)` to `fit(...)` to run only your test,
-but make sure you change it back to `it(...)` before committing.
+to ensure it passes. It is a
+[Playwright test](https://playwright.dev/docs/writing-tests): use `test.only(...)` to run only your test,
+but make sure you change it back to `test(...)` before committing.
 
 #### The `<example>` tag
 
@@ -457,31 +363,21 @@ Within this tag we provide `<file>` tags that specify what files contain the exa
   <file name="index.html">...</file>
   <file name="script.js">...</file>
   <file name="animations.css">...</file>
-  <file name="protractor.js">...</file>
+  <file name="e2e.spec.js" type="e2e">...</file>
   ...
 </example>
 ```
 
 You can see an example of a well-defined example [in the `ngRepeat` documentation][code.ngRepeat-example].
 
-[closing-issues]: https://help.github.com/articles/closing-issues-via-commit-messages/
-[Closure guide to i18n changes]: https://github.com/google/closure-library/wiki/Internationalization-%28i18n%29-changes-in-Closure-Library
-[code.badrestrict]: https://github.com/angular/angular.js/blob/202f1809ad14827a6ac6a125157c605d65e0b551/src/ng/compile.js#L1107-L1110
-[code.debugInfoEnabled]: https://github.com/angular/angular.js/blob/32fbb2e78f53d765fbb170f7cf99e42e072d363b/src/ng/compile.js#L1378-L1413
-[code.html5Mode]: https://github.com/angular/angular.js/blob/202f1809ad14827a6ac6a125157c605d65e0b551/src/ng/location.js#L752-L797
-[code.minErr]: https://github.com/angular/angular.js/blob/202f1809ad14827a6ac6a125157c605d65e0b551/src/minErr.js#L53-L113
-[code.ngRepeat-example]: https://github.com/angular/angular.js/blob/0822d34b10ea0371c260c80a1486a4d508ea5a91/src/ng/directive/ngRepeat.js#L249-L340
-[commit-message-format]: https://docs.google.com/document/d/1QrDFcIiPjSLDn3EL15IJygNPiHORgU1_OOAqWjiDU5Y/edit#
-[Common Locale Data Repository (CLDR)]: http://cldr.unicode.org
-[corporate-cla]: http://code.google.com/legal/corporate-cla-v1.0.html
+[closing-issues]: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue
+[code.badrestrict]: src/ng/compile.js
+[code.debugInfoEnabled]: src/ng/compile.js
+[code.html5Mode]: src/ng/location.js
+[code.minErr]: src/minErr.js
+[code.ngRepeat-example]: src/ng/directive/ngRepeat.js
 [dgeni]: https://github.com/angular/dgeni
 [docs.badrestrict]: docs/content/error/$compile/badrestrict.ngdoc
-[docs.provider]: https://code.angularjs.org/snapshot/docs/api/auto/service/$provide#provider
-[git-revert]: https://git-scm.com/docs/git-revert
-[git-setup]: https://help.github.com/articles/set-up-git
-[github-issues]: https://github.com/angular/angular.js/issues
-[github]: https://github.com/angular/angular.js
-[js-style-guide]: https://google.github.io/styleguide/javascriptguide.xml
-[karma-browserstack]: https://github.com/karma-runner/karma-browserstack-launcher
-[karma-saucelabs]: https://github.com/karma-runner/karma-sauce-launcher
-[unit-testing]: https://docs.angularjs.org/guide/unit-testing
+[docs.provider]: https://angularjs.notdead.dev/api/auto/service/$provide#provider
+[js-style-guide]: https://google.github.io/styleguide/jsguide.html
+[unit-testing]: https://angularjs.notdead.dev/guide/unit-testing

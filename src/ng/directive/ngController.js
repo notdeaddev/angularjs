@@ -107,34 +107,32 @@
  *      contact.value = '';
  *    };
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *     it('should check controller as', function() {
- *       var container = element(by.id('ctrl-as-exmpl'));
- *         expect(container.element(by.model('settings.name'))
- *           .getAttribute('value')).toBe('John Smith');
+ *   <file name="e2e.spec.js" type="e2e">
+ *     test('should check controller as', async ({ page }) => {
+ *       const container = page.locator('#ctrl-as-exmpl');
+ *       await expect(container.locator('[ng-model="settings.name"]')).toHaveValue('John Smith');
  *
- *       var firstRepeat =
- *           container.element(by.repeater('contact in settings.contacts').row(0));
- *       var secondRepeat =
- *           container.element(by.repeater('contact in settings.contacts').row(1));
+ *       const firstRepeat = container.locator('[ng-repeat^="contact in settings.contacts"]').first();
+ *       const secondRepeat = container.locator('[ng-repeat^="contact in settings.contacts"]').nth(1);
  *
- *       expect(firstRepeat.element(by.model('contact.value')).getAttribute('value'))
- *           .toBe('408 555 1212');
+ *       await expect(firstRepeat.locator('[ng-model="contact.value"]')).toHaveValue('408 555 1212');
  *
- *       expect(secondRepeat.element(by.model('contact.value')).getAttribute('value'))
- *           .toBe('john.smith@example.org');
+ *       await expect(secondRepeat.locator('[ng-model="contact.value"]')).toHaveValue(
+ *         'john.smith@example.org'
+ *       );
  *
- *       firstRepeat.element(by.buttonText('clear')).click();
+ *       await firstRepeat.getByRole('button', { name: 'clear', exact: true }).click();
  *
- *       expect(firstRepeat.element(by.model('contact.value')).getAttribute('value'))
- *           .toBe('');
+ *       await expect(firstRepeat.locator('[ng-model="contact.value"]')).toHaveValue('');
  *
- *       container.element(by.buttonText('add')).click();
+ *       await container.getByRole('button', { name: 'add', exact: true }).click();
  *
- *       expect(container.element(by.repeater('contact in settings.contacts').row(2))
- *           .element(by.model('contact.value'))
- *           .getAttribute('value'))
- *           .toBe('yourname@example.org');
+ *       await expect(
+ *         container
+ *           .locator('[ng-repeat^="contact in settings.contacts"]')
+ *           .nth(2)
+ *           .locator('[ng-model="contact.value"]')
+ *       ).toHaveValue('yourname@example.org');
  *     });
  *   </file>
  * </example>
@@ -191,34 +189,32 @@
  *     };
  *   }
  *  </file>
- *  <file name="protractor.js" type="protractor">
- *    it('should check controller', function() {
- *      var container = element(by.id('ctrl-exmpl'));
+ *  <file name="e2e.spec.js" type="e2e">
+ *    test('should check controller', async ({ page }) => {
+ *      const container = page.locator('#ctrl-exmpl');
  *
- *      expect(container.element(by.model('name'))
- *          .getAttribute('value')).toBe('John Smith');
+ *      await expect(container.locator('[ng-model="name"]')).toHaveValue('John Smith');
  *
- *      var firstRepeat =
- *          container.element(by.repeater('contact in contacts').row(0));
- *      var secondRepeat =
- *          container.element(by.repeater('contact in contacts').row(1));
+ *      const firstRepeat = container.locator('[ng-repeat^="contact in contacts"]').first();
+ *      const secondRepeat = container.locator('[ng-repeat^="contact in contacts"]').nth(1);
  *
- *      expect(firstRepeat.element(by.model('contact.value')).getAttribute('value'))
- *          .toBe('408 555 1212');
- *      expect(secondRepeat.element(by.model('contact.value')).getAttribute('value'))
- *          .toBe('john.smith@example.org');
+ *      await expect(firstRepeat.locator('[ng-model="contact.value"]')).toHaveValue('408 555 1212');
+ *      await expect(secondRepeat.locator('[ng-model="contact.value"]')).toHaveValue(
+ *        'john.smith@example.org'
+ *      );
  *
- *      firstRepeat.element(by.buttonText('clear')).click();
+ *      await firstRepeat.getByRole('button', { name: 'clear', exact: true }).click();
  *
- *      expect(firstRepeat.element(by.model('contact.value')).getAttribute('value'))
- *          .toBe('');
+ *      await expect(firstRepeat.locator('[ng-model="contact.value"]')).toHaveValue('');
  *
- *      container.element(by.buttonText('add')).click();
+ *      await container.getByRole('button', { name: 'add', exact: true }).click();
  *
- *      expect(container.element(by.repeater('contact in contacts').row(2))
- *          .element(by.model('contact.value'))
- *          .getAttribute('value'))
- *          .toBe('yourname@example.org');
+ *      await expect(
+ *        container
+ *          .locator('[ng-repeat^="contact in contacts"]')
+ *          .nth(2)
+ *          .locator('[ng-model="contact.value"]')
+ *      ).toHaveValue('yourname@example.org');
  *    });
  *  </file>
  *</example>

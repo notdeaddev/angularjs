@@ -47,25 +47,28 @@
  *      <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
  *     </form>
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *     var listInput = element(by.model('names'));
- *     var names = element(by.exactBinding('names'));
- *     var valid = element(by.binding('myForm.namesInput.$valid'));
- *     var error = element(by.css('span.error'));
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let listInput, names, valid, error;
  *
- *     it('should initialize to model', function() {
- *       expect(names.getText()).toContain('["morpheus","neo","trinity"]');
- *       expect(valid.getText()).toContain('true');
- *       expect(error.getAttribute('class')).toMatch('ng-hide');
+ *     test.beforeEach(({ page }) => {
+ *       listInput = page.locator('[ng-model="names"]');
+ *       names = page.getByText('names =');
+ *       valid = page.getByText('myForm.namesInput.$valid =');
+ *       error = page.locator('span.error');
  *     });
  *
- *     it('should be invalid if empty', function() {
- *       listInput.clear();
- *       listInput.sendKeys('');
+ *     test('should initialize to model', async () => {
+ *       await expect(names).toContainText('["morpheus","neo","trinity"]');
+ *       await expect(valid).toContainText('true');
+ *       await expect(error).toHaveClass(/ng-hide/);
+ *     });
  *
- *       expect(names.getText()).toContain('');
- *       expect(valid.getText()).toContain('false');
- *       expect(error.getAttribute('class')).not.toMatch('ng-hide');
+ *     test('should be invalid if empty', async () => {
+ *       await listInput.fill('');
+ *
+ *       await expect(names).toHaveText('names =');
+ *       await expect(valid).toContainText('false');
+ *       await expect(error).not.toHaveClass(/ng-hide/);
  *     });
  *   </file>
  * </example>
@@ -78,12 +81,12 @@
  *    <textarea ng-model="list" ng-list="&#10;" ng-trim="false"></textarea>
  *    <pre>{{ list | json }}</pre>
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *     it("should split the text by newlines", function() {
- *       var listInput = element(by.model('list'));
- *       var output = element(by.binding('list | json'));
- *       listInput.sendKeys('abc\ndef\nghi');
- *       expect(output.getText()).toContain('[\n  "abc",\n  "def",\n  "ghi"\n]');
+ *   <file name="e2e.spec.js" type="e2e">
+ *     test('should split the text by newlines', async ({ page }) => {
+ *       const listInput = page.locator('[ng-model="list"]');
+ *       const output = page.locator('pre');
+ *       await listInput.fill('abc\ndef\nghi');
+ *       await expect(output).toContainText('[\n  "abc",\n  "def",\n  "ghi"\n]');
  *     });
  *   </file>
  * </example>

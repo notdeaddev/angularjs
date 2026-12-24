@@ -722,38 +722,37 @@ describe('jqLite', function () {
       });
     });
 
-    describe('camelCasing keys', function () {
-      // jQuery 2.x has different behavior; skip the tests.
-      if (isJQuery2x()) return;
+    // jQuery 2.x has different behavior; skip the tests.
+    if (!isJQuery2x())
+      describe('camelCasing keys', function () {
+        it('should camelCase the key in a setter', function () {
+          var element = jqLite(a);
 
-      it('should camelCase the key in a setter', function () {
-        var element = jqLite(a);
+          element.data('a-B-c-d-42--e', 'z-x');
+          expect(element.data()).toEqual({ 'a-BCD-42-E': 'z-x' });
+        });
 
-        element.data('a-B-c-d-42--e', 'z-x');
-        expect(element.data()).toEqual({ 'a-BCD-42-E': 'z-x' });
+        it('should camelCase the key in a getter', function () {
+          var element = jqLite(a);
+
+          element.data()['a-BCD-42-E'] = 'x-c';
+          expect(element.data('a-B-c-d-42--e')).toBe('x-c');
+        });
+
+        it('should camelCase the key in a mass setter', function () {
+          var element = jqLite(a);
+
+          element.data({ 'a-B-c-d-42--e': 'c-v', 'r-t-v': 42 });
+          expect(element.data()).toEqual({ 'a-BCD-42-E': 'c-v', rTV: 42 });
+        });
+
+        it('should ignore non-camelCase keys in the data in a getter', function () {
+          var element = jqLite(a);
+
+          element.data()['a-b'] = 'b-n';
+          expect(element.data('a-b')).toBe(undefined);
+        });
       });
-
-      it('should camelCase the key in a getter', function () {
-        var element = jqLite(a);
-
-        element.data()['a-BCD-42-E'] = 'x-c';
-        expect(element.data('a-B-c-d-42--e')).toBe('x-c');
-      });
-
-      it('should camelCase the key in a mass setter', function () {
-        var element = jqLite(a);
-
-        element.data({ 'a-B-c-d-42--e': 'c-v', 'r-t-v': 42 });
-        expect(element.data()).toEqual({ 'a-BCD-42-E': 'c-v', rTV: 42 });
-      });
-
-      it('should ignore non-camelCase keys in the data in a getter', function () {
-        var element = jqLite(a);
-
-        element.data()['a-b'] = 'b-n';
-        expect(element.data('a-b')).toBe(undefined);
-      });
-    });
   });
 
   describe('attr', function () {
@@ -2636,17 +2635,16 @@ describe('jqLite', function () {
     });
   });
 
-  describe('bind/unbind', function () {
-    if (!_jqLiteMode) return;
+  if (_jqLiteMode)
+    describe('bind/unbind', function () {
+      it('should alias bind() to on()', function () {
+        var element = jqLite(a);
+        expect(element.bind).toBe(element.on);
+      });
 
-    it('should alias bind() to on()', function () {
-      var element = jqLite(a);
-      expect(element.bind).toBe(element.on);
+      it('should alias unbind() to off()', function () {
+        var element = jqLite(a);
+        expect(element.unbind).toBe(element.off);
+      });
     });
-
-    it('should alias unbind() to off()', function () {
-      var element = jqLite(a);
-      expect(element.unbind).toBe(element.off);
-    });
-  });
 });

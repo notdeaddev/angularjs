@@ -131,21 +131,18 @@ function setOptionSelectedStatus(optionEl, value) {
  *     };
  *   });
  * </file>
- * <file name="protractor.js" type="protractor">
- *  it('should show the error message when the unknown option is selected', function() {
-
-      var error = element(by.className('error'));
-
-      expect(error.getText()).toBe('Error: Please select a value');
-
-      element(by.cssContainingText('option', 'Option 1')).click();
-
-      expect(error.isPresent()).toBe(false);
-
-      element(by.tagName('button')).click();
-
-      expect(error.getText()).toBe('Error: Please select a value');
-    });
+ * <file name="e2e.spec.js" type="e2e">
+ *   test('should show the error message when the unknown option is selected', async ({ page }) => {
+ *     const error = page.locator('.error');
+ *
+ *     await expect(error).toHaveText('Error: Please select a value');
+ *
+ *     await page.locator('select').selectOption('Option 1');
+ *     await expect(error).toHaveCount(0);
+ *
+ *     await page.getByRole('button').click();
+ *     await expect(error).toHaveText('Error: Please select a value');
+ *   });
  * </file>
  *</example>
  *
@@ -726,9 +723,9 @@ var SelectController = [
  *         };
  *       });
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *     it('should initialize to model', function() {
- *       expect(element(by.model('model.id')).$('option:checked').getText()).toEqual('Two');
+ *   <file name="e2e.spec.js" type="e2e">
+ *     test('should initialize to model', async ({ page }) => {
+ *       await expect(page.locator('[ng-model="model.id"] option:checked')).toHaveText('Two');
  *     });
  *   </file>
  * </example>

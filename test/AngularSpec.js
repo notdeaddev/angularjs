@@ -965,9 +965,13 @@ describe('angular', function () {
     }));
 
     it('should compare Window instances only by identity', function () {
+      var iframe = window.document.createElement('iframe');
+      window.document.body.appendChild(iframe);
+
       expect(equals(window, window)).toBe(true);
-      expect(equals(window, window.parent)).toBe(false);
+      expect(equals(window, iframe.contentWindow)).toBe(false);
       expect(equals(window, undefined)).toBe(false);
+      iframe.remove();
     });
 
     it('should compare dates', function () {

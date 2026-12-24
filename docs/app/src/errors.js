@@ -1,77 +1,55 @@
 'use strict';
 
 angular
-  .module('errors', ['ngSanitize'])
+  .module('errors', [])
 
-  .filter('errorLink', [
-    '$sanitize',
-    function ($sanitize) {
-      var LINKY_URL_REGEXP = /((ftp|https?):\/\/|(mailto:)?[A-Za-z0-9._%+-]+@)\S*[^\s.;,(){}<>]/g,
-        MAILTO_REGEXP = /^mailto:/,
-        STACK_TRACE_REGEXP = /:\d+:\d+$/;
-
-      var truncate = function (text, nchars) {
-        if (text.length > nchars) {
-          return text.substr(0, nchars - 3) + '...';
-        }
-        return text;
-      };
-
-      return function (text, target) {
-        if (!text) return text;
-
-        var targetHtml = target ? ' target="' + target + '"' : '';
-
-        return $sanitize(
-          text.replace(LINKY_URL_REGEXP, function (url) {
-            if (STACK_TRACE_REGEXP.test(url)) {
-              return url;
-            }
-
-            // if we did not match ftp/http/mailto then assume mailto
-            if (!/^((ftp|https?):\/\/|mailto:)/.test(url)) url = 'mailto:' + url;
-
-            return '<a' + targetHtml + ' href="' + url + '">' + truncate(url.replace(MAILTO_REGEXP, ''), 60) + '</a>';
-          })
-        );
-      };
-    }
-  ])
-
+  /**
+   * Replace the content of the element (the template of an error message) with the actual error message: each `{0}`,
+   * `{1}`, ... is replaced with the value of the query parameter `p0`, `p1`, ...
+   *
+   * **Security:** anyone can craft a link to an error page, so the parameters are not to be trusted. They must only ever
+   * be added to the document as text. HTML is never parsed here, and only http(s) and mailto URLs are turned into links.
+   */
   .directive('errorDisplay', [
+    '$document',
     '$location',
-    'errorLinkFilter',
-    function ($location, errorLinkFilter) {
-      var encodeAngleBrackets = function (text) {
-        return text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      };
+    function ($document, $location) {
+      // The capturing group makes `split()` return the links, too: these are the items with an odd index
+      var LINK_REGEXP = /(\bhttps?:\/\/[^\s<>"'`]*[^\s<>"'`.;,(){}]|(?:\bmailto:)?[\w.%+-]{1,64}@[\w-]+(?:\.[\w-]+)+)/;
+      var STACK_TRACE_REGEXP = /:\d+:\d+$/;
+      var MAX_LINK_LENGTH = 60;
 
-      var interpolate = function (formatString) {
-        var formatArgs = arguments;
-        return formatString.replace(/\{\d+\}/g, function (match) {
-          // Drop the braces and use the unary plus to convert to an integer.
-          // The index will be off by one because of the formatString.
-          var index = +match.slice(1, -1);
-          if (index + 1 >= formatArgs.length) {
-            return match;
-          }
-          return formatArgs[index + 1];
+      function interpolate(template, params) {
+        return template.replace(/\{(\d+)\}/g, function (match, index) {
+          var param = params['p' + index];
+          return angular.isDefined(param) ? String(param) : match;
         });
-      };
+      }
+
+      function createLink(url) {
+        var link = $document[0].createElement('a');
+        var text = url.replace(/^mailto:/, '');
+        var isEmail = !/^https?:/.test(url);
+
+        link.href = (isEmail && url === text ? 'mailto:' : '') + url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer nofollow';
+        link.textContent = text.length > MAX_LINK_LENGTH ? text.slice(0, MAX_LINK_LENGTH - 3) + '...' : text;
+        return link;
+      }
 
       return {
-        link: function (scope, element, attrs) {
-          var search = $location.search(),
-            formatArgs = [attrs.errorDisplay],
-            formattedText,
-            i;
+        // Neither compile nor interpolate the content
+        priority: 1001,
+        terminal: true,
+        link: function (scope, element) {
+          var message = interpolate(element.text(), $location.search());
 
-          for (i = 0; angular.isDefined(search['p' + i]); i++) {
-            formatArgs.push(search['p' + i]);
-          }
-
-          formattedText = encodeAngleBrackets(interpolate.apply(null, formatArgs));
-          element.html(errorLinkFilter(formattedText, '_blank'));
+          element.empty();
+          message.split(LINK_REGEXP).forEach(function (part, index) {
+            var isLink = index % 2 && !STACK_TRACE_REGEXP.test(part);
+            element[0].appendChild(isLink ? createLink(part) : $document[0].createTextNode(part));
+          });
         }
       };
     }

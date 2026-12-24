@@ -14,8 +14,8 @@ var AREA_NAMES = {
 function getNavGroup(pages, area, pageSorter, pageMapper) {
   var navItems = _(pages)
     // We don't want the child to include the index page as this is already catered for
-    .omit(function (page) {
-      return page.id === 'index';
+    .reject(function (page) {
+      return page.path === area.id;
     })
 
     // Apply the supplied sorting function
@@ -191,14 +191,6 @@ module.exports = function generatePagesDataProcessor(log) {
           area.navGroups = navGroupMapper(pages, area);
         });
 
-      docs.push({
-        docType: 'nav-data',
-        id: 'nav-data',
-        template: 'nav-data.template.js',
-        outputPath: 'js/nav-data.js',
-        areas: areas
-      });
-
       var searchData = _(pages)
         .filter(function (page) {
           return page.searchTerms;
@@ -216,19 +208,20 @@ module.exports = function generatePagesDataProcessor(log) {
         data: searchData
       });
 
-      // Extract a list of basic page information for mapping paths to partials and for client side searching
-      var pageData = _(docs)
-        .map(function (doc) {
-          return _.pick(doc, ['name', 'area', 'path']);
+      // Extract a list of basic page information, for mapping paths to partials and for client side searching
+      var pageData = _(pages)
+        .map(function (page) {
+          return _.pick(page, ['name', 'area', 'path']);
         })
         .keyBy('path')
         .value();
 
       docs.push({
-        docType: 'pages-data',
-        id: 'pages-data',
-        template: 'pages-data.template.js',
-        outputPath: 'js/pages-data.js',
+        docType: 'docs-data',
+        id: 'docs-data',
+        template: 'docs-data.template.js',
+        outputPath: 'js/docs-data.js',
+        areas: areas,
         pages: pageData
       });
     }

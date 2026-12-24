@@ -20,7 +20,7 @@ ng.$sceDelegateProvider#bannedResourceUrlList banned resource URL list} or wrap 
 ng.$sce#trustAsResourceUrl $sce.trustAsResourceUrl}.
 
 **Note**: The browser's [Same Origin
-Policy](https://code.google.com/p/browsersec/wiki/Part2#Same-origin_policy_for_XMLHttpRequest) and
-[Cross-Origin Resource Sharing (CORS)](http://www.w3.org/TR/cors/) policy apply
+Policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy) and
+[Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) policy apply
 that may further restrict whether the template is successfully loaded.  (e.g.  neither cross-domain
 requests won't work on all browsers nor `file://` requests on some browsers)

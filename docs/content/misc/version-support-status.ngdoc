@@ -4,26 +4,29 @@
 
 # Version Support Status
 
-**AngularJS support has officially ended as of January 2022.**
+This project is an independent, community-maintained continuation of AngularJS. It is based on
+AngularJS 1.8.3, the last version released by the original team, and keeps its API and its
+[MIT licence](https://github.com/notdeaddev/angularjs/blob/master/LICENSE).
 
-Visit [angular.io](https://angular.io) for the actively supported Angular.
+It is not affiliated with, or endorsed by, Google. Google
+[ended its own support for AngularJS](https://blog.angular.dev/discontinued-support-for-angularjs-cc066b82e65a)
+in January 2022, and the `angular` packages on npm have not received security fixes since.
 
-## What does end of support mean?
+| Version          | npm package             | Status                                                        |
+| ---------------- | ----------------------- | ------------------------------------------------------------- |
+| 1.9.x            | `@notdeaddev/angular`   | Maintained here: security fixes and bug fixes                 |
+| 1.8.x and older  | `angular`               | Not maintained. {@link guide/migration Upgrade to 1.9}        |
 
-The code will remain accessible on [GitHub](https://github.com/angular/angular.js),
-[npm](https://www.npmjs.com/package/angular),
-[Bower](https://github.com/angular/bower-angular), and
-[Release archive](https://code.angularjs.org/1.8.2).
-This website will remain here indefinitely.
+## What you can expect
 
-The GitHub repository will be in an archived state, meaning that no new issues or pull requests
-can be submitted.
+- **Security fixes** are released for the latest 1.9.x version only. There are no backports to older
+  versions, so staying up to date is the way to stay secure.
+- **Compatibility comes first.** Existing applications are the reason this project exists. Behavior
+  only changes when security or browser evolution requires it, and every such change is listed in the
+  {@link guide/migration migration guide} and in the
+  [changelog](https://github.com/notdeaddev/angularjs/blob/master/CHANGELOG.md).
+- **This is volunteer work**, provided "as is", without a service level agreement. If your
+  organization needs contractual support, buy it from a commercial vendor.
 
-See https://goo.gle/angularjs-end-of-life for the full details.
-
-### Extended Long Term Support
-
-If you need extended support for AngularJS, you should consider:
-
-* [XLTS.dev](https://xlts.dev/angularjs)
-* [OpenLogic](https://www.openlogic.com/solutions/angularjs-support-and-services)
+See {@link misc/downloading Downloading} to switch an existing application, {@link guide/ie Browser
+Support} for the supported browsers, and {@link guide/security Security} to report a vulnerability.

@@ -1,154 +1,132 @@
 'use strict';
 
 describe('errors', function () {
-  // Mock `ngSanitize` module
-  angular.module('ngSanitize', []).value('$sanitize', jasmine.createSpy('$sanitize').and.callFake(angular.identity));
+  var $compile;
+  var $location;
+  var $rootScope;
 
   beforeEach(module('errors'));
 
+  beforeEach(inject(function (_$compile_, _$location_, _$rootScope_) {
+    $compile = _$compile_;
+    $location = _$location_;
+    $rootScope = _$rootScope_;
+  }));
+
+  function displayError(template, search) {
+    $location.search(search || {});
+    var element = angular.element('<pre error-display></pre>');
+    element.text(template);
+    return $compile(element)($rootScope);
+  }
+
   describe('errorDisplay', function () {
-    var $sanitize;
-    var errorLinkFilter;
-
-    beforeEach(inject(function (_$sanitize_, _errorLinkFilter_) {
-      $sanitize = _$sanitize_;
-      errorLinkFilter = _errorLinkFilter_;
-    }));
-
-    it('should return empty input unchanged', function () {
-      var inputs = [undefined, null, false, 0, ''];
-      var remaining = inputs.length;
-
-      inputs.forEach(function (falsyValue) {
-        expect(errorLinkFilter(falsyValue)).toBe(falsyValue);
-        remaining--;
-      });
-
-      expect(remaining).toBe(0);
+    it('should display the template as it is if there are no parameters', function () {
+      expect(displayError('foo = {0}').text()).toBe('foo = {0}');
     });
 
-    it('should recognize URLs and convert them to `<a>`', function () {
-      var urls = [
-        ['ftp://foo/bar?baz#qux'],
+    it('should interpolate the template against `$location.search()`', function () {
+      var element = displayError('{1}, {0}, {1}, {2}', { p0: 'foo', p1: 'bar' });
+      expect(element.text()).toBe('bar, foo, bar, {2}');
+    });
+
+    it('should display parameters without a value, or with several values', function () {
+      var element = displayError('{0}, {1}, {2}', { p0: '', p1: true, p2: ['a', 'b'] });
+      expect(element.text()).toBe(', true, a,b');
+    });
+
+    it('should not interpolate the parameters', function () {
+      $rootScope.secret = 'secret';
+      var element = displayError('{0} {1}', { p0: "{1} $& $' {{secret}}", p1: '{{1 + 1}}' });
+      $rootScope.$digest();
+      expect(element.text()).toBe("{1} $& $' {{secret}} {{1 + 1}}");
+    });
+
+    it('should turn URLs and email addresses into links', function () {
+      [
         ['http://foo/bar?baz#qux'],
         ['https://foo/bar?baz#qux'],
-        ['mailto:foo_bar@baz.qux', null, 'foo_bar@baz.qux'],
+        ['mailto:foo_bar@baz.qux', 'mailto:foo_bar@baz.qux', 'foo_bar@baz.qux'],
         ['foo_bar@baz.qux', 'mailto:foo_bar@baz.qux', 'foo_bar@baz.qux']
-      ];
-      var remaining = urls.length;
+      ].forEach(function (values) {
+        var element = displayError('start {0}. end', { p0: values[0] });
+        var links = element.find('a');
 
-      urls.forEach(function (values) {
-        var actualUrl = values[0];
-        var expectedUrl = values[1] || actualUrl;
-        var expectedText = values[2] || expectedUrl;
-        var anchor = '<a href="' + expectedUrl + '">' + expectedText + '</a>';
-
-        var input = 'start ' + actualUrl + ' end';
-        var output = 'start ' + anchor + ' end';
-
-        expect(errorLinkFilter(input)).toBe(output);
-        remaining--;
+        expect(links.length).toBe(1);
+        expect(links.attr('href')).toBe(values[1] || values[0]);
+        expect(links.attr('target')).toBe('_blank');
+        expect(links.attr('rel')).toBe('noopener noreferrer nofollow');
+        expect(element.text()).toBe('start ' + (values[2] || values[0]) + '. end');
       });
-
-      expect(remaining).toBe(0);
     });
 
-    it('should not recognize stack-traces as URLs', function () {
-      var urls = [
-        'ftp://foo/bar?baz#qux:4:2',
-        'http://foo/bar?baz#qux:4:2',
-        'https://foo/bar?baz#qux:4:2',
-        'mailto:foo_bar@baz.qux:4:2',
-        'foo_bar@baz.qux:4:2'
-      ];
-      var remaining = urls.length;
-
-      urls.forEach(function (url) {
-        var input = 'start ' + url + ' end';
-
-        expect(errorLinkFilter(input)).toBe(input);
-        remaining--;
-      });
-
-      expect(remaining).toBe(0);
+    it('should not turn stack traces into links', function () {
+      var element = displayError('{0}', { p0: 'at foo (http://foo/bar.js:4:2)' });
+      expect(element.find('a').length).toBe(0);
+      expect(element.text()).toBe('at foo (http://foo/bar.js:4:2)');
     });
 
-    it('should should set `[target]` if specified', function () {
-      var url = 'https://foo/bar?baz#qux';
-      var target = '_blank';
-      var outputWithoutTarget = '<a href="' + url + '">' + url + '</a>';
-      var outputWithTarget = '<a target="' + target + '" href="' + url + '">' + url + '</a>';
+    it('should truncate the text of links to 60 characters', function () {
+      var url = 'https://' + new Array(100).join('o');
+      var link = displayError('{0}', { p0: url }).find('a');
 
-      expect(errorLinkFilter(url)).toBe(outputWithoutTarget);
-      expect(errorLinkFilter(url, target)).toBe(outputWithTarget);
+      expect(link.attr('href')).toBe(url);
+      expect(link.text()).toBe(url.slice(0, 57) + '...');
     });
 
-    it('should truncate the contents of the generated `<a>` to 60 characters', function () {
-      var looongUrl = 'https://foooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo';
-      var truncatedUrl = 'https://foooooooooooooooooooooooooooooooooooooooooooooooo...';
-      var output = '<a href="' + looongUrl + '">' + truncatedUrl + '</a>';
+    /* eslint-disable no-script-url */
+    describe('with malicious parameters', function () {
+      [
+        '<img src=x onerror=alert(1)>',
+        '<script>alert(1)</script>',
+        '</pre><svg onload=alert(1)>',
+        '&lt;img src=x onerror=alert(1)&gt;',
+        '" onmouseover="alert(1)',
+        '<div ng-init="constructor.constructor(\'alert(1)\')()"></div>',
+        "{{constructor.constructor('alert(1)')()}}",
+        'javascript:alert(1)',
+        'JaVaScRiPt:alert(1)//foo',
+        'data:text/html,<script>alert(1)</script>',
+        'vbscript:msgbox(1)'
+      ].forEach(function (value) {
+        it('should display `' + value + '` as text', function () {
+          var element = displayError('Argument {0}', { p0: value });
+          $rootScope.$digest();
 
-      expect(looongUrl.length).toBeGreaterThan(60);
-      expect(truncatedUrl.length).toBe(60);
-      expect(errorLinkFilter(looongUrl)).toBe(output);
-    });
-
-    it('should pass the final string through `$sanitize`', function () {
-      $sanitize.calls.reset();
-
-      var input = 'start https://foo/bar?baz#qux end';
-      var output = errorLinkFilter(input);
-
-      expect($sanitize).toHaveBeenCalledTimes(1);
-      expect($sanitize).toHaveBeenCalledWith(output);
-    });
-  });
-
-  describe('errorDisplay', function () {
-    var $compile;
-    var $location;
-    var $rootScope;
-    var errorLinkFilter;
-
-    beforeEach(
-      module(function ($provide) {
-        $provide.decorator('errorLinkFilter', function () {
-          errorLinkFilter = jasmine.createSpy('errorLinkFilter');
-          errorLinkFilter.and.callFake(angular.identity);
-
-          return errorLinkFilter;
+          expect(element.children().length).toBe(0);
+          expect(element.text()).toBe('Argument ' + value);
         });
-      })
-    );
-    beforeEach(inject(function (_$compile_, _$location_, _$rootScope_) {
-      $compile = _$compile_;
-      $location = _$location_;
-      $rootScope = _$rootScope_;
-    }));
+      });
 
-    it("should set the element's HTML", function () {
-      var elem = $compile('<span error-display="bar">foo</span>')($rootScope);
-      expect(elem.html()).toBe('bar');
+      it('should only ever link to http(s) and mailto URLs', function () {
+        [
+          'javascript:alert(1)//https://foo.com/',
+          'javascript://https://foo.com/%0aalert(1)',
+          'https://foo.com/"onmouseover="alert(1)',
+          "https://foo.com/'onmouseover='alert(1)",
+          'https://foo.com/<img src=x onerror=alert(1)>',
+          'javascript:foo@bar.com',
+          'mailto:javascript:foo@bar.com',
+          'https://foo.com@javascript:alert(1)'
+        ].forEach(function (value) {
+          var element = displayError('{0}', { p0: value });
+
+          expect(element.text()).toBe(value.replace(/^mailto:(?=foo)/, ''));
+          angular.forEach(element.children(), function (child) {
+            expect(child.nodeName).toBe('A');
+            expect(child.getAttribute('href')).toMatch(/^(https?:\/\/|mailto:)/);
+            expect(child.children.length).toBe(0);
+            expect(
+              Array.from(child.attributes)
+                .map(function (attribute) {
+                  return attribute.name;
+                })
+                .sort()
+            ).toEqual(['href', 'rel', 'target']);
+          });
+        });
+      });
     });
-
-    it('should interpolate the contents against `$location.search()`', function () {
-      spyOn($location, 'search').and.returnValue({ p0: 'foo', p1: 'bar' });
-
-      var elem = $compile('<span error-display="foo = {0}, bar = {1}"></span>')($rootScope);
-      expect(elem.html()).toBe('foo = foo, bar = bar');
-    });
-
-    it('should pass the interpolated text through `errorLinkFilter`', function () {
-      $location.search = jasmine.createSpy('search').and.returnValue({ p0: 'foo' });
-
-      $compile('<span error-display="foo = {0}"></span>')($rootScope);
-      expect(errorLinkFilter).toHaveBeenCalledTimes(1);
-      expect(errorLinkFilter).toHaveBeenCalledWith('foo = foo', '_blank');
-    });
-
-    it('should encode `<` and `>`', function () {
-      var elem = $compile('<span error-display="&lt;xyz&gt;"></span>')($rootScope);
-      expect(elem.text()).toBe('<xyz>');
-    });
+    /* eslint-enable no-script-url */
   });
 });

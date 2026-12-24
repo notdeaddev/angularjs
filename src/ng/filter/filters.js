@@ -37,23 +37,18 @@ var ZERO_CHAR = '0';
          no fractions (0): <span id="currency-no-fractions">{{amount | currency:"USD$":0}}</span>
        </div>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should init with 1234.56', function() {
-         expect(element(by.id('currency-default')).getText()).toBe('$1,234.56');
-         expect(element(by.id('currency-custom')).getText()).toBe('USD$1,234.56');
-         expect(element(by.id('currency-no-fractions')).getText()).toBe('USD$1,235');
+     <file name="e2e.spec.js" type="e2e">
+       test('should init with 1234.56', async ({ page }) => {
+         await expect(page.locator('#currency-default')).toHaveText('$1,234.56');
+         await expect(page.locator('#currency-custom')).toHaveText('USD$1,234.56');
+         await expect(page.locator('#currency-no-fractions')).toHaveText('USD$1,235');
        });
-       it('should update', function() {
-         if (browser.params.browser === 'safari') {
-           // Safari does not understand the minus key. See
-           // https://github.com/angular/protractor/issues/481
-           return;
-         }
-         element(by.model('amount')).clear();
-         element(by.model('amount')).sendKeys('-1234');
-         expect(element(by.id('currency-default')).getText()).toBe('-$1,234.00');
-         expect(element(by.id('currency-custom')).getText()).toBe('-USD$1,234.00');
-         expect(element(by.id('currency-no-fractions')).getText()).toBe('-USD$1,234');
+
+       test('should update', async ({ page }) => {
+         await page.locator('[ng-model="amount"]').fill('-1234');
+         await expect(page.locator('#currency-default')).toHaveText('-$1,234.00');
+         await expect(page.locator('#currency-custom')).toHaveText('-USD$1,234.00');
+         await expect(page.locator('#currency-no-fractions')).toHaveText('-USD$1,234');
        });
      </file>
    </example>
@@ -126,20 +121,19 @@ function currencyFilter($locale) {
          Negative number: <span>{{-val | number:4}}</span>
        </div>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should format numbers', function() {
-         expect(element(by.id('number-default')).getText()).toBe('1,234.568');
-         expect(element(by.binding('val | number:0')).getText()).toBe('1,235');
-         expect(element(by.binding('-val | number:4')).getText()).toBe('-1,234.5679');
+     <file name="e2e.spec.js" type="e2e">
+       test('should format numbers', async ({ page }) => {
+         await expect(page.locator('#number-default')).toHaveText('1,234.568');
+         await expect(page.locator('span').nth(1)).toHaveText('1,235');
+         await expect(page.locator('span').nth(2)).toHaveText('-1,234.5679');
        });
 
-       it('should update', function() {
-         element(by.model('val')).clear();
-         element(by.model('val')).sendKeys('3374.333');
-         expect(element(by.id('number-default')).getText()).toBe('3,374.333');
-         expect(element(by.binding('val | number:0')).getText()).toBe('3,374');
-         expect(element(by.binding('-val | number:4')).getText()).toBe('-3,374.3330');
-      });
+       test('should update', async ({ page }) => {
+         await page.locator('[ng-model="val"]').fill('3374.333');
+         await expect(page.locator('#number-default')).toHaveText('3,374.333');
+         await expect(page.locator('span').nth(1)).toHaveText('3,374');
+         await expect(page.locator('span').nth(2)).toHaveText('-3,374.3330');
+       });
      </file>
    </example>
  */
@@ -578,16 +572,14 @@ var DATE_FORMATS_SPLIT = /((?:[^yMLdHhmsaZEwG']+)|(?:'(?:[^']|'')*')|(?:E+|y+|M+
        <span ng-non-bindable>{{1288323623006 | date:"MM/dd/yyyy 'at' h:mma"}}</span>:
           <span>{{'1288323623006' | date:"MM/dd/yyyy 'at' h:mma"}}</span><br>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should format date', function() {
-         expect(element(by.binding("1288323623006 | date:'medium'")).getText()).
-            toMatch(/Oct 2\d, 2010 \d{1,2}:\d{2}:\d{2} (AM|PM)/);
-         expect(element(by.binding("1288323623006 | date:'yyyy-MM-dd HH:mm:ss Z'")).getText()).
-            toMatch(/2010-10-2\d \d{2}:\d{2}:\d{2} (-|\+)?\d{4}/);
-         expect(element(by.binding("'1288323623006' | date:'MM/dd/yyyy @ h:mma'")).getText()).
-            toMatch(/10\/2\d\/2010 @ \d{1,2}:\d{2}(AM|PM)/);
-         expect(element(by.binding("'1288323623006' | date:\"MM/dd/yyyy 'at' h:mma\"")).getText()).
-            toMatch(/10\/2\d\/2010 at \d{1,2}:\d{2}(AM|PM)/);
+     <file name="e2e.spec.js" type="e2e">
+       test('should format date', async ({ page }) => {
+         await expect(page.locator('span:not([ng-non-bindable])')).toHaveText([
+           /Oct 2\d, 2010 \d{1,2}:\d{2}:\d{2} (AM|PM)/,
+           /2010-10-2\d \d{2}:\d{2}:\d{2} (-|\+)?\d{4}/,
+           /10\/2\d\/2010 @ \d{1,2}:\d{2}(AM|PM)/,
+           /10\/2\d\/2010 at \d{1,2}:\d{2}(AM|PM)/
+         ]);
        });
      </file>
    </example>
@@ -682,10 +674,10 @@ function dateFilter($locale) {
        <pre id="default-spacing">{{ {'name':'value'} | json }}</pre>
        <pre id="custom-spacing">{{ {'name':'value'} | json:4 }}</pre>
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should jsonify filtered objects', function() {
-         expect(element(by.id('default-spacing')).getText()).toMatch(/\{\n {2}"name": ?"value"\n}/);
-         expect(element(by.id('custom-spacing')).getText()).toMatch(/\{\n {4}"name": ?"value"\n}/);
+     <file name="e2e.spec.js" type="e2e">
+       test('should jsonify filtered objects', async ({ page }) => {
+         await expect(page.locator('#default-spacing')).toHaveText(/\{\n {2}"name": ?"value"\n}/);
+         await expect(page.locator('#custom-spacing')).toHaveText(/\{\n {4}"name": ?"value"\n}/);
        });
      </file>
    </example>

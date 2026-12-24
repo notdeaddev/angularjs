@@ -99,39 +99,33 @@
          </tr>
        </table>
      </file>
-     <file name="protractor.js" type="protractor">
-       var expectFriendNames = function(expectedNames, key) {
-         element.all(by.repeater(key + ' in friends').column(key + '.name')).then(function(arr) {
-           arr.forEach(function(wd, i) {
-             expect(wd.getText()).toMatch(expectedNames[i]);
-           });
-         });
-       };
+     <file name="e2e.spec.js" type="e2e">
+       test('should search across all fields when filtering with a string', async ({ page }) => {
+         const names = page.locator('#searchTextResults td:first-child');
 
-       it('should search across all fields when filtering with a string', function() {
-         var searchText = element(by.model('searchText'));
-         searchText.clear();
-         searchText.sendKeys('m');
-         expectFriendNames(['Mary', 'Mike', 'Adam'], 'friend');
+         await page.getByLabel('Search:').fill('m');
+         await expect(names).toHaveText(['Mary', 'Mike', 'Adam']);
 
-         searchText.clear();
-         searchText.sendKeys('76');
-         expectFriendNames(['John', 'Julie'], 'friend');
+         await page.getByLabel('Search:').fill('76');
+         await expect(names).toHaveText(['John', 'Julie']);
        });
 
-       it('should search in specific fields when filtering with a predicate object', function() {
-         var searchAny = element(by.model('search.$'));
-         searchAny.clear();
-         searchAny.sendKeys('i');
-         expectFriendNames(['Mary', 'Mike', 'Julie', 'Juliette'], 'friendObj');
+       test('should search in specific fields when filtering with a predicate object', async ({
+         page
+       }) => {
+         await page.getByLabel('Any:').fill('i');
+         await expect(page.locator('#searchObjResults td:first-child')).toHaveText([
+           'Mary',
+           'Mike',
+           'Julie',
+           'Juliette'
+         ]);
        });
-       it('should use a equal comparison when comparator is true', function() {
-         var searchName = element(by.model('search.name'));
-         var strict = element(by.model('strict'));
-         searchName.clear();
-         searchName.sendKeys('Julie');
-         strict.click();
-         expectFriendNames(['Julie'], 'friendObj');
+
+       test('should use a equal comparison when comparator is true', async ({ page }) => {
+         await page.getByLabel('Name only').fill('Julie');
+         await page.getByLabel('Equality').check();
+         await expect(page.locator('#searchObjResults td:first-child')).toHaveText(['Julie']);
        });
      </file>
    </example>

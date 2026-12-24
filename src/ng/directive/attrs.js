@@ -40,60 +40,48 @@
         <a id="link-5" name="xxx" ng-click="value = 5">anchor</a> (no link)<br />
         <a id="link-6" ng-href="{{value}}">link</a> (link, change location)
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should execute ng-click but not reload when href without value', function() {
-          element(by.id('link-1')).click();
-          expect(element(by.model('value')).getAttribute('value')).toEqual('1');
-          expect(element(by.id('link-1')).getAttribute('href')).toBe('');
+      <file name="e2e.spec.js" type="e2e">
+        test('should execute ng-click but not reload when href without value', async ({ page }) => {
+          await page.locator('#link-1').click();
+          await expect(page.locator('[ng-model="value"]')).toHaveValue('1');
+          await expect(page.locator('#link-1')).toHaveAttribute('href', '');
         });
 
-        it('should execute ng-click but not reload when href empty string', function() {
-          element(by.id('link-2')).click();
-          expect(element(by.model('value')).getAttribute('value')).toEqual('2');
-          expect(element(by.id('link-2')).getAttribute('href')).toBe('');
+        test('should execute ng-click but not reload when href empty string', async ({ page }) => {
+          await page.locator('#link-2').click();
+          await expect(page.locator('[ng-model="value"]')).toHaveValue('2');
+          await expect(page.locator('#link-2')).toHaveAttribute('href', '');
         });
 
-        it('should execute ng-click and change url when ng-href specified', function() {
-          expect(element(by.id('link-3')).getAttribute('href')).toMatch(/\/123$/);
+        test('should execute ng-click and change url when ng-href specified', async ({ page }) => {
+          await expect(page.locator('#link-3')).toHaveAttribute('href', /\/123$/);
 
-          element(by.id('link-3')).click();
+          await page.locator('#link-3').click();
 
-          // At this point, we navigate away from an AngularJS page, so we need
-          // to use browser.driver to get the base webdriver.
-
-          browser.wait(function() {
-            return browser.driver.getCurrentUrl().then(function(url) {
-              return url.match(/\/123$/);
-            });
-          }, 5000, 'page should navigate to /123');
+          await expect(page).toHaveURL(/\/123$/);
         });
 
-        it('should execute ng-click but not reload when href empty string and name specified', function() {
-          element(by.id('link-4')).click();
-          expect(element(by.model('value')).getAttribute('value')).toEqual('4');
-          expect(element(by.id('link-4')).getAttribute('href')).toBe('');
+        test('should execute ng-click but not reload when href empty string and name specified', async ({
+          page
+        }) => {
+          await page.locator('#link-4').click();
+          await expect(page.locator('[ng-model="value"]')).toHaveValue('4');
+          await expect(page.locator('#link-4')).toHaveAttribute('href', '');
         });
 
-        it('should execute ng-click but not reload when no href but name specified', function() {
-          element(by.id('link-5')).click();
-          expect(element(by.model('value')).getAttribute('value')).toEqual('5');
-          expect(element(by.id('link-5')).getAttribute('href')).toBe(null);
+        test('should execute ng-click but not reload when no href but name specified', async ({ page }) => {
+          await page.locator('#link-5').click();
+          await expect(page.locator('[ng-model="value"]')).toHaveValue('5');
+          await expect(page.locator('#link-5')).not.toHaveAttribute('href');
         });
 
-        it('should only change url when only ng-href', function() {
-          element(by.model('value')).clear();
-          element(by.model('value')).sendKeys('6');
-          expect(element(by.id('link-6')).getAttribute('href')).toMatch(/\/6$/);
+        test('should only change url when only ng-href', async ({ page }) => {
+          await page.locator('[ng-model="value"]').fill('6');
+          await expect(page.locator('#link-6')).toHaveAttribute('href', '6');
 
-          element(by.id('link-6')).click();
+          await page.locator('#link-6').click();
 
-          // At this point, we navigate away from an AngularJS page, so we need
-          // to use browser.driver to get the base webdriver.
-          browser.wait(function() {
-            return browser.driver.getCurrentUrl().then(function(url) {
-              return url.match(/\/6$/);
-            });
-          }, 5000, 'page should navigate to /6');
+          await expect(page).toHaveURL(/\/6$/);
         });
       </file>
     </example>
@@ -172,11 +160,11 @@
         <label>Click me to toggle: <input type="checkbox" ng-model="checked"></label><br/>
         <button ng-model="button" ng-disabled="checked">Button</button>
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should toggle button', function() {
-          expect(element(by.css('button')).getAttribute('disabled')).toBeFalsy();
-          element(by.model('checked')).click();
-          expect(element(by.css('button')).getAttribute('disabled')).toBeTruthy();
+      <file name="e2e.spec.js" type="e2e">
+        test('should toggle button', async ({ page }) => {
+          await expect(page.locator('button')).toBeEnabled();
+          await page.locator('[ng-model="checked"]').click();
+          await expect(page.locator('button')).toBeDisabled();
         });
       </file>
     </example>
@@ -206,11 +194,11 @@
         <label>Check me to check both: <input type="checkbox" ng-model="leader"></label><br/>
         <input id="checkFollower" type="checkbox" ng-checked="leader" aria-label="Follower input">
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should check both checkBoxes', function() {
-          expect(element(by.id('checkFollower')).getAttribute('checked')).toBeFalsy();
-          element(by.model('leader')).click();
-          expect(element(by.id('checkFollower')).getAttribute('checked')).toBeTruthy();
+      <file name="e2e.spec.js" type="e2e">
+        test('should check both checkBoxes', async ({ page }) => {
+          await expect(page.locator('#checkFollower')).not.toBeChecked();
+          await page.locator('[ng-model="leader"]').click();
+          await expect(page.locator('#checkFollower')).toBeChecked();
         });
       </file>
     </example>
@@ -241,11 +229,11 @@
         <label>Check me to make text readonly: <input type="checkbox" ng-model="checked"></label><br/>
         <input type="text" ng-readonly="checked" value="I'm AngularJS" aria-label="Readonly field" />
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should toggle readonly attr', function() {
-          expect(element(by.css('[type="text"]')).getAttribute('readonly')).toBeFalsy();
-          element(by.model('checked')).click();
-          expect(element(by.css('[type="text"]')).getAttribute('readonly')).toBeTruthy();
+      <file name="e2e.spec.js" type="e2e">
+        test('should toggle readonly attr', async ({ page }) => {
+          await expect(page.locator('[type="text"]')).toBeEditable();
+          await page.locator('[ng-model="checked"]').click();
+          await expect(page.locator('[type="text"]')).not.toBeEditable();
         });
       </file>
     </example>
@@ -284,11 +272,11 @@
           <option id="greet" ng-selected="selected">Greetings!</option>
         </select>
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should select Greetings!', function() {
-          expect(element(by.id('greet')).getAttribute('selected')).toBeFalsy();
-          element(by.model('selected')).click();
-          expect(element(by.id('greet')).getAttribute('selected')).toBeTruthy();
+      <file name="e2e.spec.js" type="e2e">
+        test('should select Greetings!', async ({ page }) => {
+          await expect(page.locator('#greet')).toHaveJSProperty('selected', false);
+          await page.locator('[ng-model="selected"]').click();
+          await expect(page.locator('#greet')).toHaveJSProperty('selected', true);
         });
       </file>
     </example>
@@ -329,11 +317,11 @@
             </ul>
          </details>
        </file>
-       <file name="protractor.js" type="protractor">
-         it('should toggle open', function() {
-           expect(element(by.id('details')).getAttribute('open')).toBeFalsy();
-           element(by.model('open')).click();
-           expect(element(by.id('details')).getAttribute('open')).toBeTruthy();
+       <file name="e2e.spec.js" type="e2e">
+         test('should toggle open', async ({ page }) => {
+           await expect(page.locator('#details')).toHaveJSProperty('open', false);
+           await page.locator('[ng-model="open"]').click();
+           await expect(page.locator('#details')).toHaveJSProperty('open', true);
          });
        </file>
      </example>

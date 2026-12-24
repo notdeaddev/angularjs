@@ -452,7 +452,7 @@ The easiest way to unit-test a component controller is by using the
 advantage of this method is that you do not have to create any DOM elements. The following example
 shows how to do this for the `heroDetail` component from above.
 
-The examples use the [Jasmine](http://jasmine.github.io/) testing framework.
+The examples use the [Jasmine](https://jasmine.github.io/) testing framework.
 
 **Controller Test:**
 ```js

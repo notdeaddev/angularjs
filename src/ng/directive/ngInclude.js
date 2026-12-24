@@ -18,8 +18,8 @@
  * AngularJS's {@link ng.$sce Strict Contextual Escaping}.
  *
  * In addition, the browser's
- * [Same Origin Policy](https://code.google.com/p/browsersec/wiki/Part2#Same-origin_policy_for_XMLHttpRequest)
- * and [Cross-Origin Resource Sharing (CORS)](http://www.w3.org/TR/cors/)
+ * [Same Origin Policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy)
+ * and [Cross-Origin Resource Sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
  * policy may further restrict whether the template is successfully loaded.
  * For example, `ngInclude` won't work for cross-domain requests on all browsers and for `file://`
  * access on some browsers.
@@ -117,33 +117,27 @@
         top:50px;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      var templateSelect = element(by.model('template'));
-      var includeElem = element(by.css('[ng-include]'));
+    <file name="e2e.spec.js" type="e2e">
+      let templateSelect, includeElem;
 
-      it('should load template1.html', function() {
-        expect(includeElem.getText()).toMatch(/Content of template1.html/);
+      test.beforeEach(({ page }) => {
+        templateSelect = page.locator('[ng-model="template"]');
+        includeElem = page.locator('[ng-include]');
       });
 
-      it('should load template2.html', function() {
-        if (browser.params.browser === 'firefox') {
-          // Firefox can't handle using selects
-          // See https://github.com/angular/protractor/issues/480
-          return;
-        }
-        templateSelect.click();
-        templateSelect.all(by.css('option')).get(2).click();
-        expect(includeElem.getText()).toMatch(/Content of template2.html/);
+      test('should load template1.html', async () => {
+        await expect(includeElem).toHaveText(/Content of template1.html/);
       });
 
-      it('should change to blank', function() {
-        if (browser.params.browser === 'firefox') {
-          // Firefox can't handle using selects
-          return;
-        }
-        templateSelect.click();
-        templateSelect.all(by.css('option')).get(0).click();
-        expect(includeElem.isPresent()).toBe(false);
+      test('should load template2.html', async () => {
+        await templateSelect.selectOption({ index: 2 });
+        // While the animation is running, both templates are present
+        await expect(includeElem).toHaveText([/Content of template2.html/]);
+      });
+
+      test('should change to blank', async () => {
+        await templateSelect.selectOption({ index: 0 });
+        await expect(includeElem).toHaveCount(0);
       });
     </file>
   </example>

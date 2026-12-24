@@ -129,9 +129,11 @@ function $RouteProvider() {
    *      specified by the `resolveAs` property (see below). This can be particularly useful, when
    *      working with {@link angular.Module#component components} as route templates.<br />
    *      <div class="alert alert-warning">
+   *
    *        **Note:** If your scope already contains a property with this name, it will be hidden
    *        or overwritten. Make sure, you specify an appropriate name for this property, that
    *        does not collide with other properties on the scope.
+   *
    *      </div>
    *      The map object is:
    *
@@ -197,7 +199,9 @@ function $RouteProvider() {
    *      event is broadcasted on the root scope (without reloading the route).
    *
    *      <div class="alert alert-warning">
+   *
    *        **Note:** This option has no effect if `reloadOnUrl` is set to `false`.
+   *
    *      </div>
    *
    *    - `[caseInsensitiveMatch=false]` - `{boolean=}` - match routes without being case sensitive
@@ -436,19 +440,18 @@ function $RouteProvider() {
        *
        *   </file>
        *
-       *   <file name="protractor.js" type="protractor">
-       *     it('should load and compile correct template', function() {
-       *       element(by.linkText('Moby: Ch1')).click();
-       *       var content = element(by.css('[ng-view]')).getText();
-       *       expect(content).toMatch(/controller: ChapterController/);
-       *       expect(content).toMatch(/Book Id: Moby/);
-       *       expect(content).toMatch(/Chapter Id: 1/);
+       *   <file name="e2e.spec.js" type="e2e">
+       *     test('should load and compile correct template', async ({ page }) => {
+       *       await page.getByRole('link', { name: 'Moby: Ch1', exact: true }).click();
+       *       const content = page.locator('[ng-view]');
+       *       await expect(content).toHaveText(/controller: ChapterController/);
+       *       await expect(content).toHaveText(/Book Id: Moby/);
+       *       await expect(content).toHaveText(/Chapter Id: 1/);
        *
-       *       element(by.partialLinkText('Scarlet')).click();
+       *       await page.getByRole('link', { name: 'Scarlet' }).click();
        *
-       *       content = element(by.css('[ng-view]')).getText();
-       *       expect(content).toMatch(/controller: BookController/);
-       *       expect(content).toMatch(/Book Id: Scarlet/);
+       *       await expect(content).toHaveText(/controller: BookController/);
+       *       await expect(content).toHaveText(/Book Id: Scarlet/);
        *     });
        *   </file>
        * </example>

@@ -17,7 +17,7 @@ initialization.
 
 ```html
 <!doctype html>
-<html xmlns:ng="http://angularjs.org" ng-app>
+<html ng-app>
   <body>
     ...
     <script src="angular.js"></script>
@@ -27,24 +27,14 @@ initialization.
 
   1. Place the `script` tag at the bottom of the page. Placing script tags at the end of the page
     improves app load time because the HTML loading is not blocked by loading of the `angular.js`
-    script. You can get the latest bits from http://code.angularjs.org. Please don't link
-    your production code to this URL, as it will expose a security hole on your site. For
-    experimental development linking to our site is fine.
-    * Choose: `angular-[version].js` for a human-readable file, suitable for development and
+    script. See {@link misc/downloading Downloading} to get the file.
+
+     * Choose: `angular.js` for a human-readable file, suitable for development and
       debugging.
-    * Choose: `angular-[version].min.js` for a compressed and obfuscated file, suitable for use in
+     * Choose: `angular.min.js` for a minified file, suitable for use in
       production.
   2. Place `ng-app` to the root of your application, typically on the `<html>` tag if you want
-    AngularJS to auto-bootstrap your application.
-
-        <html ng-app>
-
-  3. If you choose to use the old style directive syntax `ng:` then include xml-namespace in `html`
-    when running the page in the XHTML mode. (This is here for historical reasons, and we no longer
-    recommend use of `ng:`.)
-
-        <html xmlns:ng="http://angularjs.org">
-
+     AngularJS to auto-bootstrap your application: `<html ng-app>`.
 
 
 ## Automatic Initialization
@@ -107,7 +97,7 @@ Here is an example of manually initializing AngularJS:
   <div ng-controller="MyController">
     Hello {{greetMe}}!
   </div>
-  <script src="http://code.angularjs.org/snapshot/angular.js"></script>
+  <script src="angular.js"></script>
 
   <script>
     angular.module('myApp', [])
@@ -156,7 +146,7 @@ There are a few things to keep in mind regardless of automatic or manual bootstr
 
 ## Deferred Bootstrap
 
-This feature enables tools like [Batarang](https://github.com/angular/angularjs-batarang) and test runners
+This feature enables debugging tools and test runners
 to hook into angular's bootstrap process and sneak in more modules
 into the DI registry which can replace or augment DI services for
 the purpose of instrumentation or mocking out heavy dependencies.

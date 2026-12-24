@@ -181,16 +181,15 @@
          border-left: none;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       // Element locators
-       var names = element.all(by.repeater('friends').column('friend.name'));
-
-       it('should sort friends by age in reverse order', function() {
-         expect(names.get(0).getText()).toBe('Adam');
-         expect(names.get(1).getText()).toBe('Julie');
-         expect(names.get(2).getText()).toBe('Mike');
-         expect(names.get(3).getText()).toBe('Mary');
-         expect(names.get(4).getText()).toBe('John');
+     <file name="e2e.spec.js" type="e2e">
+       test('should sort friends by age in reverse order', async ({ page }) => {
+         await expect(page.locator('.friends td:first-child')).toHaveText([
+           'Adam',
+           'Julie',
+           'Mike',
+           'Mary',
+           'John'
+         ]);
        });
      </file>
    </example>
@@ -276,52 +275,41 @@
          content: '\25bc';   // BLACK DOWN-POINTING TRIANGLE
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       // Element locators
-       var unsortButton = element(by.partialButtonText('unsorted'));
-       var nameHeader = element(by.partialButtonText('Name'));
-       var phoneHeader = element(by.partialButtonText('Phone'));
-       var ageHeader = element(by.partialButtonText('Age'));
-       var firstName = element(by.repeater('friends').column('friend.name').row(0));
-       var lastName = element(by.repeater('friends').column('friend.name').row(4));
+     <file name="e2e.spec.js" type="e2e">
+       // Expects the names of the friends to be listed in the given order.
+       const expectNames = (page, names) =>
+         expect(page.locator('.friends td:first-child')).toHaveText(names);
 
-       it('should sort friends by some property, when clicking on the column header', function() {
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+       test('should sort friends by some property, when clicking on the column header', async ({
+         page
+       }) => {
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
 
-         phoneHeader.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Mary');
+         await page.getByRole('button', { name: 'Phone' }).click();
+         await expectNames(page, ['John', 'Mike', 'Adam', 'Julie', 'Mary']);
 
-         nameHeader.click();
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('Mike');
+         await page.getByRole('button', { name: 'Name' }).click();
+         await expectNames(page, ['Adam', 'John', 'Julie', 'Mary', 'Mike']);
 
-         ageHeader.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Adam');
+         await page.getByRole('button', { name: 'Age' }).click();
+         await expectNames(page, ['John', 'Mary', 'Mike', 'Julie', 'Adam']);
        });
 
-       it('should sort friends in reverse order, when clicking on the same column', function() {
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+       test('should sort friends in reverse order, when clicking on the same column', async ({ page }) => {
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
 
-         ageHeader.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Adam');
+         await page.getByRole('button', { name: 'Age' }).click();
+         await expectNames(page, ['John', 'Mary', 'Mike', 'Julie', 'Adam']);
 
-         ageHeader.click();
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+         await page.getByRole('button', { name: 'Age' }).click();
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
        });
 
-       it('should restore the original order, when clicking "Set to unsorted"', function() {
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+       test('should restore the original order, when clicking "Set to unsorted"', async ({ page }) => {
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
 
-         unsortButton.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Julie');
+         await page.getByRole('button', { name: 'unsorted' }).click();
+         await expectNames(page, ['John', 'Mary', 'Mike', 'Adam', 'Julie']);
        });
      </file>
    </example>
@@ -410,52 +398,41 @@
          content: '\25bc';   // BLACK DOWN-POINTING TRIANGLE
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       // Element locators
-       var unsortButton = element(by.partialButtonText('unsorted'));
-       var nameHeader = element(by.partialButtonText('Name'));
-       var phoneHeader = element(by.partialButtonText('Phone'));
-       var ageHeader = element(by.partialButtonText('Age'));
-       var firstName = element(by.repeater('friends').column('friend.name').row(0));
-       var lastName = element(by.repeater('friends').column('friend.name').row(4));
+     <file name="e2e.spec.js" type="e2e">
+       // Expects the names of the friends to be listed in the given order.
+       const expectNames = (page, names) =>
+         expect(page.locator('.friends td:first-child')).toHaveText(names);
 
-       it('should sort friends by some property, when clicking on the column header', function() {
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+       test('should sort friends by some property, when clicking on the column header', async ({
+         page
+       }) => {
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
 
-         phoneHeader.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Mary');
+         await page.getByRole('button', { name: 'Phone' }).click();
+         await expectNames(page, ['John', 'Mike', 'Adam', 'Julie', 'Mary']);
 
-         nameHeader.click();
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('Mike');
+         await page.getByRole('button', { name: 'Name' }).click();
+         await expectNames(page, ['Adam', 'John', 'Julie', 'Mary', 'Mike']);
 
-         ageHeader.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Adam');
+         await page.getByRole('button', { name: 'Age' }).click();
+         await expectNames(page, ['John', 'Mary', 'Mike', 'Julie', 'Adam']);
        });
 
-       it('should sort friends in reverse order, when clicking on the same column', function() {
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+       test('should sort friends in reverse order, when clicking on the same column', async ({ page }) => {
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
 
-         ageHeader.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Adam');
+         await page.getByRole('button', { name: 'Age' }).click();
+         await expectNames(page, ['John', 'Mary', 'Mike', 'Julie', 'Adam']);
 
-         ageHeader.click();
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+         await page.getByRole('button', { name: 'Age' }).click();
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
        });
 
-       it('should restore the original order, when clicking "Set to unsorted"', function() {
-         expect(firstName.getText()).toBe('Adam');
-         expect(lastName.getText()).toBe('John');
+       test('should restore the original order, when clicking "Set to unsorted"', async ({ page }) => {
+         await expectNames(page, ['Adam', 'Julie', 'Mike', 'Mary', 'John']);
 
-         unsortButton.click();
-         expect(firstName.getText()).toBe('John');
-         expect(lastName.getText()).toBe('Julie');
+         await page.getByRole('button', { name: 'unsorted' }).click();
+         await expectNames(page, ['John', 'Mary', 'Mike', 'Adam', 'Julie']);
        });
      </file>
    </example>
@@ -543,17 +520,15 @@
          border-left: none;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       // Element locators
-       var container = element(by.css('.custom-comparator'));
-       var names = container.all(by.repeater('friends').column('friend.name'));
-
-       it('should sort friends by favorite letter (in correct alphabetical order)', function() {
-         expect(names.get(0).getText()).toBe('John');
-         expect(names.get(1).getText()).toBe('Adam');
-         expect(names.get(2).getText()).toBe('Mike');
-         expect(names.get(3).getText()).toBe('Mary');
-         expect(names.get(4).getText()).toBe('Julie');
+     <file name="e2e.spec.js" type="e2e">
+       test('should sort friends by favorite letter (in correct alphabetical order)', async ({ page }) => {
+         await expect(page.locator('.custom-comparator td:first-child')).toHaveText([
+           'John',
+           'Adam',
+           'Mike',
+           'Mary',
+           'Julie'
+         ]);
        });
      </file>
    </example>

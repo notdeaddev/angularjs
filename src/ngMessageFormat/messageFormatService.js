@@ -20,10 +20,9 @@
  * with a syntax for handling pluralization and gender specific messages, which is based on the
  * [ICU MessageFormat syntax][ICU].
  *
- * See [the design doc][ngMessageFormat doc] for more information.
+ * See the {@link guide/i18n i18n guide} for more information.
  *
- * [ICU]: http://userguide.icu-project.org/formatparse/messages#TOC-MessageFormat
- * [ngMessageFormat doc]: https://docs.google.com/a/google.com/document/d/1pbtW2yvtmFBikfRrJd8VAsabiFkKezmYZ_PbgdjQOVU/edit
+ * [ICU]: https://unicode-org.github.io/icu/userguide/format_parse/messages/
  *
  * ## Examples
  *
@@ -107,20 +106,21 @@
  *       }]);
  * </file>
  *
- * <file name="protractor.js" type="protractor">
- *   describe('MessageFormat plural', function() {
+ * <file name="e2e.spec.js" type="e2e">
+ *   test.describe('MessageFormat plural', () => {
+ *     test('should pluralize initial values', async ({ page }) => {
+ *       const messageElem = page.locator('p'),
+ *         decreaseRecipientsBtn = page.locator('#decreaseRecipients');
  *
- *     it('should pluralize initial values', function() {
- *       var messageElem = element(by.binding('recipients.length')),
- *           decreaseRecipientsBtn = element(by.id('decreaseRecipients'));
- *
- *       expect(messageElem.getText()).toEqual('Harry Potter gave Alice and 2 other people a gift (#=2)');
- *       decreaseRecipientsBtn.click();
- *       expect(messageElem.getText()).toEqual('Harry Potter gave Alice and one other person a gift (#=1)');
- *       decreaseRecipientsBtn.click();
- *       expect(messageElem.getText()).toEqual('Harry Potter gave a gift to Alice (#=0)');
- *       decreaseRecipientsBtn.click();
- *       expect(messageElem.getText()).toEqual('Harry Potter gave no gifts (#=-1)');
+ *       await expect(messageElem).toHaveText('Harry Potter gave Alice and 2 other people a gift (#=2)');
+ *       await decreaseRecipientsBtn.click();
+ *       await expect(messageElem).toHaveText(
+ *         'Harry Potter gave Alice and one other person a gift (#=1)'
+ *       );
+ *       await decreaseRecipientsBtn.click();
+ *       await expect(messageElem).toHaveText('Harry Potter gave a gift to Alice (#=0)');
+ *       await decreaseRecipientsBtn.click();
+ *       await expect(messageElem).toHaveText('Harry Potter gave no gifts (#=-1)');
  *     });
  *   });
  * </file>
