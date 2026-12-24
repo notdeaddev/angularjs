@@ -8,7 +8,7 @@ const marked = require(require.resolve('marked', { paths: [require.resolve('dgen
  * @description
  * Replace the service of dgeni-packages, to keep the ids that headings have always had in these docs, e.g.
  * `-multielement-`. Recent versions of marked compute them differently, which breaks the links to them, on this site and
- * elsewhere.
+ * elsewhere. They also changed the class name of code blocks (`lang-js`).
  */
 module.exports = function renderMarkdown(trimIndentation) {
   const renderer = new marked.Renderer();
@@ -27,7 +27,7 @@ module.exports = function renderMarkdown(trimIndentation) {
   };
 
   return content => {
-    const options = Object.assign({}, marked.defaults, { renderer });
+    const options = Object.assign({}, marked.defaults, { renderer, langPrefix: 'lang-' });
     const tokens = marked.lexer(content, options);
     headings = tokens.filter(token => token.type === 'heading');
     return marked.parser(tokens, options);
