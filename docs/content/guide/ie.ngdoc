@@ -12,7 +12,7 @@ AngularJS supports the current stable versions of the evergreen browsers, on des
 * Firefox
 * Safari
 
-The automated tests run in Chrome. For the other browsers, we rely on web standards and on your bug reports.
+The automated tests run in Chrome and Firefox. For the other browsers, we rely on web standards and on your bug reports.
 
 Other browsers based on the same engines, such as Opera, Brave, Samsung Internet or Vivaldi, are expected to
 work too. A bug that you can reproduce in a current version of any of the browsers above is a bug that

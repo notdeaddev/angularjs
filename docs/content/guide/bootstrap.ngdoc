@@ -28,15 +28,13 @@ initialization.
   1. Place the `script` tag at the bottom of the page. Placing script tags at the end of the page
     improves app load time because the HTML loading is not blocked by loading of the `angular.js`
     script. See {@link misc/downloading Downloading} to get the file.
-    * Choose: `angular.js` for a human-readable file, suitable for development and
+
+     * Choose: `angular.js` for a human-readable file, suitable for development and
       debugging.
-    * Choose: `angular.min.js` for a minified file, suitable for use in
+     * Choose: `angular.min.js` for a minified file, suitable for use in
       production.
   2. Place `ng-app` to the root of your application, typically on the `<html>` tag if you want
-    AngularJS to auto-bootstrap your application.
-
-        <html ng-app>
-
+     AngularJS to auto-bootstrap your application: `<html ng-app>`.
 
 
 ## Automatic Initialization

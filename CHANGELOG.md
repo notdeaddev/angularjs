@@ -63,6 +63,9 @@ See the [migration guide](https://angularjs.notdead.dev/guide/migration) for mor
 ## Tooling
 
 - Replace Grunt and the Closure Compiler with npm scripts and [esbuild](https://esbuild.github.io/).
+- Replace Karma with [Jasmine](https://jasmine.github.io/) in real browsers, and Protractor with
+  [Playwright](https://playwright.dev/).
+- Run all the tests in Chrome, and the unit tests in Firefox, too.
 
 ## Documentation
 

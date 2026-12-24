@@ -148,6 +148,7 @@ Below is the full list of breaking changes:
 
 <br />
 <a name="migrate1.6to1.7-ng-directives"></a>
+
 ### Core: _Directives_
 
 
@@ -319,6 +320,7 @@ object will trigger changes.
 
 
 <a name="migrate1.6to1.7-ng-services"></a>
+
 ### Core: _Services_
 
 
@@ -655,6 +657,7 @@ $scope.$watch('imgId', function(id) {
 
 
 <a name="migrate1.6to1.7-ng-filters"></a>
+
 ### Core: _Filters_
 
 
@@ -680,6 +683,7 @@ orderByFilter(['a', undefined, 'o', null, 'z']);
 
 
 <a name="migrate1.6to1.7-ng-misc"></a>
+
 ### Core: _Miscellaneous_
 
 
@@ -742,6 +746,7 @@ be able to handle these objects better when copying or watching.
 
 
 <a name="migrate1.6to1.7-ngAria"></a>
+
 ### ngAria
 
 **Due to [6d5ef3](https://github.com/angular/angular.js/commit/6d5ef34fc6a974cde73157ba94f9706723dd8f5b)**,
@@ -753,6 +758,7 @@ was incorrect, and the new behavior is correct for accessibility.
 
 
 <a name="migrate1.6to1.7-ngResource"></a>
+
 ### ngResource
 
 
@@ -879,6 +885,7 @@ it('...', function() {
 
 
 <a name="migrate1.6to1.7-ngScenario"></a>
+
 ### ngScenario
 
 **Due to[0cd392](https://github.com/angular/angular.js/commit/0cd39217828b0ad53eaf731576af17d66c18ff60)**,
@@ -894,6 +901,7 @@ not changed. However, we do not guarantee future compatibility.
 
 
 <a name="migrate1.6to1.7-ngTouch"></a>
+
 ### ngTouch
 
 **Due to [11d9ad](https://github.com/angular/angular.js/commit/11d9ad1eb25eaf5967195e424108207427835d50)**,
@@ -1039,9 +1047,11 @@ Below is the full list of breaking changes:
 
 <br />
 <a name="migrate1.5to1.6-ng-directives"></a>
+
 ### Core: _Directives_
 
 <a name="migrate1.5to1.6-ng-directives-form"></a>
+
 #### **form**:
 
 <minor />
@@ -1061,6 +1071,7 @@ or you can use `Function.prototype.bind` or `angular.bind`.
 
 
 <a name="migrate1.5to1.6-ng-directives-input[number]"></a>
+
 #### **input[type=number]**:
 
 <minor />
@@ -1093,6 +1104,7 @@ validation), you can overwrite the built-in `step` validator with a custom direc
 
 
 <a name="migrate1.5to1.6-ng-directives-input[radio]"></a>
+
 #### **input[type=radio]**:
 
 <major />
@@ -1117,6 +1129,7 @@ continue to match with strict comparison.
 
 
 <a name="migrate1.5to1.6-ng-directives-input[range]"></a>
+
 #### **input[type=range]**:
 
 <major />
@@ -1141,12 +1154,14 @@ will be different than before:
 
 
 <a name="migrate1.5to1.6-ng-directives-ngBind"></a>
+
 #### **ngBind**:
 
 <minor />
 **Due to [fa80a6](https://github.com/angular/angular.js/commit/fa80a61a05a3b49a2c770d5544cb8480907a18d3)**,
 `ngBind` now uses the same logic as `$interpolate` (i.e. `{{ myObject }}`) when binding, which means
 values other than strings are now transformed as follows:
+
 - `null`/`undefined` become the empty string.
 - If an object is not Array, Number or Date and has a custom `toString()` function, use that.
 - Otherwise use `JSON.stringify()`.
@@ -1186,6 +1201,7 @@ If you want the output of `toString()`, you can call it manually on the value in
 
 
 <a name="migrate1.5to1.6-ng-directives-ngModel"></a>
+
 #### **ngModel**:
 
 <minor />
@@ -1219,6 +1235,7 @@ return a boolean value (`true/false`) indicating whether the input is valid or n
 
 
 <a name="migrate1.5to1.6-ng-directives-ngModelOptions"></a>
+
 #### **ngModelOptions**:
 
 <minor />
@@ -1247,6 +1264,7 @@ var myOption = ngModelController.$options.getOption('my-option');
 
 
 <a name="migrate1.5to1.6-ng-directives-ngTransclude"></a>
+
 #### **ngTransclude**:
 
 <major />
@@ -1267,6 +1285,7 @@ used by adding an HTML comment to the whitespace:
 
 
 <a name="migrate1.5to1.6-ng-directives-select"></a>
+
 #### **select**:
 
 <tests-only />
@@ -1295,9 +1314,11 @@ if the option does not provide a value attribute.
 
 <br />
 <a name="migrate1.5to1.6-ng-services"></a>
+
 ### Core: _Services_
 
 <a name="migrate1.5to1.6-ng-services-$compile"></a>
+
 #### **$compile**:
 
 <major />
@@ -1435,6 +1456,7 @@ that should not make it to production apps in the first place.
 
 
 <a name="migrate1.5to1.6-ng-services-$http"></a>
+
 #### **$http**:
 
 <major />
@@ -1577,6 +1599,7 @@ handle errors/rejections produced by both `$http()` _and_ `onSuccess()`.
 
 
 <a name="migrate1.5to1.6-ng-services-$interpolate"></a>
+
 #### **$interpolate**:
 
 <minor />
@@ -1601,6 +1624,7 @@ After:
 
 
 <a name="migrate1.5to1.6-ng-services-$location"></a>
+
 #### **$location**:
 
 <major />
@@ -1623,6 +1647,7 @@ appModule.config(['$locationProvider', function($locationProvider) {
 
 
 <a name="migrate1.5to1.6-ng-services-$q"></a>
+
 #### **$q**:
 
 <minor />
@@ -1650,9 +1675,11 @@ messages in `$exceptionHandler`) will need to handle rejected promises.
 
 <br />
 <a name="migrate1.5to1.6-ng-misc"></a>
+
 ### Core: _Miscellaneous_
 
 <a name="migrate1.5to1.6-ng-misc-jqLite"></a>
+
 #### **jqLite**:
 
 <major />
@@ -1854,6 +1881,7 @@ if (value.length > 0) { /* do something */ }
 
 
 <a name="migrate1.5to1.6-ng-misc-decorator"></a>
+
 #### **decorator()**:
 
 <minor />
@@ -1887,9 +1915,11 @@ After this change, the order in which `'theFactory'` is decorated will be differ
 
 <br />
 <a name="migrate1.5to1.6-ngAria"></a>
+
 ### ngAria
 
 <a name="migrate1.5to1.6-ngAria-$aria"></a>
+
 #### **$aria**:
 
 <minor />
@@ -1902,6 +1932,7 @@ After: `$ariaProvider.config({bindKeydown: xyz})`
 
 
 <a name="migrate1.5to1.6-ngAria-ngClick"></a>
+
 #### **ngClick**:
 
 <minor />
@@ -1939,6 +1970,7 @@ you need to change the tests to trigger `keydown` events instead.
 
 
 <a name="migrate1.5to1.6-ngAria-ngModel"></a>
+
 #### **ngModel**:
 
 <major />
@@ -2018,9 +2050,11 @@ directive attributes).
 
 <br />
 <a name="migrate1.5to1.6-ngMock"></a>
+
 ### ngMock
 
 <a name="migrate1.5to1.6-ngMock-$httpBackend"></a>
+
 #### **$httpBackend**:
 
 <tests-only />
@@ -2043,9 +2077,11 @@ but this lead to invalid tests passing unexpectedly.
 
 <br />
 <a name="migrate1.5to1.6-ngResource"></a>
+
 ### ngResource
 
 <a name="migrate1.5to1.6-ngResource-$resource"></a>
+
 #### **$resource**:
 
 <minor />
@@ -2085,9 +2121,11 @@ with an unencoded `;` character.
 
 <br />
 <a name="migrate1.5to1.6-ngRoute"></a>
+
 ### ngRoute
 
 <a name="migrate1.5to1.6-ngRoute-$route"></a>
+
 #### **$route**:
 
 <tests-only />

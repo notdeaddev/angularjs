@@ -28,4 +28,5 @@ write its templates or its expressions is vulnerable by design: see the
 
 ## Fixed vulnerabilities
 
-<!-- CVE-TABLE -->
+The [changelog](CHANGELOG.md) lists the vulnerabilities, with their CVE numbers, that each version fixes. The entry
+of version 1.9.0 covers the known vulnerabilities of AngularJS 1.8.3.

@@ -1799,6 +1799,7 @@ function getValueOf(value) {
  *      `context`.
  *
  *    The returned function also has the following properties:
+ *
  *      * `literal` – `{boolean}` – whether the expression's top-level node is a JavaScript
  *        literal.
  *      * `constant` – `{boolean}` – whether the expression is made entirely of JavaScript

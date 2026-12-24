@@ -129,9 +129,11 @@ function $RouteProvider() {
    *      specified by the `resolveAs` property (see below). This can be particularly useful, when
    *      working with {@link angular.Module#component components} as route templates.<br />
    *      <div class="alert alert-warning">
+   *
    *        **Note:** If your scope already contains a property with this name, it will be hidden
    *        or overwritten. Make sure, you specify an appropriate name for this property, that
    *        does not collide with other properties on the scope.
+   *
    *      </div>
    *      The map object is:
    *
@@ -197,7 +199,9 @@ function $RouteProvider() {
    *      event is broadcasted on the root scope (without reloading the route).
    *
    *      <div class="alert alert-warning">
+   *
    *        **Note:** This option has no effect if `reloadOnUrl` is set to `false`.
+   *
    *      </div>
    *
    *    - `[caseInsensitiveMatch=false]` - `{boolean=}` - match routes without being case sensitive
