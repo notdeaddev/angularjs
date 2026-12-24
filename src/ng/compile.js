@@ -4206,7 +4206,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                 // If the attribute has changed since last $interpolate()ed
                 var newValue = attr[name];
                 var isValueChanged = newValue !== value;
-                var isNodeChanged = nodeName_(element) !== nodeName;
+                // The comment that replaces an element with `transclude: 'element'` cannot load anything
+                var isNodeChanged = element[0].nodeType !== NODE_TYPE_COMMENT && nodeName_(element) !== nodeName;
                 // a directive with `replace: true` can have added the `attributeName`
                 assertNoLinkAnimation(element[0], name);
                 if (isNodeChanged) {

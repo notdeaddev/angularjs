@@ -5969,6 +5969,17 @@ describe('$compile', function () {
         expect(componentScope.ref).toBe('aaa');
       }));
 
+      it('should not see a change between 0 and -0', inject(function () {
+        $rootScope.number = 0;
+        compile('<div><span my-component ref="-number">');
+        $rootScope.$apply();
+
+        componentScope.ref = 0;
+        expect(function () {
+          $rootScope.$apply();
+        }).not.toThrow();
+      }));
+
       it('should complain on non assignable changes', inject(function () {
         compile('<div><span my-component ref="\'hello \' + name">');
         $rootScope.name = 'world';

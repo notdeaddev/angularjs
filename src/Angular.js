@@ -1010,14 +1010,8 @@ function copy(source, destination, maxDepth) {
   }
 }
 
-function simpleCompare(x, y) {
-  if (x === y) {
-    // Handle +0 vs -0
-    return x !== 0 || 1 / x === 1 / y;
-  } else {
-    // Handle NaN
-    return x !== x && y !== y; // eslint-disable-line no-self-compare
-  }
+function simpleCompare(a, b) {
+  return a === b || (a !== a && b !== b); // eslint-disable-line no-self-compare
 }
 
 /**
