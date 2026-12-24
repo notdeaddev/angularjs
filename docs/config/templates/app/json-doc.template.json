@@ -1,1 +1,1 @@
-{$ doc.data | json $}
+{$ doc.data | dump $}

@@ -1,5 +1,5 @@
 {% macro typeList(types) -%}
-{% for typeName in types %}<a href="" class="{$ typeName | typeClass $}">{$ typeName | escape $}</a>{% endfor %}
+{% for typeName in types %}<span class="{$ typeName | typeClass $}">{$ typeName | escape $}</span> {% endfor %}
 {%- endmacro -%}
 
 {%- macro paramTable(params) %}

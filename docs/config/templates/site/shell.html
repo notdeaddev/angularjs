@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" ng-app="%APP%" ng-strict-di ng-controller="DocsController">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>%TITLE%</title>
+    <base href="%BASE%" />
+    <script>
+      (function () {
+        // `$location` needs the resolved URL
+        var base = document.querySelector('base');
+        base.setAttribute('href', base.href);
+
+        // Links to the former version of this site, such as `#!/api/ng/directive/ngApp`
+        var legacyPath = /^#!\/?((?:api|guide|tutorial|misc|error)(?:[/?#].*)?)$/.exec(location.hash);
+        if (legacyPath) location.replace(base.href + legacyPath[1]);
+      })();
+    </script>
+    %META%
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/docs.css" />
+    <script defer src="angular.min.js"></script>
+    <script defer src="js/%APP%.min.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="%PATH%#main" ng-click="focusMain($event)">Skip to content</a>
+
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="./" target="_self">
+          <img src="img/angularjs-for-header-only.svg" width="125" height="32" alt="AngularJS home" />
+        </a>
+
+        <nav class="site-nav" aria-label="Main">
+          <a href="tutorial" ng-attr-aria-current="{{currentPage.area === 'tutorial' ? 'true' : undefined}}">
+            Tutorial
+          </a>
+          <a href="guide" ng-attr-aria-current="{{currentPage.area === 'guide' ? 'true' : undefined}}">Guide</a>
+          <a href="api" ng-attr-aria-current="{{currentPage.area === 'api' ? 'true' : undefined}}">API</a>
+          <a href="error" ng-attr-aria-current="{{currentPage.area === 'error' ? 'true' : undefined}}">Errors</a>
+          <a href="misc" ng-attr-aria-current="{{currentPage.area === 'misc' ? 'true' : undefined}}">Misc</a>
+          <a href="%REPO%">GitHub</a>
+        </nav>
+
+        <form class="site-search ng-cloak" role="search" ng-controller="DocsSearchCtrl" ng-submit="submit()">
+          <input
+            type="search"
+            class="search-query"
+            placeholder="Search the docs ( / )"
+            aria-label="Search the docs"
+            autocomplete="off"
+            ng-model="q"
+            ng-model-options="{debounce: 150}"
+            ng-change="search(q)"
+            docs-search-input
+          />
+          <div class="search-results-container" role="status" ng-if="results">
+            <p ng-if="!results.length">
+              No page matches
+              <strong ng-bind="q"></strong>.
+            </p>
+            <section class="search-results-group" ng-repeat="group in results track by group.id">
+              <h2 class="search-results-group-heading" ng-bind="group.name"></h2>
+              <ul class="search-results">
+                <li class="search-result" ng-repeat="page in group.pages track by page.path">
+                  <a ng-href="{{page.path}}" ng-click="handleResultClicked($event)" ng-bind="page.name"></a>
+                </li>
+              </ul>
+            </section>
+            <button type="button" class="btn search-close" ng-click="hideResults()">Close</button>
+          </div>
+        </form>
+      </div>
+    </header>
+
+    %MAIN%
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <p>
+          <a id="version" href="%REPO%/blob/master/CHANGELOG.md">AngularJS v%VERSION%</a>. This is an independent community continuation of AngularJS. It is not affiliated with or endorsed by Google.
+        </p>
+        <p>
+          Copyright 2010-2020 Google LLC and the AngularJS contributors. Code licensed under
+          <a href="%REPO%/blob/master/LICENSE">the MIT License</a>, documentation under
+          <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

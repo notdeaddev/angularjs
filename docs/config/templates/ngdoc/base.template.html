@@ -1,4 +1,13 @@
-<a href='https://github.com/angular/angular.js/edit/{$ git.version.branch $}/{$ doc.fileInfo.projectRelativePath $}?message=docs({$ (doc.area != "api") and (doc.area + "%2F") or "" $}{$ doc.name $})%3A%20describe%20your%20change...{$ (doc.area == "api") and ("#L" + doc.startingLine) or "" $}' class='improve-docs btn btn-primary'><i class="glyphicon glyphicon-edit">&nbsp;</i>Improve this Doc</a>
+{%- block actions %}
+<div class="doc-actions">
+  {%- if doc.fileInfo %}
+  <a href="{$ repoUrl $}/edit/master/{$ doc.fileInfo.projectRelativePath $}{$ (doc.area == "api") and ("#L" + doc.startingLine) or "" $}" class="improve-docs btn">Improve this Doc</a>
+  {%- if doc.area == "api" %}
+  <a href="{$ repoUrl $}/tree/{$ commit $}/{$ doc.fileInfo.projectRelativePath $}#L{$ doc.startingLine $}" class="view-source btn">View Source</a>
+  {%- endif %}
+  {%- endif %}
+</div>
+{%- endblock %}
 
 {% block content %}
 {% endblock %}
