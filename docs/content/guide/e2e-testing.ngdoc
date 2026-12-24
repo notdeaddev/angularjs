@@ -175,7 +175,7 @@ test('should report a failure', async ({ page }) => {
 | `expect(input.getAttribute('value')).toBe('Joe')` | `await expect(input).toHaveValue('Joe')`                |
 | `expect(rows.count()).toBe(3)`             | `await expect(rows).toHaveCount(3)`                            |
 | `browser.waitForAngular()`                 | Rarely needed, see [Waiting for AngularJS](guide/e2e-testing#waiting-for-angularjs) |
-| `browser.addMockModule(name, fn)`          | `await page.route(url, handler)`, or `await page.addInitScript(fn)` |
+| `browser.addMockModule(name, fn)`          | `await page.route(url, handler)`, see [Mocking the backend](guide/e2e-testing#mocking-the-backend) |
 
 Playwright has no equivalent of `by.binding()` for text interpolated with `{{ }}`: locate the element that contains
 it with its text, its role, or a CSS selector.
