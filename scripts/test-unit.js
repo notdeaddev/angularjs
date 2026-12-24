@@ -83,7 +83,7 @@ async function launch(browserName) {
   const page = await browser.newPage();
   page.on('console', message => console.log(`[${message.type()}] ${message.text()}`));
   return {
-    get: url => page.goto(url),
+    get: url => page.goto(url, { timeout: 120000 }), // hundreds of scripts, on a busy machine
     executeScript: body => page.evaluate(`(() => {${body}})()`),
     close: () => browser.close()
   };
