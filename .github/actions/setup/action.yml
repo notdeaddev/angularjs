@@ -1,0 +1,21 @@
+name: Set up
+description: Install Node.js, the dependencies and a browser
+
+inputs:
+  browser:
+    description: The browser that Playwright installs, if any
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci --ignore-scripts
+      shell: bash
+    - if: inputs.browser
+      run: npx playwright install --with-deps "$BROWSER"
+      shell: bash
+      env:
+        BROWSER: ${{ inputs.browser }}

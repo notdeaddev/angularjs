@@ -111,7 +111,6 @@ that the main image URL changes accordingly.
   ...
 ```
 
-You can now rerun the tests with `npm run protractor`.
 
 We also have to refactor one of our unit tests, because of the addition of the `mainImageUrl` model
 property to the controller. As previously, we will use a mocked response.

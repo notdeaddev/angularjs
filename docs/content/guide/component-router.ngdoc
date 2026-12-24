@@ -7,16 +7,13 @@
 
 <div class="alert alert-danger">
 **Deprecation Notice:** In an effort to keep synchronized with router changes in the new Angular, this implementation of the Component Router (ngComponentRouter module) has been deprecated and will not receive further updates.
-We are investigating backporting the new Angular Router to AngularJS, but alternatively, use the {@link ngRoute} module or community developed projects (e.g. [ui-router](https://github.com/angular-ui/ui-router)).
+Use the {@link ngRoute} module or community developed projects (e.g. [ui-router](https://github.com/angular-ui/ui-router)).
 </div>
 
 This guide describes the Component Router for AngularJS.
 
 <div class="alert alert-info">
   If you are looking for information about the default router for AngularJS have a look at the {@link ngRoute} module.
-
-  If you are looking for information about the Component Router for the new Angular then
-  check out the [Angular Router Guide](https://angular.io/docs/ts/latest/guide/router.html).
 </div>
 
 ## Overview
@@ -471,7 +468,7 @@ It is easiest to use [npm](https://www.npmjs.com) to install the
 
 ```bash
 npm init -y
-npm install angular@1.5.x @angular/router@0.2.0
+npm install angular@npm:@notdeaddev/angular @angular/router@0.2.0
 ```
 
 
@@ -484,15 +481,6 @@ Just like any AngularJS application, we load the JavaScript files into our `inde
   <script src="/node_modules/@angular/router/angular1/angular_1_router.js"></script>
   <script src="/app/app.js"></script>
 ```
-
-You also need to include ES6 shims for browsers that do not support ES6 code (Internet Explorer,
- iOs < 8, Android < 5.0, Windows Mobile < 10):
- ```html
- <!-- IE required polyfills, in this exact order -->
- <script src="https://cdnjs.cloudflare.com/ajax/libs/es6-shim/0.33.3/es6-shim.min.js"></script>
- <script src="https://cdnjs.cloudflare.com/ajax/libs/systemjs/0.19.20/system-polyfills.js"></script>
- <script src="https://unpkg.com/angular2/es6/dev/src/testing/shims_for_IE.js"></script>
- ```
 
 #### Create the `app` module
 

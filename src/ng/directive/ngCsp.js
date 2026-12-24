@@ -9,7 +9,7 @@
  * @description
  *
  * AngularJS has some features that can conflict with certain restrictions that are applied when using
- * [CSP (Content Security Policy)](https://developer.mozilla.org/en/Security/CSP) rules.
+ * [CSP (Content Security Policy)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) rules.
  *
  * If you intend to implement CSP with these rules then you must tell AngularJS not to use these
  * features.
@@ -123,83 +123,41 @@
             };
           });
     </file>
-    <file name="protractor.js" type="protractor">
-      var util, webdriver;
+    <file name="e2e.spec.js" type="e2e">
+      let errors;
 
-      var incBtn = element(by.id('inc'));
-      var counter = element(by.id('counter'));
-      var evilBtn = element(by.id('evil'));
-      var evilError = element(by.id('evilError'));
-
-      function getAndClearSevereErrors() {
-        return browser.manage().logs().get('browser').then(function(browserLog) {
-          return browserLog.filter(function(logEntry) {
-            return logEntry.level.value > webdriver.logging.Level.WARNING.value;
-          });
+      test.beforeEach(async ({ page }) => {
+        errors = [];
+        page.on('console', message => {
+          if (message.type() === 'error') errors.push(message.text());
         });
-      }
-
-      function clearErrors() {
-        getAndClearSevereErrors();
-      }
-
-      function expectNoErrors() {
-        getAndClearSevereErrors().then(function(filteredLog) {
-          expect(filteredLog.length).toEqual(0);
-          if (filteredLog.length) {
-            console.log('browser console errors: ' + util.inspect(filteredLog));
-          }
-        });
-      }
-
-      function expectError(regex) {
-        getAndClearSevereErrors().then(function(filteredLog) {
-          var found = false;
-          filteredLog.forEach(function(log) {
-            if (log.message.match(regex)) {
-              found = true;
-            }
-          });
-          if (!found) {
-            throw new Error('expected an error that matches ' + regex);
-          }
-        });
-      }
-
-      beforeEach(function() {
-        util = require('util');
-        webdriver = require('selenium-webdriver');
+        page.on('pageerror', error => errors.push(error.message));
+        // Reload the page, now that errors are being recorded
+        await page.reload();
       });
 
-      // For now, we only test on Chrome,
-      // as Safari does not load the page with Protractor's injected scripts,
-      // and Firefox webdriver always disables content security policy (#6358)
-      if (browser.params.browser !== 'chrome') {
-        return;
-      }
-
-      it('should not report errors when the page is loaded', function() {
-        // clear errors so we are not dependent on previous tests
-        clearErrors();
-        // Need to reload the page as the page is already loaded when
-        // we come here
-        browser.driver.getCurrentUrl().then(function(url) {
-          browser.get(url);
-        });
-        expectNoErrors();
+      test('should not report errors when the page is loaded', async ({ page }) => {
+        await expect(page.locator('#counter')).toHaveText('0');
+        expect(errors).toEqual([]);
       });
 
-      it('should evaluate expressions', function() {
-        expect(counter.getText()).toEqual('0');
-        incBtn.click();
-        expect(counter.getText()).toEqual('1');
-        expectNoErrors();
+      test('should evaluate expressions', async ({ page }) => {
+        await expect(page.locator('#counter')).toHaveText('0');
+        await page.locator('#inc').click();
+        await expect(page.locator('#counter')).toHaveText('1');
+        expect(errors).toEqual([]);
       });
 
-      it('should throw and report an error when using "eval"', function() {
-        evilBtn.click();
-        expect(evilError.getText()).toMatch(/Content Security Policy/);
-        expectError(/Content Security Policy/);
+      test('should throw and report an error when using "eval"', async ({ page }) => {
+        const blockedURI = page.evaluate(
+          () =>
+            new Promise(resolve => {
+              document.addEventListener('securitypolicyviolation', event => resolve(event.blockedURI));
+            })
+        );
+        await page.locator('#evil').click();
+        await expect(page.locator('#evilError')).toHaveText(/Content Security Policy/);
+        expect(await blockedURI).toBe('eval');
       });
     </file>
   </example>

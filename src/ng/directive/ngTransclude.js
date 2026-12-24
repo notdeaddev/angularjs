@@ -50,17 +50,15 @@
  *       <pane title="{{title}}"><span>{{text}}</span></pane>
  *     </div>
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *      it('should have transcluded', function() {
- *        var titleElement = element(by.model('title'));
- *        titleElement.clear();
- *        titleElement.sendKeys('TITLE');
- *        var textElement = element(by.model('text'));
- *        textElement.clear();
- *        textElement.sendKeys('TEXT');
- *        expect(element(by.binding('title')).getText()).toEqual('TITLE');
- *        expect(element(by.binding('text')).getText()).toEqual('TEXT');
- *      });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     test('should have transcluded', async ({ page }) => {
+ *       const titleElement = page.locator('[ng-model="title"]');
+ *       await titleElement.fill('TITLE');
+ *       const textElement = page.locator('[ng-model="text"]');
+ *       await textElement.fill('TEXT');
+ *       await expect(page.locator('pane > div > div')).toHaveText('TITLE');
+ *       await expect(page.locator('ng-transclude')).toHaveText('TEXT');
+ *     });
  *   </file>
  * </example>
  *
@@ -93,11 +91,11 @@
  *   <i style="color: green;">Button2</i>
  * </my-button>
  * </file>
- * <file name="protractor.js" type="protractor">
- * it('should have different transclude element content', function() {
- *          expect(element(by.id('fallback')).getText()).toBe('Button1');
- *          expect(element(by.id('modified')).getText()).toBe('Button2');
- *        });
+ * <file name="e2e.spec.js" type="e2e">
+ *   test('should have different transclude element content', async ({ page }) => {
+ *     await expect(page.locator('#fallback')).toHaveText('Button1');
+ *     await expect(page.locator('#modified')).toHaveText('Button2');
+ *   });
  * </file>
  * </example>
  *
@@ -143,18 +141,16 @@
  *      $scope.text = 'Neque porro quisquam est qui dolorem ipsum quia dolor...';
  *    }]);
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *      it('should have transcluded the title and the body', function() {
- *        var titleElement = element(by.model('title'));
- *        titleElement.clear();
- *        titleElement.sendKeys('TITLE');
- *        var textElement = element(by.model('text'));
- *        textElement.clear();
- *        textElement.sendKeys('TEXT');
- *        expect(element(by.css('.title')).getText()).toEqual('TITLE');
- *        expect(element(by.binding('text')).getText()).toEqual('TEXT');
- *        expect(element(by.css('.footer')).getText()).toEqual('Fallback Footer');
- *      });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     test('should have transcluded the title and the body', async ({ page }) => {
+ *       const titleElement = page.locator('[ng-model="title"]');
+ *       await titleElement.fill('TITLE');
+ *       const textElement = page.locator('[ng-model="text"]');
+ *       await textElement.fill('TEXT');
+ *       await expect(page.locator('.title')).toHaveText('TITLE');
+ *       await expect(page.locator('pane-body p')).toHaveText('TEXT');
+ *       await expect(page.locator('.footer')).toHaveText('Fallback Footer');
+ *     });
  *   </file>
  * </example>
  */

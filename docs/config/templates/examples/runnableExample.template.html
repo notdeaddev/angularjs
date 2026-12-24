@@ -2,7 +2,10 @@
    is HTML and wrap each line in a <p> - thus breaking the HTML #}
 
 <div>
-  <plnkr-opener example-path="{$ doc.path $}"></plnkr-opener>
+  <div class="example-actions">
+    <plnkr-opener example-path="{$ doc.example.deployments.default.path $}"></plnkr-opener>
+    <a class="btn" href="{$ doc.example.deployments.default.outputPath $}" target="_blank">Open in new window</a>
+  </div>
 
   <div class="runnable-example"
       path="{$ doc.example.deployments.default.path $}"
@@ -18,7 +21,7 @@
     </div>
   {% endfor %}
 
-    <iframe class="runnable-example-frame" src="{$ doc.example.deployments.default.outputPath $}" name="{$ doc.example.id $}"></iframe>
+    <iframe class="runnable-example-frame" title="Running example: {$ doc.example.id $}" ng-src="{$ doc.example.deployments.default.outputPath $}" name="{$ doc.example.id $}"></iframe>
   </div>
 </div>
 

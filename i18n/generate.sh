@@ -2,14 +2,13 @@
 
 set -e
 
-BASE_DIR=`dirname $0`
+cd "$(dirname "$0")/.."
 
-npm run test-i18n
+npm run test:node
 
-node $BASE_DIR/src/closureSlurper.js
-
-npm run test-i18n-ucd
+node i18n/src/closureSlurper.js
 
 echo "Generating ngParseExt"
-node $BASE_DIR/ucd/src/extract.js
+node i18n/ucd/src/extract.js
 
+npm run prettier

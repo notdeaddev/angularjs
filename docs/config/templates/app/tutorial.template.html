@@ -1,1 +1,7 @@
-{% include 'overview.template.html' %}
+{% extends "base.template.html" %}
+
+{% block content %}
+{# Unlike the first page, the steps do not start with a heading #}
+{% if doc.fileInfo.baseName != 'index' %}<h1>{$ doc.name $}</h1>{% endif %}
+{$ doc.description | marked $}
+{% endblock %}

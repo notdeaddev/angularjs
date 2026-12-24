@@ -214,9 +214,6 @@ Let's turn our attention to the E2E tests.
 
 The E2E test verifies that the ordering mechanism of the select box is working correctly.
 
-You can now rerun `npm run protractor` to see the tests run.
-
-
 ## Experiments
 
 <div></div>

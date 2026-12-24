@@ -3,25 +3,6 @@
 var directivesModule = angular.module('directives', []);
 
 directivesModule
-  /**
-   * backToTop Directive
-   * @param  {Function} $anchorScroll
-   *
-   * @description Ensure that the browser scrolls when the anchor is clicked
-   */
-  .directive('backToTop', [
-    '$anchorScroll',
-    '$location',
-    function ($anchorScroll, $location) {
-      return function link(scope, element) {
-        element.on('click', function (event) {
-          $location.hash('');
-          scope.$apply($anchorScroll);
-        });
-      };
-    }
-  ])
-
   .directive('code', function () {
     return {
       restrict: 'E',
@@ -36,25 +17,30 @@ directivesModule
     };
   })
 
-  .directive('scrollYOffsetElement', [
-    '$anchorScroll',
-    function ($anchorScroll) {
-      return function (scope, element) {
-        $anchorScroll.yOffset = element;
+  // Bring the current page into view in the (long) side navigation, without scrolling the document
+  .directive('navCurrent', [
+    '$timeout',
+    function ($timeout) {
+      return function (scope, element, attrs) {
+        scope.$watch(attrs.navCurrent, function () {
+          $timeout(
+            function () {
+              var nav = element[0];
+              var link = nav.querySelector('[aria-current]');
+              if (!link) return;
+
+              var offset = link.getBoundingClientRect().top - nav.getBoundingClientRect().top;
+              if (offset < 0 || offset > nav.clientHeight - link.offsetHeight) {
+                nav.scrollTop += offset - nav.clientHeight / 3;
+              }
+            },
+            0,
+            false
+          );
+        });
       };
     }
   ])
-
-  .directive('table', function () {
-    return {
-      restrict: 'E',
-      link: function (scope, element, attrs) {
-        if (!attrs['class']) {
-          element.addClass('table table-bordered table-striped code-table');
-        }
-      }
-    };
-  })
 
   .directive('tocCollector', [
     '$rootScope',
@@ -104,7 +90,7 @@ directivesModule
     template:
       '<ul>' +
       '<li ng-repeat="item in $ctrl.items">' +
-      '<a ng-href="#!/{{ $ctrl.path }}#{{item.fragment}}">{{item.title}}</a>' +
+      '<a ng-href="{{ $ctrl.path }}#{{item.fragment}}">{{item.title}}</a>' +
       '<toc-tree ng-if="::item.children.length > 0" items="item.children"></toc-tree>' +
       '</li>' +
       '</ul>',
@@ -137,7 +123,7 @@ directivesModule
       template:
         '<div ng-if="::$ctrl.items.length > 1">' +
         '<b>Contents</b>' +
-        '<button class="btn" ng-click="$ctrl.showToc = !$ctrl.showToc">{{$ctrl.showToc ? \'Hide\' : \'Show\'}}</button><br>' +
+        '<button type="button" class="btn" ng-click="$ctrl.showToc = !$ctrl.showToc" aria-expanded="{{$ctrl.showToc}}">{{$ctrl.showToc ? \'Hide\' : \'Show\'}}</button>' +
         '<toc-tree items="$ctrl.items" ng-show="$ctrl.showToc"></toc-tree>' +
         '</div>'
     };

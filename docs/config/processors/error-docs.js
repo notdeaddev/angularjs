@@ -5,22 +5,18 @@
  * @description
  * Process "error" docType docs and generate errorNamespace docs
  */
-module.exports = function errorDocsProcessor(log, errorNamespaceMap, getMinerrInfo) {
+module.exports = function errorDocsProcessor(log, minErrors) {
   return {
     $runAfter: ['tags-extracted'],
     $runBefore: ['extra-docs-added'],
     $process: function (docs) {
-      // Get the extracted min errors to compare with the error docs, and report any mismatch
-      var collectedErrors = {};
-      try {
-        collectedErrors = require('../../../build/errors.json').errors;
-      } catch (e) {
-        log.warn('No build/errors.json found; skipping min error comparison');
-      }
+      var errorNamespaceMap = new Map();
+
+      // Compare the extracted min errors with the error docs, and report any mismatch
       var flatErrors = [];
 
-      for (var namespace in collectedErrors) {
-        for (var error in collectedErrors[namespace]) {
+      for (var namespace in minErrors) {
+        for (var error in minErrors[namespace]) {
           flatErrors.push(namespace + ':' + error);
         }
       }
@@ -58,8 +54,7 @@ module.exports = function errorDocsProcessor(log, errorNamespaceMap, getMinerrIn
           // Link this error doc to its namespace doc
           namespaceDoc.errors.push(doc);
           doc.namespaceDoc = namespaceDoc;
-          var info = getMinerrInfo().errors;
-          doc.formattedErrorMessage = (info[doc.namespace] || {})[doc.name];
+          doc.formattedErrorMessage = (minErrors[doc.namespace] || {})[doc.name] || '';
         }
       });
 

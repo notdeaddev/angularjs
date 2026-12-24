@@ -54,7 +54,7 @@ beforeEach(function () {
   function MinErrMatcher(isNot, namespace, code, content, wording) {
     var codeRegex = new RegExp('^' + escapeRegexp('[' + namespace + ':' + code + ']'));
     var contentRegex =
-      angular.isUndefined(content) || jasmine.isA_('RegExp', content) ? content : new RegExp(escapeRegexp(content));
+      angular.isUndefined(content) || content instanceof RegExp ? content : new RegExp(escapeRegexp(content));
 
     this.test = test;
 
@@ -95,6 +95,9 @@ beforeEach(function () {
       }
     }
   }
+
+  // Two DOM nodes are only equal when they are the same node, not when they look alike.
+  jasmine.addCustomEqualityTester(DOMTester);
 
   jasmine.addMatchers({
     toBeEmpty: cssMatcher('ng-empty', 'ng-not-empty'),
@@ -160,7 +163,7 @@ beforeEach(function () {
             actual = typeof expected === 'string' ? actual.toString() : actual.toArray();
           }
           return {
-            pass: util.equals(actual, expected, [DOMTester])
+            pass: util.equals(actual, expected)
           };
         }
       };
@@ -172,7 +175,7 @@ beforeEach(function () {
           var expectedArgs = Array.prototype.slice.call(arguments, 1);
           return {
             pass: expectedArgs.some(function (expected) {
-              return util.equals(actual, expected, [DOMTester]);
+              return util.equals(actual, expected);
             })
           };
         }
@@ -228,7 +231,7 @@ beforeEach(function () {
       };
     },
 
-    toHaveBeenCalledOnceWith: function (util, customEqualityTesters) {
+    toHaveBeenCalledOnceWith: function (util) {
       return {
         compare: generateCompare(false),
         negativeCompare: generateCompare(true)

@@ -116,19 +116,13 @@ var NG_HIDE_IN_PROGRESS_CLASS = 'ng-hide-animate';
         padding: 10px;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      it('should check ngShow', function() {
-        var checkbox = element(by.model('checked'));
-        var checkElem = element(by.css('.check-element'));
+    <file name="e2e.spec.js" type="e2e">
+      test('should check ngShow', async ({ page }) => {
+        const element = page.locator('.check-element');
 
-        expect(checkElem.getAttribute('class')).toMatch('ng-hide');
-        checkbox.click();
-        browser.wait(function() {
-          return checkElem.getAttribute('class').then(function(cls) {
-            return cls.indexOf('ng-hide') === -1;
-          });
-        }, 5000);
-        expect(checkElem.getAttribute('class')).not.toMatch('ng-hide');
+        await expect(element).toBeHidden();
+        await page.locator('[ng-model="checked"]').check();
+        await expect(element).toBeVisible();
       });
     </file>
   </example>
@@ -176,19 +170,13 @@ var NG_HIDE_IN_PROGRESS_CLASS = 'ng-hide-animate';
         padding: 10px;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      it('should check ngShow', function() {
-        var checkbox = element(by.model('checked'));
-        var checkElem = element(by.css('.check-element'));
+    <file name="e2e.spec.js" type="e2e">
+      test('should check ngShow', async ({ page }) => {
+        const element = page.locator('.check-element');
 
-        expect(checkElem.getAttribute('class')).toMatch('ng-hide');
-        checkbox.click();
-        browser.wait(function() {
-          return checkElem.getAttribute('class').then(function(cls) {
-            return cls.indexOf('ng-hide') === -1;
-          });
-        }, 5000);
-        expect(checkElem.getAttribute('class')).not.toMatch('ng-hide');
+        await expect(element).toBeHidden();
+        await page.locator('[ng-model="checked"]').check();
+        await expect(element).toBeVisible();
       });
     </file>
   </example>
@@ -347,19 +335,13 @@ var ngShowDirective = [
         padding: 10px;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      it('should check ngHide', function() {
-        var checkbox = element(by.model('checked'));
-        var checkElem = element(by.css('.check-element'));
+    <file name="e2e.spec.js" type="e2e">
+      test('should check ngHide', async ({ page }) => {
+        const element = page.locator('.check-element');
 
-        expect(checkElem.getAttribute('class')).not.toMatch('ng-hide');
-        checkbox.click();
-        browser.wait(function() {
-          return checkElem.getAttribute('class').then(function(cls) {
-            return cls.indexOf('ng-hide') !== -1;
-          });
-        }, 5000);
-        expect(checkElem.getAttribute('class')).toMatch('ng-hide');
+        await expect(element).toBeVisible();
+        await page.locator('[ng-model="checked"]').check();
+        await expect(element).toBeHidden();
       });
     </file>
   </example>
@@ -407,19 +389,13 @@ var ngShowDirective = [
         padding: 10px;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      it('should check ngHide', function() {
-        var checkbox = element(by.model('checked'));
-        var checkElem = element(by.css('.check-element'));
+    <file name="e2e.spec.js" type="e2e">
+      test('should check ngHide', async ({ page }) => {
+        const element = page.locator('.check-element');
 
-        expect(checkElem.getAttribute('class')).not.toMatch('ng-hide');
-        checkbox.click();
-        browser.wait(function() {
-          return checkElem.getAttribute('class').then(function(cls) {
-            return cls.indexOf('ng-hide') !== -1;
-          });
-        }, 5000);
-        expect(checkElem.getAttribute('class')).toMatch('ng-hide');
+        await expect(element).toBeVisible();
+        await page.locator('[ng-model="checked"]').check();
+        await expect(element).toBeHidden();
       });
     </file>
   </example>

@@ -56,7 +56,7 @@
  *
  * If you are hitting any of these limitations, the recommended workaround is to convert your object into an array
  * that is sorted into the order that you prefer before providing it to `ngRepeat`. You could
- * do this with a filter such as [toArrayFilter](http://ngmodules.org/modules/angular-toArrayFilter)
+ * do this with a filter such as [toArrayFilter](https://github.com/petebacondarwin/angular-toArrayFilter)
  * or implement a `$watch` on the object yourself.
  *
  *
@@ -406,28 +406,31 @@
         max-height:30px;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      var friends = element.all(by.repeater('friend in friends'));
+    <file name="e2e.spec.js" type="e2e">
+      let friends;
 
-      it('should render initial data set', function() {
-        expect(friends.count()).toBe(10);
-        expect(friends.get(0).getText()).toEqual('[1] John who is 25 years old.');
-        expect(friends.get(1).getText()).toEqual('[2] Jessie who is 30 years old.');
-        expect(friends.last().getText()).toEqual('[10] Samantha who is 60 years old.');
-        expect(element(by.binding('friends.length')).getText())
-            .toMatch("I have 10 friends. They are:");
+      test.beforeEach(({ page }) => {
+        friends = page.locator('[ng-repeat^="friend in friends"]');
       });
 
-       it('should update repeater when filter predicate changes', function() {
-         expect(friends.count()).toBe(10);
+      test('should render initial data set', async ({ page }) => {
+        await expect(friends).toHaveCount(10);
+        await expect(friends.first()).toHaveText('[1] John who is 25 years old.');
+        await expect(friends.nth(1)).toHaveText('[2] Jessie who is 30 years old.');
+        await expect(friends.last()).toHaveText('[10] Samantha who is 60 years old.');
+        await expect(page.getByText('friends. They are:')).toContainText('I have 10 friends. They are:');
+      });
 
-         element(by.model('q')).sendKeys('ma');
+      test('should update repeater when filter predicate changes', async ({ page }) => {
+        await expect(friends).toHaveCount(10);
 
-         expect(friends.count()).toBe(2);
-         expect(friends.get(0).getText()).toEqual('[1] Mary who is 28 years old.');
-         expect(friends.last().getText()).toEqual('[2] Samantha who is 60 years old.');
-       });
-      </file>
+        await page.locator('[ng-model="q"]').fill('ma');
+
+        await expect(friends).toHaveCount(2);
+        await expect(friends.first()).toHaveText('[1] Mary who is 28 years old.');
+        await expect(friends.last()).toHaveText('[2] Samantha who is 60 years old.');
+      });
+    </file>
     </example>
  */
 var ngRepeatDirective = [

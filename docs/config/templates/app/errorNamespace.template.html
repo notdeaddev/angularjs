@@ -4,8 +4,7 @@
 <h1>{$ doc.name $}</h1>
 
 <div class="description">
-  Here are the list of errors in the {$ doc.name $} namespace.
-
+  <p>Here is the list of errors in the {$ doc.name $} namespace.</p>
 </div>
 
 <div class="component-breakdown">
@@ -17,7 +16,7 @@
       </tr>
       {% for errorDoc in doc.errors -%}
       <tr>
-        <td><a href="{$ errorDoc.path $}">{$ errorDoc.name $}</td>
+        <td><a href="{$ errorDoc.path $}">{$ errorDoc.name $}</a></td>
         <td>{$ errorDoc.fullName $}</td>
       </tr>
       {% endfor %}

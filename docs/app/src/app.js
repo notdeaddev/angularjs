@@ -1,26 +1,13 @@
 'use strict';
 
 angular
-  .module('docsApp', [
-    'ngRoute',
-    'ngCookies',
-    'ngSanitize',
-    'ngAnimate',
-    'DocsController',
-    'pagesData',
-    'navData',
-    'directives',
-    'errors',
-    'examples',
-    'search',
-    'tutorials',
-    'versions',
-    'ui.bootstrap.dropdown'
-  ])
+  .module('docsApp', ['docsData', 'DocsController', 'directives', 'errors', 'examples', 'search', 'tutorials'])
 
   .config([
     '$locationProvider',
-    function ($locationProvider) {
-      $locationProvider.html5Mode(false).hashPrefix('!');
+    '$compileProvider',
+    function ($locationProvider, $compileProvider) {
+      $locationProvider.html5Mode(true);
+      $compileProvider.debugInfoEnabled(false);
     }
   ]);

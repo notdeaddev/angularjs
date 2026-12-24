@@ -4,13 +4,17 @@
 
 # Guide to AngularJS Documentation
 
-On this page, you will find a list of official AngularJS resources on various topics.
+On this page, you will find the list of the AngularJS guides, by topic.
 
-Just starting out with AngularJS? Try working through our step by step tutorial or try
-building on our seed project.
+Just starting out with AngularJS?
 
-* {@link tutorial/index Official AngularJS Tutorial}
-* [AngularJS Seed](https://github.com/angular/angular-seed)
+* {@link misc/started Getting Started}
+* {@link tutorial/index AngularJS Tutorial}
+
+Do you maintain an existing AngularJS application?
+
+* {@link guide/migration Migrating from Previous Versions}
+* {@link guide/security Security}
 
 Ready to find out more about AngularJS?
 
@@ -42,51 +46,43 @@ In AngularJS applications, you move the job of filling page templates with data 
 ### Other Features
 
 * **Animation:** {@link guide/animations Core concepts}, {@link ngAnimate ngAnimate API}
-* **Security:** {@link guide/security Security Docs}, {@link ng.$sce Strict Contextual Escaping}, {@link ng.directive:ngCsp Content Security Policy}, {@link ngSanitize.$sanitize $sanitize}, [video](https://www.youtube.com/watch?v=18ifoT-Id54)
-* **Internationalization and Localization:** {@link guide/i18n AngularJS Guide to i18n and l10n}, {@link ng.filter:date date filter}, {@link ng.filter:currency currency filter}, [Creating multilingual support](https://blog.novanet.no/creating-multilingual-support-using-angularjs/)
+* **Security:** {@link guide/security Security Docs}, {@link ng.$sce Strict Contextual Escaping}, {@link ng.directive:ngCsp Content Security Policy}, {@link ngSanitize.$sanitize $sanitize}
+* **Internationalization and Localization:** {@link guide/i18n AngularJS Guide to i18n and l10n}, {@link ng.filter:date date filter}, {@link ng.filter:currency currency filter}
 * **Touch events:** {@link ngTouch Touch events}
 * **Accessibility:** {@link guide/accessibility ngAria}
 
 ### Testing
 
-* **Unit testing:** [Karma](http://karma-runner.github.io), {@link guide/unit-testing Unit testing}, {@link guide/services#unit-testing Testing services},
-* **End-to-End Testing:** [Protractor](https://github.com/angular/protractor), {@link guide/e2e-testing e2e testing guide}
+* **Unit testing:** [Karma](https://karma-runner.github.io/), {@link guide/unit-testing Unit testing}, {@link guide/services#unit-testing Testing services}
+* **End-to-End Testing:** {@link guide/e2e-testing e2e testing guide}
+
+### Going to Production
+
+* {@link guide/production Running in production}
+* {@link guide/ie Browser support}
 
 
 ## Community Resources
 
-We have set up a guide to many resources provided by the community, where you can find lots
-of additional information and material on these topics, a list of complimentary libraries, and much more.
+Articles, videos, books, and a list of complementary libraries:
 
 * {@link guide/external-resources External AngularJS resources}
 
 
 ## Getting Help
 
-The recipe for getting help on your unique issue is to create an example that could work (even if it doesn't) in a shareable example on [Plunker](http://plnkr.co/), [JSFiddle](http://jsfiddle.net/), or similar site and then post to one of the following:
+The recipe for getting help on your unique issue is to create an example that could work (even if it doesn't)
+in a shareable example on [Plunker](https://plnkr.co/), [JSFiddle](https://jsfiddle.net/), or similar site, and
+then to post it to one of the following:
 
-* [Stackoverflow.com](http://stackoverflow.com/search?q=angularjs)
-* [AngularJS mailing list](https://groups.google.com/forum/#!forum/angular)
-* [AngularJS IRC channel](http://webchat.freenode.net/?channels=angularjs&uio=d4)
+* [Stack Overflow](https://stackoverflow.com/questions/tagged/angularjs), for questions
+* [GitHub issues](https://github.com/notdeaddev/angularjs/issues), for bugs
 
-## Official Communications
-
-Official announcements, news and releases are posted to our blog, G+ and Twitter:
-
-* [AngularJS Blog](http://blog.angularjs.org/)
-* [Google+](https://plus.google.com/u/0/+AngularJS)
-* [Twitter](https://twitter.com/angular)
-* [AngularJS on YouTube](http://youtube.com/angularjs)
+New versions are announced on the
+[releases page](https://github.com/notdeaddev/angularjs/releases). Click *Watch* on GitHub to be notified.
 
 ## Contributing to AngularJS
 
-Though we have a core group of core contributors at Google, AngularJS is an open source project with hundreds of contributors.
-We'd love you to be one of them.  When you're ready, please read the {@link misc/contribute Guide for contributing to AngularJS}.
-
-## Something Missing?
-
-Didn't find what you're looking for here? Check out the {@link guide/external-resources External AngularJS resources guide}.
-
-If you have awesome AngularJS resources that belong on that page, please tell us about them on
-[Google+](https://plus.google.com/u/0/+AngularJS) or [Twitter](https://twitter.com/angularjs).
-
+AngularJS is an open source project maintained by its community, and built on the work of the hundreds of
+contributors to the original project. We'd love you to be one of them. When you're ready, please read the
+{@link misc/contribute Guide for contributing to AngularJS}.

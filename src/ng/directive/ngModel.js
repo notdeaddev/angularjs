@@ -220,23 +220,16 @@ var ngModelMinErr = minErr('ngModel');
        <textarea ng-model="userContent" aria-label="Dynamic textarea"></textarea>
       </form>
     </file>
-    <file name="protractor.js" type="protractor">
-    it('should data-bind and become invalid', function() {
-      if (browser.params.browser === 'safari' || browser.params.browser === 'firefox') {
-        // SafariDriver can't handle contenteditable
-        // and Firefox driver can't clear contenteditables very well
-        return;
-      }
-      var contentEditable = element(by.css('[contenteditable]'));
-      var content = 'Change me!';
+    <file name="e2e.spec.js" type="e2e">
+      test('should data-bind and become invalid', async ({ page }) => {
+        const contentEditable = page.locator('[contenteditable]');
+        await expect(contentEditable).toHaveText('Change me!');
 
-      expect(contentEditable.getText()).toEqual(content);
-
-      contentEditable.clear();
-      contentEditable.sendKeys(protractor.Key.BACK_SPACE);
-      expect(contentEditable.getText()).toEqual('');
-      expect(contentEditable.getAttribute('class')).toMatch(/ng-invalid-required/);
-    });
+        await contentEditable.fill('');
+        await contentEditable.press('Backspace');
+        await expect(contentEditable).toHaveText('');
+        await expect(contentEditable).toHaveClass(/ng-invalid-required/);
+      });
     </file>
  * </example>
  *

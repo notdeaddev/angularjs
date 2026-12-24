@@ -21,7 +21,6 @@ describe('ngRepeat', function () {
 
   afterEach(function () {
     if ($exceptionHandler.errors.length) {
-      dump(jasmine.getEnv().currentSpec.getFullName());
       dump('$exceptionHandler has errors');
       dump($exceptionHandler.errors);
       expect($exceptionHandler.errors).toBe([]);

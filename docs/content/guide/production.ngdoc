@@ -7,6 +7,18 @@
 
 There are a few things you might consider when running your AngularJS application in production.
 
+## Checklist
+
+- Serve the `.min.js` files, and {@link misc/downloading host them yourself} or use a CDN with an exact version
+  and a Subresource Integrity hash. Never load a "latest" version in production.
+- Use exactly the same version for all AngularJS packages, and commit your lockfile.
+- [Disable debug data](guide/production#disabling-debug-data) and
+  [comment and css class directives](guide/production#disable-comment-and-css-class-directives).
+- Turn on [strict DI mode](guide/production#strict-di-mode).
+- Send a Content Security Policy, and follow the rest of the {@link guide/security security guide}.
+- Watch the [releases](https://github.com/notdeaddev/angularjs/releases), and update when a security fix is
+  published.
+
 
 ## Disabling Debug Data
 
@@ -23,8 +35,7 @@ CSS class are attached to the corresponding element. These scope references can 
 - Placeholder comments for structural directives will contain information about what directive
 and binding caused the placeholder. E.g. `<!-- ngIf: shouldShow() -->`.
 
-Tools like [Protractor](https://github.com/angular/protractor) and
-[Batarang](https://github.com/angular/angularjs-batarang) need this information to run,
+Debugging and end-to-end testing tools may need this information to run,
 but you can disable this in production for a significant performance boost with:
 
 ```js
@@ -53,10 +64,10 @@ function is not
 you make sure that your code will work when minified. However, it also will force you to
 make sure that your injectable functions are explicitly annotated which will improve
 angular's performance when injecting dependencies in your injectable functions because it
-doesn't have to dynamically discover a function's dependencies. It is recommended to
-automate the explicit annotation via a tool like
-[ng-annotate](https://github.com/olov/ng-annotate) when you deploy to production (and enable
-strict di mode)
+doesn't have to dynamically discover a function's dependencies. You can
+automate the explicit annotation when you deploy to production (and enable strict di mode) with a tool like
+[babel-plugin-angularjs-annotate](https://github.com/schmod/babel-plugin-angularjs-annotate).
+(The older ng-annotate is not maintained, and does not understand modern JavaScript syntax.)
 
 To enable strict di mode, you have two options:
 

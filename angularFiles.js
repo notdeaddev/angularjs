@@ -1,6 +1,6 @@
 'use strict';
 
-var angularFiles = {
+const angularFiles = {
   angularSrc: [
     'src/minErr.js',
     'src/Angular.js',
@@ -146,120 +146,20 @@ var angularFiles = {
     'test/ngMock/*.js',
     'test/ngTouch/**/*.js',
     'test/ngAria/*.js'
-  ],
-
-  karma: [
-    'node_modules/jquery/dist/jquery.js',
-    'test/jquery_remove.js',
-    '@angularSrc',
-    '@angularSrcModules',
-    '@angularTest'
-  ],
-
-  karmaExclude: ['test/jquery_alias.js', 'src/angular-bootstrap.js', 'src/angular.bind.js'],
-
-  'karmaModules-ngAnimate': [
-    'build/angular.js',
-    'build/angular-mocks.js',
-    'test/modules/no_bootstrap.js',
-    'test/helpers/matchers.js',
-    'test/helpers/privateMocks.js',
-    'test/helpers/support.js',
-    'test/helpers/testabilityPatch.js',
-    '@angularSrcModuleNgAnimate',
-    'test/ngAnimate/**/*.js'
-  ],
-
-  'karmaModules-ngAria': ['@angularSrcModuleNgAria', 'test/ngAria/**/*.js'],
-
-  'karmaModules-ngCookies': ['@angularSrcModuleNgCookies', 'test/ngCookies/**/*.js'],
-
-  'karmaModules-ngMessageFormat': ['@angularSrcModuleNgMessageFormat', 'test/ngMessageFormat/**/*.js'],
-
-  'karmaModules-ngMessages': ['build/angular-animate.js', '@angularSrcModuleNgMessages', 'test/ngMessages/**/*.js'],
-
-  // ngMock doesn't include the base because it must use the ngMock src files
-  'karmaModules-ngMock': [
-    'build/angular.js',
-    'src/ngMock/*.js',
-    'test/modules/no_bootstrap.js',
-    'test/helpers/matchers.js',
-    'test/helpers/privateMocks.js',
-    'test/helpers/support.js',
-    'test/helpers/testabilityPatch.js',
-    'src/routeToRegExp.js',
-    'build/angular-animate.js',
-    'test/ngMock/**/*.js'
-  ],
-
-  'karmaModules-ngResource': ['@angularSrcModuleNgResource', 'test/ngResource/**/*.js'],
-
-  'karmaModules-ngRoute': ['build/angular-animate.js', '@angularSrcModuleNgRoute', 'test/ngRoute/**/*.js'],
-
-  'karmaModules-ngSanitize': ['@angularSrcModuleNgSanitize', 'test/ngSanitize/**/*.js'],
-
-  'karmaModules-ngTouch': ['@angularSrcModuleNgTouch', 'test/ngTouch/**/*.js'],
-
-  karmaJquery: [
-    'node_modules/jquery/dist/jquery.js',
-    'test/jquery_alias.js',
-    '@angularSrc',
-    '@angularSrcModules',
-    '@angularTest'
-  ],
-
-  karmaJqueryExclude: ['src/angular-bootstrap.js', 'test/jquery_remove.js', 'src/angular.bind.js']
+  ]
 };
 
-['2.1', '2.2'].forEach(function (jQueryVersion) {
-  angularFiles['karmaJquery' + jQueryVersion] = [].concat(angularFiles.karmaJquery).map(function (path) {
-    if (path.startsWith('node_modules/jquery')) {
-      return path.replace(/^node_modules\/jquery/, 'node_modules/jquery-' + jQueryVersion);
-    }
-    return path;
-  });
-});
-
-angularFiles['angularSrcModuleNgAnimate'] = angularFiles['angularModules']['ngAnimate'];
-angularFiles['angularSrcModuleNgAria'] = angularFiles['angularModules']['ngAria'];
-angularFiles['angularSrcModuleNgCookies'] = angularFiles['angularModules']['ngCookies'];
-angularFiles['angularSrcModuleNgMessageFormat'] = angularFiles['angularModules']['ngMessageFormat'];
-angularFiles['angularSrcModuleNgMessages'] = angularFiles['angularModules']['ngMessages'];
-angularFiles['angularSrcModuleNgResource'] = angularFiles['angularModules']['ngResource'];
-angularFiles['angularSrcModuleNgRoute'] = angularFiles['angularModules']['ngRoute'];
-angularFiles['angularSrcModuleNgSanitize'] = angularFiles['angularModules']['ngSanitize'];
-angularFiles['angularSrcModuleNgTouch'] = angularFiles['angularModules']['ngTouch'];
-
-angularFiles['angularSrcModules'] = [].concat(
-  angularFiles['angularModules']['ngAnimate'],
-  angularFiles['angularModules']['ngMessageFormat'],
-  angularFiles['angularModules']['ngMessages'],
-  angularFiles['angularModules']['ngCookies'],
-  angularFiles['angularModules']['ngResource'],
-  angularFiles['angularModules']['ngRoute'],
-  angularFiles['angularModules']['ngSanitize'],
-  angularFiles['angularModules']['ngMock'],
-  angularFiles['angularModules']['ngTouch'],
-  angularFiles['angularModules']['ngAria']
+angularFiles.angularSrcModules = [].concat(
+  angularFiles.angularModules.ngAnimate,
+  angularFiles.angularModules.ngMessageFormat,
+  angularFiles.angularModules.ngMessages,
+  angularFiles.angularModules.ngCookies,
+  angularFiles.angularModules.ngResource,
+  angularFiles.angularModules.ngRoute,
+  angularFiles.angularModules.ngSanitize,
+  angularFiles.angularModules.ngMock,
+  angularFiles.angularModules.ngTouch,
+  angularFiles.angularModules.ngAria
 );
 
-if (exports) {
-  exports.files = angularFiles;
-  exports.mergeFilesFor = function () {
-    var files = [];
-
-    Array.prototype.slice.call(arguments, 0).forEach(function (filegroup) {
-      angularFiles[filegroup].forEach(function (file) {
-        // replace @ref
-        var match = file.match(/^@(.*)/);
-        if (match) {
-          files = files.concat(angularFiles[match[1]]);
-        } else {
-          files.push(file);
-        }
-      });
-    });
-
-    return files;
-  };
-}
+module.exports = angularFiles;

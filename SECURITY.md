@@ -1,16 +1,32 @@
 # Security Policy
 
-## Supported Versions
+## Supported versions
 
-**AngularJS support has officially ended as of January 2022.**
-[See what ending support means](https://docs.angularjs.org/misc/version-support-status)
-and [read the end of life announcement](https://goo.gle/angularjs-end-of-life).
+| Version         | Supported                                                           |
+| --------------- | ------------------------------------------------------------------- |
+| 1.9.x           | Yes: the fixes are in the latest 1.9.x version                      |
+| 1.8.x and older | No: [upgrade to 1.9](https://angularjs.notdead.dev/guide/migration) |
 
-Visit [angular.io](https://angular.io) for the actively supported Angular.
+This is an independent community fork. The `angular` packages of the original project, on npm and on the Google
+CDN, stop at version 1.8.3 and do not have these fixes.
 
-| Version     | Supported | Status            | Comments                             |
-| ----------- | --------- | ----------------- | ------------------------------------ |
-| 1.8.x       | :x:       | All support ended |                                      |
-| 1.3.x-1.7.x | :x:       | All support ended |                                      |
-| 1.2.x       | :x:       | All support ended | Last version to provide IE 8 support |
-| <1.2.0      | :x:       | All support ended |                                      |
+## Reporting a vulnerability
+
+**Do not open a public issue.** Report the vulnerability privately with a
+[GitHub security advisory](https://github.com/notdeaddev/angularjs/security/advisories/new). Please include:
+
+- the affected versions and packages
+- a minimal page that shows the problem, and the browsers where it works
+- what an attacker needs to control, and what they gain
+
+We will publish the advisory together with the version that fixes it, and credit you unless you prefer otherwise.
+This is volunteer work: there is no guaranteed response time, and no bounty.
+
+Before reporting, note that AngularJS expressions are not a sandbox. An application that lets untrusted users
+write its templates or its expressions is vulnerable by design: see the
+[security guide](https://angularjs.notdead.dev/guide/security).
+
+## Fixed vulnerabilities
+
+The [changelog](CHANGELOG.md) lists the vulnerabilities, with their CVE numbers, that each version fixes. The entry
+of version 1.9.0 covers the known vulnerabilities of AngularJS 1.8.3.

@@ -889,15 +889,14 @@
       <div compile="html"></div>
     </div>
    </file>
-   <file name="protractor.js" type="protractor">
-     it('should auto compile', function() {
-       var textarea = $('textarea');
-       var output = $('div[compile]');
+   <file name="e2e.spec.js" type="e2e">
+     test('should auto compile', async ({ page }) => {
+       const textarea = page.locator('textarea');
+       const output = page.locator('div[compile]');
        // The initial state reads 'Hello AngularJS'.
-       expect(output.getText()).toBe('Hello AngularJS');
-       textarea.clear();
-       textarea.sendKeys('{{name}}!');
-       expect(output.getText()).toBe('AngularJS!');
+       await expect(output).toHaveText('Hello AngularJS');
+       await textarea.fill('{{name}}!');
+       await expect(output).toHaveText('AngularJS!');
      });
    </file>
  </example>

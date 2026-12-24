@@ -49,13 +49,14 @@
  *       }
  *     });
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *      it('should publish the toggle into the scope', function() {
- *        var toggle = element(by.buttonText('Toggle'));
- *        expect(toggle.evaluate('myToggle.isOpen()')).toEqual(false);
- *        toggle.click();
- *        expect(toggle.evaluate('myToggle.isOpen()')).toEqual(true);
- *      });
+ *   <file name="e2e.spec.js" type="e2e">
+ *     test('should publish the toggle into the scope', async ({ page }) => {
+ *       const content = page.locator('[ng-show="myToggle.isOpen()"]');
+ *
+ *       await expect(content).toBeHidden();
+ *       await page.getByRole('button', { name: 'Toggle' }).click();
+ *       await expect(content).toBeVisible();
+ *     });
  *   </file>
  * </example>
  *
@@ -157,84 +158,42 @@
  *       display: block;
  *     }
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *      var OuterToggle = function() {
- *        this.toggle = function() {
- *          element(by.buttonText('Outer Toggle')).click();
- *        };
- *        this.isOpen = function() {
- *          return element.all(by.binding('outerToggle.isOpen()')).first().getText();
- *        };
- *      };
- *      var NgRepeatToggle = function(i) {
- *        var parent = element.all(by.repeater('(index, value) in [1,2,3]')).get(i - 1);
- *        this.toggle = function() {
- *          element(by.buttonText('ngRepeat Toggle ' + i)).click();
- *        };
- *        this.isOpen = function() {
- *          return parent.element(by.binding('ngRepeatToggle.isOpen() | json')).getText();
- *        };
- *        this.isOuterOpen = function() {
- *          return parent.element(by.binding('outerToggle.isOpen() | json')).getText();
- *        };
- *      };
- *      var NgRepeatToggles = function() {
- *        var toggles = [1,2,3].map(function(i) { return new NgRepeatToggle(i); });
- *        this.forEach = function(fn) {
- *          toggles.forEach(fn);
- *        };
- *        this.isOuterOpen = function(i) {
- *          return toggles[i - 1].isOuterOpen();
- *        };
- *      };
- *      var NgIfToggle = function() {
- *        var parent = element(by.css('[ng-if]'));
- *        this.toggle = function() {
- *          element(by.buttonText('ngIf Toggle')).click();
- *        };
- *        this.isOpen = function() {
- *          return by.binding('ngIfToggle.isOpen() | json').getText();
- *        };
- *        this.isOuterOpen = function() {
- *          return parent.element(by.binding('outerToggle.isOpen() | json')).getText();
- *        };
- *      };
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let outerToggle, repeatToggles, ifToggle;
  *
- *      it('should toggle the outer toggle', function() {
- *        var outerToggle = new OuterToggle();
- *        expect(outerToggle.isOpen()).toEqual('outerToggle.isOpen(): false');
- *        outerToggle.toggle();
- *        expect(outerToggle.isOpen()).toEqual('outerToggle.isOpen(): true');
- *      });
+ *     test.beforeEach(({ page }) => {
+ *       outerToggle = page.locator('my-root > div', { hasText: /^outerToggle/ });
+ *       repeatToggles = page.locator('li');
+ *       ifToggle = page.locator('[ng-if]');
+ *     });
  *
- *      it('should toggle all outer toggles', function() {
- *        var outerToggle = new OuterToggle();
- *        var repeatToggles = new NgRepeatToggles();
- *        var ifToggle = new NgIfToggle();
- *        expect(outerToggle.isOpen()).toEqual('outerToggle.isOpen(): false');
- *        expect(repeatToggles.isOuterOpen(1)).toEqual('outerToggle.isOpen(): false');
- *        expect(repeatToggles.isOuterOpen(2)).toEqual('outerToggle.isOpen(): false');
- *        expect(repeatToggles.isOuterOpen(3)).toEqual('outerToggle.isOpen(): false');
- *        expect(ifToggle.isOuterOpen()).toEqual('outerToggle.isOpen(): false');
- *        outerToggle.toggle();
- *        expect(outerToggle.isOpen()).toEqual('outerToggle.isOpen(): true');
- *        expect(repeatToggles.isOuterOpen(1)).toEqual('outerToggle.isOpen(): true');
- *        expect(repeatToggles.isOuterOpen(2)).toEqual('outerToggle.isOpen(): true');
- *        expect(repeatToggles.isOuterOpen(3)).toEqual('outerToggle.isOpen(): true');
- *        expect(ifToggle.isOuterOpen()).toEqual('outerToggle.isOpen(): true');
- *      });
+ *     test('should toggle the outer toggle', async ({ page }) => {
+ *       await expect(outerToggle).toHaveText('outerToggle.isOpen(): false');
+ *       await page.getByRole('button', { name: 'Outer Toggle' }).click();
+ *       await expect(outerToggle).toHaveText('outerToggle.isOpen(): true');
+ *     });
  *
- *      it('should toggle each repeat iteration separately', function() {
- *        var repeatToggles = new NgRepeatToggles();
+ *     test('should toggle all outer toggles', async ({ page }) => {
+ *       await expect(outerToggle).toHaveText('outerToggle.isOpen(): false');
+ *       await expect(repeatToggles).toContainText(Array(3).fill('outerToggle.isOpen(): false'));
+ *       await expect(ifToggle).toContainText('outerToggle.isOpen(): false');
  *
- *        repeatToggles.forEach(function(repeatToggle) {
- *          expect(repeatToggle.isOpen()).toEqual('ngRepeatToggle.isOpen(): false');
- *          expect(repeatToggle.isOuterOpen()).toEqual('outerToggle.isOpen(): false');
- *          repeatToggle.toggle();
- *          expect(repeatToggle.isOpen()).toEqual('ngRepeatToggle.isOpen(): true');
- *          expect(repeatToggle.isOuterOpen()).toEqual('outerToggle.isOpen(): false');
- *        });
- *      });
+ *       await page.getByRole('button', { name: 'Outer Toggle' }).click();
+ *
+ *       await expect(outerToggle).toHaveText('outerToggle.isOpen(): true');
+ *       await expect(repeatToggles).toContainText(Array(3).fill('outerToggle.isOpen(): true'));
+ *       await expect(ifToggle).toContainText('outerToggle.isOpen(): true');
+ *     });
+ *
+ *     test('should toggle each repeat iteration separately', async () => {
+ *       for (const repeatToggle of await repeatToggles.all()) {
+ *         await expect(repeatToggle).toContainText('ngRepeatToggle.isOpen(): false');
+ *         await expect(repeatToggle).toContainText('outerToggle.isOpen(): false');
+ *         await repeatToggle.getByRole('button').click();
+ *         await expect(repeatToggle).toContainText('ngRepeatToggle.isOpen(): true');
+ *         await expect(repeatToggle).toContainText('outerToggle.isOpen(): false');
+ *       }
+ *     });
  *   </file>
  * </example>
  *

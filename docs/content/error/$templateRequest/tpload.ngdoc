@@ -11,7 +11,7 @@ an instance of `ngMessagesInclude` or a templated route in a `$route` route defi
 
 To resolve this error, ensure that the URL of the template is spelled correctly and resolves to
 correct absolute URL.
-The [Chrome Developer Tools](https://developers.google.com/chrome-developer-tools/docs/network#network_panel_overview)
+The [Chrome Developer Tools](https://developer.chrome.com/docs/devtools/network)
 might also be helpful in determining why the request failed.
 
 If you are using {@link ng.$templateCache} to pre-load templates, ensure that the cache was

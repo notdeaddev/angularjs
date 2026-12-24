@@ -1,18 +1,23 @@
-describe('Firing a callback on ready', function () {
-  it('should not have the div available immediately', function () {
-    loadFixture('ready');
-    expect(element(by.className('before-ready')).getText()).toBe('');
+const { test, expect } = require('@playwright/test');
+
+test.describe('Firing a callback on ready', () => {
+  const text = 'This div is loaded after scripts.';
+
+  test.beforeEach(async ({ page }) => {
+    await page.goto('ready/');
   });
 
-  it('should wait for document ready', function () {
-    loadFixture('ready');
-    expect(element(by.className('after-ready')).getText()).toBe('This div is loaded after scripts.');
-    expect(element(by.className('after-ready-method')).getText()).toBe('This div is loaded after scripts.');
+  test('should not have the div available immediately', async ({ page }) => {
+    expect(await page.evaluate(() => window.beforeReady)).toBe(null);
   });
 
-  it('should be asynchronous', function () {
-    loadFixture('ready');
-    expect(element(by.className('after-ready-sync')).getText()).toBe('');
-    expect(element(by.className('after-ready-method-sync')).getText()).toBe('');
+  test('should wait for document ready', async ({ page }) => {
+    await expect.poll(() => page.evaluate(() => window.afterReady)).toBe(text);
+    await expect.poll(() => page.evaluate(() => window.afterReadyMethod)).toBe(text);
+  });
+
+  test('should be asynchronous', async ({ page }) => {
+    expect(await page.evaluate(() => window.afterReadySync)).toBe(undefined);
+    expect(await page.evaluate(() => window.afterReadyMethodSync)).toBe(undefined);
   });
 });

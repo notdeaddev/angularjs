@@ -46,24 +46,28 @@
  *       <tt>counter = {{counter}}</tt><br/>
  *     </div>
  *   </file>
- *   <file name="protractor.js" type="protractor">
- *     var counter = element(by.binding('counter'));
- *     var debug = element(by.binding('confirmed'));
+ *   <file name="e2e.spec.js" type="e2e">
+ *     let counter, debug;
  *
- *     it('should evaluate the expression if changing from view', function() {
- *       expect(counter.getText()).toContain('0');
- *
- *       element(by.id('ng-change-example1')).click();
- *
- *       expect(counter.getText()).toContain('1');
- *       expect(debug.getText()).toContain('true');
+ *     test.beforeEach(({ page }) => {
+ *       counter = page.getByText('counter =');
+ *       debug = page.getByText('debug =');
  *     });
  *
- *     it('should not evaluate the expression if changing from model', function() {
- *       element(by.id('ng-change-example2')).click();
-
- *       expect(counter.getText()).toContain('0');
- *       expect(debug.getText()).toContain('true');
+ *     test('should evaluate the expression if changing from view', async ({ page }) => {
+ *       await expect(counter).toContainText('0');
+ *
+ *       await page.locator('#ng-change-example1').click();
+ *
+ *       await expect(counter).toContainText('1');
+ *       await expect(debug).toContainText('true');
+ *     });
+ *
+ *     test('should not evaluate the expression if changing from model', async ({ page }) => {
+ *       await page.locator('#ng-change-example2').click();
+ *
+ *       await expect(counter).toContainText('0');
+ *       await expect(debug).toContainText('true');
  *     });
  *   </file>
  * </example>

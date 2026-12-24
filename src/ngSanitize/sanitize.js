@@ -101,35 +101,46 @@ var htmlSanitizeWriter;
        </table>
        </div>
    </file>
-   <file name="protractor.js" type="protractor">
-     it('should sanitize the html snippet by default', function() {
-       expect(element(by.css('#bind-html-with-sanitize div')).getAttribute('innerHTML')).
-         toBe('<p>an html\n<em>click here</em>\nsnippet</p>');
+   <file name="e2e.spec.js" type="e2e">
+     test('should sanitize the html snippet by default', async ({ page }) => {
+       await expect(page.locator('#bind-html-with-sanitize div')).toHaveJSProperty(
+         'innerHTML',
+         '<p>an html\n<em>click here</em>\nsnippet</p>'
+       );
      });
 
-     it('should inline raw snippet if bound to a trusted value', function() {
-       expect(element(by.css('#bind-html-with-trust div')).getAttribute('innerHTML')).
-         toBe("<p style=\"color:blue\">an html\n" +
-              "<em onmouseover=\"this.textContent='PWN3D!'\">click here</em>\n" +
-              "snippet</p>");
+     test('should inline raw snippet if bound to a trusted value', async ({ page }) => {
+       await expect(page.locator('#bind-html-with-trust div')).toHaveJSProperty(
+         'innerHTML',
+         '<p style="color:blue">an html\n' +
+           '<em onmouseover="this.textContent=\'PWN3D!\'">click here</em>\n' +
+           'snippet</p>'
+       );
      });
 
-     it('should escape snippet without any filter', function() {
-       expect(element(by.css('#bind-default div')).getAttribute('innerHTML')).
-         toBe("&lt;p style=\"color:blue\"&gt;an html\n" +
-              "&lt;em onmouseover=\"this.textContent='PWN3D!'\"&gt;click here&lt;/em&gt;\n" +
-              "snippet&lt;/p&gt;");
+     test('should escape snippet without any filter', async ({ page }) => {
+       await expect(page.locator('#bind-default div')).toHaveJSProperty(
+         'innerHTML',
+         '&lt;p style="color:blue"&gt;an html\n' +
+           '&lt;em onmouseover="this.textContent=\'PWN3D!\'"&gt;click here&lt;/em&gt;\n' +
+           'snippet&lt;/p&gt;'
+       );
      });
 
-     it('should update', function() {
-       element(by.model('snippet')).clear();
-       element(by.model('snippet')).sendKeys('new <b onclick="alert(1)">text</b>');
-       expect(element(by.css('#bind-html-with-sanitize div')).getAttribute('innerHTML')).
-         toBe('new <b>text</b>');
-       expect(element(by.css('#bind-html-with-trust div')).getAttribute('innerHTML')).toBe(
-         'new <b onclick="alert(1)">text</b>');
-       expect(element(by.css('#bind-default div')).getAttribute('innerHTML')).toBe(
-         "new &lt;b onclick=\"alert(1)\"&gt;text&lt;/b&gt;");
+     test('should update', async ({ page }) => {
+       await page.locator('[ng-model="snippet"]').fill('new <b onclick="alert(1)">text</b>');
+       await expect(page.locator('#bind-html-with-sanitize div')).toHaveJSProperty(
+         'innerHTML',
+         'new <b>text</b>'
+       );
+       await expect(page.locator('#bind-html-with-trust div')).toHaveJSProperty(
+         'innerHTML',
+         'new <b onclick="alert(1)">text</b>'
+       );
+       await expect(page.locator('#bind-default div')).toHaveJSProperty(
+         'innerHTML',
+         'new &lt;b onclick="alert(1)"&gt;text&lt;/b&gt;'
+       );
      });
    </file>
    </example>

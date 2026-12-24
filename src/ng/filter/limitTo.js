@@ -55,46 +55,48 @@
          <p>Output long number: {{ longNumber | limitTo:longNumberLimit }}</p>
        </div>
      </file>
-     <file name="protractor.js" type="protractor">
-       var numLimitInput = element(by.model('numLimit'));
-       var letterLimitInput = element(by.model('letterLimit'));
-       var longNumberLimitInput = element(by.model('longNumberLimit'));
-       var limitedNumbers = element(by.binding('numbers | limitTo:numLimit'));
-       var limitedLetters = element(by.binding('letters | limitTo:letterLimit'));
-       var limitedLongNumber = element(by.binding('longNumber | limitTo:longNumberLimit'));
+     <file name="e2e.spec.js" type="e2e">
+       let numLimitInput,
+         letterLimitInput,
+         longNumberLimitInput,
+         limitedNumbers,
+         limitedLetters,
+         limitedLongNumber;
 
-       it('should limit the number array to first three items', function() {
-         expect(numLimitInput.getAttribute('value')).toBe('3');
-         expect(letterLimitInput.getAttribute('value')).toBe('3');
-         expect(longNumberLimitInput.getAttribute('value')).toBe('3');
-         expect(limitedNumbers.getText()).toEqual('Output numbers: [1,2,3]');
-         expect(limitedLetters.getText()).toEqual('Output letters: abc');
-         expect(limitedLongNumber.getText()).toEqual('Output long number: 234');
+       test.beforeEach(({ page }) => {
+         numLimitInput = page.locator('[ng-model="numLimit"]');
+         letterLimitInput = page.locator('[ng-model="letterLimit"]');
+         longNumberLimitInput = page.locator('[ng-model="longNumberLimit"]');
+         limitedNumbers = page.getByText('Output numbers:');
+         limitedLetters = page.getByText('Output letters:');
+         limitedLongNumber = page.getByText('Output long number:');
        });
 
-       // There is a bug in safari and protractor that doesn't like the minus key
-       // it('should update the output when -3 is entered', function() {
-       //   numLimitInput.clear();
-       //   numLimitInput.sendKeys('-3');
-       //   letterLimitInput.clear();
-       //   letterLimitInput.sendKeys('-3');
-       //   longNumberLimitInput.clear();
-       //   longNumberLimitInput.sendKeys('-3');
-       //   expect(limitedNumbers.getText()).toEqual('Output numbers: [7,8,9]');
-       //   expect(limitedLetters.getText()).toEqual('Output letters: ghi');
-       //   expect(limitedLongNumber.getText()).toEqual('Output long number: 342');
-       // });
+       test('should limit the number array to first three items', async () => {
+         await expect(numLimitInput).toHaveValue('3');
+         await expect(letterLimitInput).toHaveValue('3');
+         await expect(longNumberLimitInput).toHaveValue('3');
+         await expect(limitedNumbers).toHaveText('Output numbers: [1,2,3]');
+         await expect(limitedLetters).toHaveText('Output letters: abc');
+         await expect(limitedLongNumber).toHaveText('Output long number: 234');
+       });
 
-       it('should not exceed the maximum size of input array', function() {
-         numLimitInput.clear();
-         numLimitInput.sendKeys('100');
-         letterLimitInput.clear();
-         letterLimitInput.sendKeys('100');
-         longNumberLimitInput.clear();
-         longNumberLimitInput.sendKeys('100');
-         expect(limitedNumbers.getText()).toEqual('Output numbers: [1,2,3,4,5,6,7,8,9]');
-         expect(limitedLetters.getText()).toEqual('Output letters: abcdefghi');
-         expect(limitedLongNumber.getText()).toEqual('Output long number: 2345432342');
+       test('should update the output when -3 is entered', async () => {
+         await numLimitInput.fill('-3');
+         await letterLimitInput.fill('-3');
+         await longNumberLimitInput.fill('-3');
+         await expect(limitedNumbers).toHaveText('Output numbers: [7,8,9]');
+         await expect(limitedLetters).toHaveText('Output letters: ghi');
+         await expect(limitedLongNumber).toHaveText('Output long number: 342');
+       });
+
+       test('should not exceed the maximum size of input array', async () => {
+         await numLimitInput.fill('100');
+         await letterLimitInput.fill('100');
+         await longNumberLimitInput.fill('100');
+         await expect(limitedNumbers).toHaveText('Output numbers: [1,2,3,4,5,6,7,8,9]');
+         await expect(limitedLetters).toHaveText('Output letters: abcdefghi');
+         await expect(limitedLongNumber).toHaveText('Output long number: 2345432342');
        });
      </file>
    </example>

@@ -1,9 +1,8 @@
-describe('App where AngularJS is loaded more than once', function () {
-  beforeEach(function () {
-    loadFixture('angularjs-already-loaded');
-  });
+const { test, expect } = require('@playwright/test');
 
-  it('should have the interpolated text', function () {
-    expect(element(by.binding('text')).getText()).toBe('Hello, world!');
+test.describe('App where AngularJS is loaded more than once', () => {
+  test('should have the interpolated text', async ({ page }) => {
+    await page.goto('angularjs-already-loaded/');
+    await expect(page.locator('p')).toHaveText('Hello, world!');
   });
 });

@@ -1,0 +1,5 @@
+<div ng-init="rating = 3">
+  <star-rating value="rating" on-rate="rating = value"></star-rating>
+  <p>You gave {{rating}} out of 5.</p>
+  <button ng-click="rating = 0">Reset</button>
+</div>

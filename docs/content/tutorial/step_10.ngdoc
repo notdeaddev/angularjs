@@ -191,14 +191,11 @@ heading on the page is "Nexus S".
   ...
 ```
 
-You can run the tests with `npm run protractor`.
-
-
 ## Experiments
 
 <div></div>
 
-* Using [Protractor's API][protractor-docs], write a test that verifies that we display 4 thumbnail
+* Using [Protractor's API][protractor-docs] as a reference, write a test that verifies that we display 4 thumbnail
   images on the 'Nexus S' details page.
 
 
@@ -211,4 +208,4 @@ write your own custom display filter.
 <ul doc-tutorial-nav="10"></ul>
 
 
-[protractor-docs]: https://angular.github.io/protractor/#/api
+[protractor-docs]: https://www.protractortest.org/#/api

@@ -124,22 +124,18 @@ easy it is to write E2E tests in AngularJS. Although this example is for a simpl
 that easy to set up any functional, readable, E2E test.
 
 
-### Running E2E Tests with Protractor
+### E2E Tests with Protractor
+
+<div class="alert alert-warning">
+  Protractor is discontinued and does not work with current browsers. This section only explains the test: you
+  cannot run it. See the notes about [E2E tests](tutorial/#e2e-tests) for more details.
+</div>
 
 Even though the syntax of this test looks very much like our controller unit test written with
 Jasmine, the E2E test uses APIs of [Protractor][protractor]. Read about the Protractor APIs in the
 [Protractor API Docs][protractor-docs].
 
-Much like Karma is the test runner for unit tests, we use Protractor to run E2E tests. Try it with
-`npm run protractor`. E2E tests take time, so unlike with unit tests, Protractor will exit after the
-tests run and will not automatically rerun the test suite on every file change.
-To rerun the test suite, execute `npm run protractor` again.
-
-<div class="alert alert-info">
-  **Note:** In order for protractor to access and run tests against your application, it must be
-  served via a web server. In a different terminal/command line window, run `npm start` to fire up
-  the web server.
-</div>
+Much like Karma is the test runner for unit tests, Protractor was the test runner for E2E tests.
 
 
 ## Experiments
@@ -165,4 +161,4 @@ We have now added full-text search and included a test to verify that it works! 
 
 
 [protractor]: https://github.com/angular/protractor
-[protractor-docs]: https://angular.github.io/protractor/#/api
+[protractor-docs]: https://www.protractortest.org/#/api
