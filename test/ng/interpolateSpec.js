@@ -308,7 +308,7 @@ describe('$interpolate', function () {
         'interr',
         'Error while interpolating: {{foo}}{{bar}}\n' +
           'Strict Contextual Escaping disallows interpolations that concatenate multiple ' +
-          'expressions when a trusted value is required.  See http://docs.angularjs.org/api/ng.$sce'
+          'expressions when a trusted value is required.  See https://angularjs.notdead.dev/api/ng/service/$sce'
       );
     }));
   });
@@ -401,7 +401,7 @@ describe('$interpolate', function () {
         "Can't interpolate: constant/{{var}}\nError: [$interpolate:noconcat] Error while " +
           'interpolating: constant/{{var}}\nStrict Contextual Escaping disallows interpolations ' +
           'that concatenate multiple expressions when a trusted value is required.  ' +
-          'See http://docs.angularjs.org/api/ng.$sce'
+          'See https://angularjs.notdead.dev/api/ng/service/$sce'
       );
       expect(function () {
         $interpolate('{{var}}/constant', true, isTrustedContext)('val');
@@ -411,7 +411,7 @@ describe('$interpolate', function () {
         "Can't interpolate: {{var}}/constant\nError: [$interpolate:noconcat] Error while " +
           'interpolating: {{var}}/constant\nStrict Contextual Escaping disallows interpolations ' +
           'that concatenate multiple expressions when a trusted value is required.  ' +
-          'See http://docs.angularjs.org/api/ng.$sce'
+          'See https://angularjs.notdead.dev/api/ng/service/$sce'
       );
       expect(function () {
         $interpolate('{{foo}}{{bar}}', true, isTrustedContext)('val');
@@ -421,7 +421,7 @@ describe('$interpolate', function () {
         "Can't interpolate: {{foo}}{{bar}}\nError: [$interpolate:noconcat] Error while " +
           'interpolating: {{foo}}{{bar}}\nStrict Contextual Escaping disallows interpolations ' +
           'that concatenate multiple expressions when a trusted value is required.  ' +
-          'See http://docs.angularjs.org/api/ng.$sce'
+          'See https://angularjs.notdead.dev/api/ng/service/$sce'
       );
     }));
 

@@ -27,7 +27,7 @@ var objectValueOf = {}.constructor.prototype.valueOf;
 // It is important to realize that if you create an expression from a string that contains user provided
 // content then it is possible that your application contains a security vulnerability to an XSS style attack.
 //
-// See https://docs.angularjs.org/guide/security
+// See https://angularjs.notdead.dev/guide/security
 
 function getStringValue(name) {
   // Property names must be strings. This means that non-string objects cannot be used

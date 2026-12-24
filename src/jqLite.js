@@ -320,7 +320,7 @@ function JQLite(element) {
     if (argIsString && element.charAt(0) !== '<') {
       throw jqLiteMinErr(
         'nosel',
-        'Looking up elements via selectors is not supported by jqLite! See: http://docs.angularjs.org/api/angular.element'
+        'Looking up elements via selectors is not supported by jqLite! See: https://angularjs.notdead.dev/api/ng/function/angular.element'
       );
     }
     return new JQLite(element);

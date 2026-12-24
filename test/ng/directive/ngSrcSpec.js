@@ -184,7 +184,7 @@ describe('ngSrc', function () {
         'noconcat',
         'Error while interpolating: some/{{id}}\nStrict ' +
           'Contextual Escaping disallows interpolations that concatenate multiple expressions ' +
-          'when a trusted value is required.  See http://docs.angularjs.org/api/ng.$sce'
+          'when a trusted value is required.  See https://angularjs.notdead.dev/api/ng/service/$sce'
       );
     }));
 
