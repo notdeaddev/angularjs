@@ -1,8 +1,38 @@
-**AngularJS support has officially ended as of January 2022.
-[See what ending support means](https://docs.angularjs.org/misc/version-support-status)
-and [read the end of life announcement](https://goo.gle/angularjs-end-of-life).**
+<a name="1.9.0"></a>
 
-**Visit [angular.io](https://angular.io) for the actively supported Angular.**
+# 1.9.0 undead-resurrection (unreleased)
+
+First release of the independent, community-maintained continuation of AngularJS, based on AngularJS 1.8.3. This
+project is not affiliated with Google.
+
+## Security Fixes
+
+<!-- CVE-LIST -->
+
+## Breaking Changes
+
+- **npm:** the packages are now published under the `@notdeaddev` scope: `@notdeaddev/angular`,
+  `@notdeaddev/angular-route`, etc. Existing applications can keep the original names with an alias:
+  `npm install angular@npm:@notdeaddev/angular`. Packages for Bower are no longer published.
+- **jqLite:** `angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement()`, which restored a behavior vulnerable to XSS
+  attacks, has been removed. Close the non-void elements explicitly in HTML strings: write
+  `<div></div><span></span>` instead of `<div/><span/>`.
+- **browsers:** Internet Explorer is no longer tested or supported.
+
+See the [migration guide](https://angularjs.notdead.dev/guide/migration) for more details.
+
+## Tooling
+
+- Replace Grunt and the Closure Compiler with npm scripts and [esbuild](https://esbuild.github.io/).
+
+## Documentation
+
+- The landing page, the API reference, the developer guide, the tutorial and the error reference are now
+  published together, at <https://angularjs.notdead.dev/>.
+- Rewrite the pages about downloading, browser support, security and running in production.
+- Update the tutorial for current versions of Node.js and Chrome.
+- Fix or remove the dead links.
+- **errors:** the page of the `ngRoute:norout` error is now at the address used in the error message.
 
 <a name="1.8.3"></a>
 
