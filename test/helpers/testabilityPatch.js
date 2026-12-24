@@ -2,6 +2,15 @@
 
 if (window.bindJQuery) bindJQuery();
 
+// The specs empty the page: put the report of Jasmine back when they are finished
+var jasmineReport;
+beforeAll(function () {
+  jasmineReport = window.document.querySelector('.jasmine_html-reporter');
+});
+afterAll(function () {
+  if (jasmineReport) window.document.body.appendChild(jasmineReport);
+});
+
 beforeEach(function () {
   // all this stuff is not needed for module tests, where jqlite and publishExternalAPI and jqLite are not global vars
   if (window.publishExternalAPI) {

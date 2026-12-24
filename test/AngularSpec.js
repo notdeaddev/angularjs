@@ -971,6 +971,7 @@ describe('angular', function () {
       expect(equals(window, window)).toBe(true);
       expect(equals(window, iframe.contentWindow)).toBe(false);
       expect(equals(window, undefined)).toBe(false);
+      iframe.remove();
     });
 
     it('should compare dates', function () {
