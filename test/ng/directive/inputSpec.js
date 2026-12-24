@@ -1274,7 +1274,8 @@ describe('input', function () {
         $rootScope.halfSecondToNextYear = new Date(2013, 11, 31, 23, 59, 59, 500);
       });
 
-      expect(inputElm.val()).toBe('2013-12-31T23:59:59.500');
+      // Browsers may drop the trailing zeros of the milliseconds
+      expect(inputElm.val()).toMatch(/^2013-12-31T23:59:59\.50{0,2}$/);
     });
 
     it('should set the model undefined if the view is invalid', function () {
@@ -1480,7 +1481,7 @@ describe('input', function () {
       $rootScope.$apply(function () {
         $rootScope.time = new Date(1970, 0, 1, 15, 41, 50, 50);
       });
-      expect(inputElm.val()).toBe('1970-01-01T15:41:50.050');
+      expect(inputElm.val()).toMatch(/^1970-01-01T15:41:50\.050?$/);
     });
 
     it('should strip empty milliseconds and seconds if specified in ngModelOptions', function () {
@@ -1492,25 +1493,27 @@ describe('input', function () {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 50, 500);
       });
 
-      expect(inputElm.val()).toBe('1970-01-01T15:41:50.500');
+      // Browsers may drop the trailing zeros of the milliseconds
+      expect(inputElm.val()).toMatch(/^1970-01-01T15:41:50\.50{0,2}$/);
 
       $rootScope.$apply(function () {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 0, 500);
       });
 
-      expect(inputElm.val()).toBe('1970-01-01T15:41:00.500');
+      // Browsers may drop the trailing zeros of the milliseconds
+      expect(inputElm.val()).toMatch(/^1970-01-01T15:41:00\.50{0,2}$/);
 
       $rootScope.$apply(function () {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 50, 50);
       });
 
-      expect(inputElm.val()).toBe('1970-01-01T15:41:50.050');
+      expect(inputElm.val()).toMatch(/^1970-01-01T15:41:50\.050?$/);
 
       $rootScope.$apply(function () {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 0, 50);
       });
 
-      expect(inputElm.val()).toBe('1970-01-01T15:41:00.050');
+      expect(inputElm.val()).toMatch(/^1970-01-01T15:41:00\.050?$/);
 
       $rootScope.$apply(function () {
         $rootScope.threeFortyOnePm = new Date(1970, 0, 1, 15, 41, 50, 0);

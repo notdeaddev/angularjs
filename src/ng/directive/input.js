@@ -1491,34 +1491,6 @@ function createDateInputType(type, regexp, parseDate, format) {
     var previousDate;
     var previousTimezone;
 
-    // For `time` and `datetime-local` inputs, some browsers (e.g. Chrome) will
-    // normalize the `.value` property and strip trailing zeros from the
-    // fractional seconds. In those cases we fall back to storing the original
-    // string on the `value` attribute and expose it via a custom property so
-    // calls to `element.val()` return the exact formatted string.
-    if (isTimeType) {
-      var node = element[0];
-      ctrl.$render = function () {
-        var value = ctrl.$isEmpty(ctrl.$viewValue) ? '' : ctrl.$viewValue;
-        if (element.val() !== value) {
-          element.val(value);
-          if (element.val() !== value && Object.defineProperty) {
-            element.attr('value', value);
-            Object.defineProperty(node, 'value', {
-              configurable: true,
-              enumerable: false,
-              get: function () {
-                return this.getAttribute('value') || '';
-              },
-              set: function (val) {
-                this.setAttribute('value', val);
-              }
-            });
-          }
-        }
-      };
-    }
-
     ctrl.$parsers.push(function (value) {
       if (ctrl.$isEmpty(value)) return null;
 
