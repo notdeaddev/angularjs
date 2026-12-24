@@ -45,7 +45,7 @@
       </div>
       <div>
         <h3>Script tag</h3>
-        <p>Good for a prototype. In production, serve the file from your own domain.</p>
+        <p>Good for a prototype. In production, serve the file from your own domain: this site only keeps the current version.</p>
         <pre><code class="lang-html">%SCRIPT_TAG%</code></pre>
       </div>
       <div>
@@ -121,8 +121,8 @@
       packages. In this version:
     </p>
     <ul>
-      <li>All attributes that hold a link, an image or code are sanitized, including <code>srcset</code> and SVG.</li>
-      <li>The regular expressions that let a crafted value freeze the page have been replaced.</li>
+      <li>Links and images in <code>srcset</code> attributes and in SVG are now sanitized, too.</li>
+      <li>The regular expressions that were reported to let a crafted value freeze the page have been replaced.</li>
       <li>Expressions, <code>angular.copy()</code> and <code>angular.merge()</code> cannot change prototypes.</li>
       <li><code>angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement()</code>, a switch that brought back a known vulnerability, is gone.</li>
       <li>Error messages in the console link to their explanation on this site.</li>

@@ -88,9 +88,9 @@ async function copyAssets() {
   ]);
 }
 
-async function readLandingExample(name, wrapper) {
+async function readLandingExample(name, wrapper, hasScript) {
   const html = (await read(appDir, 'landing', name + '.html')).trim();
-  const js = await read(appDir, 'landing', name + '.js').catch(() => '');
+  const js = hasScript ? await read(appDir, 'landing', name + '.js') : '';
   // The first line is for ESLint
   const files = { 'index.html': render(wrapper, { HTML: html.replace(/\n/g, '\n' + /( *)%HTML%/.exec(wrapper)[1]) }) };
   if (js) files[name + '.js'] = js.replace(/^.*\n/, '');
@@ -174,9 +174,9 @@ function getFilesTable(files, version) {
         `<td>${Math.ceil(file.size / 1024)} KB</td><td><samp>${file.integrity}</samp></td></tr>`
     );
   return `<h2 id="hashes">Files and hashes of version ${version}</h2>
-<p>Each file is available at <code>${SITE_URL}${version}/</code>, and the most recent version also at
-<code>${SITE_URL}</code>. If you load a file from this site, use the address with the version, and add the hash as the
-<code>integrity</code> attribute, along with <code>crossorigin="anonymous"</code>.</p>
+<p>Each file is available at <code>${SITE_URL}${version}/</code>, and also at <code>${SITE_URL}</code>. This site only keeps
+the current version: in production, serve a copy of the files from your own domain, or use a CDN that keeps all the
+versions. Add the hash as the <code>integrity</code> attribute, along with <code>crossorigin="anonymous"</code>.</p>
 <table><tr><th>File</th><th>Size</th><th>Integrity</th></tr>${rows.join('')}</table>`;
 }
 
@@ -303,14 +303,14 @@ async function main() {
     %HTML%
   </body>
 </html>`;
-  const appWrapper = app => `<body ng-app="${app}">\n    %HTML%\n</body>`;
+  const appWrapper = app => `<body ng-app="${app}">\n  %HTML%\n</body>`;
 
   const [files, landingExamples] = await Promise.all([
     copyLibrary(versionInfo.version),
     Promise.all([
       readLandingExample('hello', fullWrapper),
-      readLandingExample('todo', appWrapper('todoApp')),
-      readLandingExample('component', appWrapper('ratingApp')),
+      readLandingExample('todo', appWrapper('todoApp'), true),
+      readLandingExample('component', appWrapper('ratingApp'), true),
       readLandingExample('form', '%HTML%')
     ]),
     new Dgeni([require('../docs/config')]).generate(),
