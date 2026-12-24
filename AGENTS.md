@@ -6,7 +6,7 @@
 
 ## 0) Non‑Negotiable Principles
 
-1. **Never break `main`.** All work must go through a PR with required checks green.
+1. **Never break `master`.** All work must go through a PR with required checks green.
 2. **Follow the repo’s conventions before your own.** Detect current patterns (tooling, versions, code style) and **match them**.
 3. **Small, atomic changes.** One topic per PR. Large refactors must be split into incremental steps.
 4. **Reproducibility over cleverness.** Prefer explicit scripts and lockfiles; avoid magic.
@@ -20,7 +20,7 @@
 - **Package manager**: Use **npm** with the provided `package-lock.json`.
 - **Formatting**: Don't hand-format code. Always run `npm run prettier` before committing any changes.
 - **Lockfiles are mandatory.** Never delete or regenerate with a different tool unless the PR is explicitly about migrating package managers.
-- **Chrome for tests**: Karma/Jasmine run headless. If touching the Karma config, ensure `ChromeHeadless` with `--no-sandbox` and `--disable-dev-shm-usage` flags remains supported.
+- **Browsers for tests**: Install them with `npx playwright install chromium firefox`, or set `CHROME_BIN` to the path of an installed Chrome. See `DEVELOPERS.md`.
 
 ### Allowed commands (examples)
 
@@ -31,6 +31,7 @@ npm run prettier
 npm run lint
 npm run build
 npm run docs
+npm run test:e2e
 ```
 
 > Agents must **use existing package scripts** instead of raw tool invocations when available.
@@ -39,8 +40,8 @@ npm run docs
 
 ## 2) Git & Branching
 
-- **Branch from `main`**: `feature/<short-topic>`, `fix/<short-topic>`, or `chore/<short-topic>`.
-- **Keep history clean**: Rebase your branch on latest `main` before opening/updating PRs.
+- **Branch from `master`**: `feature/<short-topic>`, `fix/<short-topic>`, or `chore/<short-topic>`.
+- **Keep history clean**: Rebase your branch on latest `master` before opening/updating PRs.
 - **No force‑push to protected branches.**
 
 ### Commit messages — Conventional Commits
@@ -86,7 +87,7 @@ Examples:
 - **Component first**: Prefer `angular.module(...).component()` over legacy controllers where feasible.
 - **DI safety**: Use array annotation or `ng-annotate`/`ng-strict-di` so minification is safe.
 - **Modules**: Keep module names stable; avoid circular deps.
-- **Templates**: Put HTML in template files; test them via `ng-html2js` preprocessor.
+- **Templates**: Put HTML in template files.
 - **Avoid global state**: Use services/factories; avoid leaking to `window`.
 - **Controllers**: Use `controllerAs` syntax; avoid `$scope` unless required by legacy zones. When necessary, scope usage must be minimal.
 - **Async**: Prefer `$http`/`$q`/promises consistent with existing code; don’t introduce new async libs casually.
@@ -94,30 +95,13 @@ Examples:
 
 ---
 
-## 5) Testing Policy (Karma + Jasmine)
+## 5) Testing Policy (Jasmine + Playwright)
 
 - **Mandatory**: All new logic must come with Jasmine specs.
 - **Coverage**: Maintain or improve coverage. If the repo defines thresholds, they must stay green.
-- **Headless**: Ensure tests run in `ChromeHeadless` in CI; do not remove `--no-sandbox`/`--disable-dev-shm-usage` flags.
-- **Fixtures & Templates**: If a test relies on HTML templates, configure `ng-html2js` and load the `templates` module.
-
-Example snippet for `karma.conf.js` (reference):
-
-```js
-customLaunchers: {
-  ChromeHeadlessNoSandbox: {
-    base: 'ChromeHeadless',
-    flags: [
-      '--headless=new',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--disable-dev-shm-usage',
-      '--window-size=1920,1080'
-    ]
-  }
-},
-browsers: ['ChromeHeadlessNoSandbox'],
-```
+- **Unit tests**: `npm test` builds AngularJS and runs all the suites in a headless browser, with jqLite and with several versions of jQuery. Run one suite with, for example, `npm run test:jqlite`. Set `TEST_BROWSER=firefox` to use Firefox.
+- **End-to-end tests**: `npm run test:e2e` runs Playwright. Run `npm run docs` before, because the tests of the examples are extracted from the docs.
+- **Both browsers**: The specs must pass in Chromium and in Firefox, as CI runs them.
 
 ---
 
@@ -164,7 +148,7 @@ CI must pass on all required jobs (lint, tests, build). If CI scripts live in `.
 
 ## 9) PR Checklist (Agent MUST verify all)
 
-- [ ] Branch created from latest `main` and rebased
+- [ ] Branch created from latest `master` and rebased
 - [ ] Conventional Commit messages used
 - [ ] Only one logical topic in this PR
 - [ ] `package.json` and lockfile updated together (if applicable)
@@ -190,7 +174,7 @@ When refactoring legacy AngularJS code:
 
 ## 11) Dependency & Browser Support
 
-- **Target browsers**: Keep compatibility as declared in the repo (e.g., Chrome headless in CI). Do not drop support without approval.
+- **Target browsers**: Keep compatibility as declared in the repo (see `docs/content/guide/ie.ngdoc`). Do not drop support without approval.
 - **Polyfills**: If adding/removing, document rationale and verify bundle impact.
 
 ---
@@ -224,7 +208,7 @@ npm install angular-mocks@^1.8.4 --save-dev
 
 # 3) verify
 npm run lint
-npm run test:ci
+npm test
 
 # 4) commit with conventional message
 git add package.json package-lock.json
@@ -238,8 +222,8 @@ git commit -m "build(deps-dev): bump angular-mocks to ^1.8.4"
 # add matching spec in test/... or src/**/*\.spec.js
 
 npm ci
-npm run lint --fix
-npm run test:ci
+npm run lint
+npm test
 
 git add -A
 git commit -m "fix(date-parser): handle empty input correctly"
