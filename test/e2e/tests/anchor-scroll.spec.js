@@ -1,221 +1,83 @@
-describe('$anchorScroll', function () {
-  beforeEach(function () {
-    jasmine.addMatchers({
-      toBeInViewport: function () {
-        return {
-          compare: function (id) {
-            var result = {
-              pass: browser.driver.executeScript(_script_isInViewport, id).then(function (isInViewport) {
-                result.message = 'Expected #' + id + (isInViewport ? ' not' : '') + ' to be in viewport';
-                return isInViewport;
-              })
-            };
+const { test, expect } = require('@playwright/test');
 
-            return result;
-          }
-        };
-      },
-      toHaveTop: function () {
-        return {
-          compare: function (id, expectedTop) {
-            var result = {
-              pass: browser.driver.executeScript(_script_getTop, id).then(function (actualTop) {
-                // Some browsers may report have +/-1 pixel deviation
-                var passed = Math.abs(expectedTop - actualTop) <= 1;
-                result.message =
-                  'Expected #' +
-                  id +
-                  "'s top" +
-                  (passed ? ' not' : '') +
-                  ' to be ' +
-                  expectedTop +
-                  ', but it was ' +
-                  actualTop;
-                return passed;
-              })
-            };
+test.describe('$anchorScroll', () => {
+  test('should scroll to #bottom when clicking #top and vice versa', async ({ page }) => {
+    const top = page.locator('#top');
+    const bottom = page.locator('#bottom');
 
-            return result;
-          }
-        };
+    await page.goto('anchor-scroll/');
+    await expect(top).toBeInViewport();
+    await expect(bottom).not.toBeInViewport();
+
+    await top.click();
+    await expect(top).not.toBeInViewport();
+    await expect(bottom).toBeInViewport();
+
+    await bottom.click();
+    await expect(top).toBeInViewport();
+    await expect(bottom).not.toBeInViewport();
+  });
+
+  test.describe('with `yOffset`', () => {
+    const yOffset = 50;
+    let buttons, lastAnchor, anchorHeight;
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto('anchor-scroll-y-offset/');
+      buttons = page.getByRole('button');
+      lastAnchor = page.locator('#anchor-5');
+      anchorHeight = (await lastAnchor.boundingBox()).height;
+    });
+
+    test('should scroll to the correct anchor when clicking each button', async ({ page }) => {
+      await setViewportHeight(page, anchorHeight - 10);
+
+      await expect(buttons).toHaveCount(5);
+      for (let i = 0; i < 5; i++) {
+        await buttons.nth(i).click();
+        await expect(page.locator(`#anchor-${i + 1}`)).toBeInViewport();
       }
-    });
-  });
-
-  describe('basic functionality', function () {
-    beforeEach(async function () {
-      await loadFixture('anchor-scroll');
+      await expectTop(lastAnchor, yOffset);
     });
 
-    it('should scroll to #bottom when clicking #top and vice versa', async function () {
-      expect('top').toBeInViewport();
-      expect('bottom').not.toBeInViewport();
+    test('should automatically scroll when navigating to a URL with a hash', async ({ page }) => {
+      await setViewportHeight(page, anchorHeight - 10);
 
-      await element(by.id('top')).click();
-      await waitForInViewport('bottom');
-      await waitForNotInViewport('top');
-      expect('top').not.toBeInViewport();
-      expect('bottom').toBeInViewport();
-
-      await element(by.id('bottom')).click();
-      await waitForInViewport('top');
-      await waitForNotInViewport('bottom');
-      expect('top').toBeInViewport();
-      expect('bottom').not.toBeInViewport();
-    });
-  });
-
-  describe('with `yOffset`', function () {
-    var yOffset = 50;
-    var buttons = element.all(by.repeater('x in [1, 2, 3, 4, 5]'));
-
-    beforeEach(async function () {
-      await loadFixture('anchor-scroll-y-offset');
-    });
-
-    it('should scroll to the correct anchor when clicking each button', async function () {
-      var size = await browser.driver.executeScript(
-        'return document.getElementById("anchor-5").getBoundingClientRect().height'
-      );
-      var tempHeight = size - 10;
-      await scrollToTop();
-
-      await execWithTempViewportHeight(tempHeight, async function () {
-        var count = await buttons.count();
-        for (var i = 0; i < count; i++) {
-          var button = buttons.get(i);
-          var anchorId = 'anchor-' + (i + 1);
-          await button.click();
-          await waitForInViewport(anchorId);
-          expect(anchorId).toBeInViewport();
-        }
-        await waitForTop('anchor-5', yOffset);
-        expect('anchor-5').toHaveTop(yOffset);
+      // Test updating `$location.url()` from within the app
+      await expect(lastAnchor).not.toBeInViewport();
+      await page.evaluate(() => {
+        const injector = window.angular.element(document.body).injector();
+        injector.get('$rootScope').$apply(() => injector.get('$location').url('#anchor-5'));
       });
+      await expect(lastAnchor).toBeInViewport();
+      await expectTop(lastAnchor, yOffset);
+
+      // Test navigating to the URL directly
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect(lastAnchor).not.toBeInViewport();
+      await page.reload();
+      await expect(lastAnchor).toBeInViewport();
+      await expectTop(lastAnchor, yOffset);
     });
 
-    it('should automatically scroll when navigating to a URL with a hash', async function () {
-      var lastAnchorId = 'anchor-5';
-      var size = await browser.driver.executeScript(
-        'return document.getElementById("' + lastAnchorId + '").getBoundingClientRect().height'
-      );
-      var tempHeight = size - 10;
-      await scrollToTop();
+    test('should not scroll "overzealously"', async ({ page }) => {
+      await setViewportHeight(page, anchorHeight + yOffset / 2);
 
-      await execWithTempViewportHeight(tempHeight, async function () {
-        // Test updating `$location.url()` from within the app
-        expect(lastAnchorId).not.toBeInViewport();
+      await lastAnchor.evaluate(anchor => anchor.scrollIntoView());
+      await expectTop(lastAnchor, yOffset / 2);
 
-        await browser.setLocation('#' + lastAnchorId);
-        await waitForInViewport(lastAnchorId);
-        await waitForTop(lastAnchorId, yOffset);
-        expect(lastAnchorId).toBeInViewport();
-        expect(lastAnchorId).toHaveTop(yOffset);
-
-        // Test navigating to the URL directly
-        await scrollToTop();
-        await waitForNotInViewport(lastAnchorId);
-
-        await browser.refresh();
-        await waitForInViewport(lastAnchorId);
-        await waitForTop(lastAnchorId, yOffset);
-        expect(lastAnchorId).toBeInViewport();
-        expect(lastAnchorId).toHaveTop(yOffset);
-      });
-    });
-
-    it('should not scroll "overzealously"', async function () {
-      var lastButton = buttons.last();
-      var lastAnchorId = 'anchor-5';
-
-      if (browser.params.browser === 'firefox') return;
-
-      var size = await browser.driver.executeScript(
-        'return document.getElementById("' + lastAnchorId + '").getBoundingClientRect().height'
-      );
-      var tempHeight = size + yOffset / 2;
-      await scrollToTop();
-
-      await execWithTempViewportHeight(tempHeight, async function () {
-        await scrollIntoView(lastAnchorId);
-        await waitForTop(lastAnchorId, yOffset / 2);
-        expect(lastAnchorId).toHaveTop(yOffset / 2);
-
-        await lastButton.click();
-        await waitForInViewport(lastAnchorId);
-        await waitForTop(lastAnchorId, yOffset);
-        expect(lastAnchorId).toBeInViewport();
-        expect(lastAnchorId).toHaveTop(yOffset);
-      });
+      await buttons.last().click();
+      await expect(lastAnchor).toBeInViewport();
+      await expectTop(lastAnchor, yOffset);
     });
   });
 
   // Helpers
-  // Those are scripts executed in the browser, stop complaining about
-  // `document` not being defined.
-  function _script_getTop(id) {
-    var elem = document.getElementById(id);
-    var rect = elem.getBoundingClientRect();
-
-    return rect.top;
+  function setViewportHeight(page, height) {
+    return page.setViewportSize({ width: page.viewportSize().width, height });
   }
 
-  function _script_isInViewport(id) {
-    var elem = document.getElementById(id);
-    var rect = elem.getBoundingClientRect();
-    var docElem = document.documentElement;
-
-    return rect.top < docElem.clientHeight && rect.bottom > 0 && rect.left < docElem.clientWidth && rect.right > 0;
-  }
-
-  function execWithTempViewportHeight(tempHeight, fn) {
-    return setViewportHeight(tempHeight).then(function (oldHeight) {
-      return Promise.resolve(fn()).finally(function () {
-        return setViewportHeight(oldHeight);
-      });
-    });
-  }
-
-  function scrollIntoView(id) {
-    return browser.driver.executeScript('document.getElementById("' + id + '").scrollIntoView()');
-  }
-
-  function scrollToTop() {
-    return browser.driver.executeScript('window.scrollTo(0, 0)');
-  }
-
-  function waitForInViewport(id) {
-    return browser.wait(function () {
-      return browser.driver.executeScript(_script_isInViewport, id);
-    }, 2000);
-  }
-
-  function waitForNotInViewport(id) {
-    return browser.wait(function () {
-      return browser.driver.executeScript(_script_isInViewport, id).then(function (isInViewport) {
-        return !isInViewport;
-      });
-    }, 2000);
-  }
-
-  function waitForTop(id, expectedTop) {
-    return browser.wait(function () {
-      return browser.driver.executeScript(_script_getTop, id).then(function (actualTop) {
-        return Math.abs(expectedTop - actualTop) <= 1;
-      });
-    }, 2000);
-  }
-
-  function setViewportHeight(newHeight) {
-    return browser.driver.executeScript('return document.documentElement.clientHeight').then(function (oldHeight) {
-      var heightDiff = newHeight - oldHeight;
-      var win = browser.driver.manage().window();
-
-      return win.getSize().then(function (size) {
-        return win.setSize(size.width, size.height + heightDiff).then(function () {
-          return oldHeight;
-        });
-      });
-    });
+  function expectTop(locator, top) {
+    return expect.poll(async () => Math.round((await locator.boundingBox()).y)).toBe(top);
   }
 });

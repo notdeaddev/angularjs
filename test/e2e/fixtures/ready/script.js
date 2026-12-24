@@ -18,11 +18,3 @@ angular.element(window.document).ready(function () {
 
 var afterReadySync = afterReady;
 var afterReadyMethodSync = afterReadyMethod;
-
-angular.module('test', []).run(function ($rootScope) {
-  $rootScope.beforeReady = beforeReady;
-  $rootScope.afterReady = afterReady;
-  $rootScope.afterReadySync = afterReadySync;
-  $rootScope.afterReadyMethod = afterReadyMethod;
-  $rootScope.afterReadyMethodSync = afterReadyMethodSync;
-});

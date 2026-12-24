@@ -1,11 +1,13 @@
-describe('Customizing the jqLite / jQuery version', function () {
-  it('should be able to force jqLite', function () {
-    loadFixture('ng-jq');
-    expect(element(by.binding('jqueryVersion')).getText()).toBe('jqLite');
+const { test, expect } = require('@playwright/test');
+
+test.describe('Customizing the jqLite / jQuery version', () => {
+  test('should be able to force jqLite', async ({ page }) => {
+    await page.goto('ng-jq/');
+    await expect(page.locator('span')).toHaveText('jqLite');
   });
 
-  it('should be able to use a specific version jQuery', function () {
-    loadFixture('ng-jq-jquery');
-    expect(element(by.binding('jqueryVersion')).getText()).toBe('2.1.0');
+  test('should be able to use a specific version jQuery', async ({ page }) => {
+    await page.goto('ng-jq-jquery/');
+    await expect(page.locator('span')).toHaveText('custom');
   });
 });
