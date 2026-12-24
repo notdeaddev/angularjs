@@ -712,17 +712,13 @@ export default defineConfig([
 
   // E2E (test/e2e has the source type of the other tests: no 'use strict' directives)
   {
-    files: ['docs/protractor*.js', 'docs/app/e2e/**/*.js', 'test/e2e/**/*.js'],
+    files: ['docs/app/e2e/**/*.js', 'test/e2e/**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       globals: {
         ...globals.node,
         ...globals.browser,
-        ...globals.jasmine,
-        ...globals.protractor,
-        angular: false,
-        jQuery: false,
-        loadFixture: false
+        angular: false
       }
     }
   },
