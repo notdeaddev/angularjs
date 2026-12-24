@@ -20,6 +20,10 @@ function nullFormRenameControl(control, name) {
   control.$name = name;
 }
 
+// Paths like `forms['a-1'].f`, without calls, assignments, escapes, and the shared members of objects
+var SAFE_FORM_NAME_REGEXP =
+  /^(?![^]*\b(?:__\w+__|constructor|prototype|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf)\b)[\w$.[\]'"\-\u0080-\uffff ]*$/;
+
 /**
  * @ngdoc type
  * @name form.FormController
@@ -187,6 +191,7 @@ FormController.prototype = {
   // Private API: rename a form control
   $$renameControl: function (control, newName) {
     var oldName = control.$name;
+    assertNotHasOwnProperty(newName, 'input');
 
     if (this[oldName] === control) {
       delete this[oldName];
@@ -563,6 +568,7 @@ var formDirectiveFactory = function (isNgForm) {
           formElement.addClass(PRISTINE_CLASS).addClass(VALID_CLASS);
 
           var nameAttr = attr.name ? 'name' : isNgForm && attr.ngForm ? 'ngForm' : false;
+          var nameExpr = nameAttr && attr[nameAttr];
 
           return {
             pre: function ngFormPreLink(scope, formElement, attr, ctrls) {
@@ -603,7 +609,7 @@ var formDirectiveFactory = function (isNgForm) {
               var parentFormCtrl = ctrls[1] || controller.$$parentForm;
               parentFormCtrl.$addControl(controller);
 
-              var setter = nameAttr ? getSetter(controller.$name) : noop;
+              var setter = nameAttr ? getSetter(controller.$name, nameExpr) : noop;
 
               if (nameAttr) {
                 setter(scope, controller);
@@ -611,7 +617,7 @@ var formDirectiveFactory = function (isNgForm) {
                   if (controller.$name === newValue) return;
                   setter(scope, undefined);
                   controller.$$parentForm.$$renameControl(controller, newValue);
-                  setter = getSetter(controller.$name);
+                  setter = getSetter(controller.$name, nameExpr);
                   setter(scope, controller);
                 });
               }
@@ -627,7 +633,9 @@ var formDirectiveFactory = function (isNgForm) {
 
       return formDirective;
 
-      function getSetter(expression) {
+      function getSetter(expression, nameExpr) {
+        // An interpolated name can contain untrusted data, which must not be able to run code
+        if (expression !== nameExpr && !SAFE_FORM_NAME_REGEXP.test(expression)) return noop;
         if (expression === '') {
           //create an assignable expression, so forms with an empty name can be renamed later
           return $parse('this[""]').assign;

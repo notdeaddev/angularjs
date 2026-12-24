@@ -1,0 +1,26 @@
+@ngdoc error
+@name $compile:svganim
+@fullName Binding That Can Change a Link Through an SVG Animation
+@description
+
+This error occurs when a template binds a value on an SVG animation element (`<animate>`, `<set>`,
+`<animateMotion>` or `<animateTransform>`) in a way that can change the `href` of its parent element:
+
+- a binding on `attributeName`, or
+- a binding on `values`, `from`, `to` or `by`, when `attributeName` is `href` or `xlink:href`.
+
+An animation replaces the `href` of a link after AngularJS has sanitized it. In the following example, a value of
+`javascript:alert('PWND')` would be executed, when the user clicks on the link:
+
+```
+<svg>
+  <a href="#">
+    <set attributeName="href" to="{{userValue}}"></set>
+    <text y="20">click me</text>
+  </a>
+</svg>
+```
+
+To resolve this error, bind the `href` of the link itself (`<a href="{{userValue}}">`), where AngularJS sanitizes the
+value. If you want to select the animated attribute dynamically, write one animation element for each attribute and
+choose between them with {@link ng.directive:ngIf `ngIf`} or {@link ng.directive:ngSwitch `ngSwitch`}.
