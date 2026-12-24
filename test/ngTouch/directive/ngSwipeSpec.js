@@ -1,16 +1,11 @@
 // Wrapper to abstract over using touch events or mouse events.
 var swipeTests = function (description, restrictBrowsers, startEvent, moveEvent, endEvent) {
+  // TODO(braden): Once we have other touch-friendly browsers on CI, allow them here.
+  // Currently Firefox and IE refuse to fire touch events.
+  if (restrictBrowsers && !/chrome/i.test(window.navigator.userAgent)) return;
+
   describe('ngSwipe with ' + description + ' events', function () {
     var element;
-
-    if (restrictBrowsers) {
-      // TODO(braden): Once we have other touch-friendly browsers on CI, allow them here.
-      // Currently Firefox and IE refuse to fire touch events.
-      var chrome = /chrome/.test(window.navigator.userAgent.toLowerCase());
-      if (!chrome) {
-        return;
-      }
-    }
 
     beforeEach(function () {
       module('ngTouch');
