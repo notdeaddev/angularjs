@@ -1,27 +1,16 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import js from '@eslint/js';
-import promise from 'eslint-plugin-promise';
 import prettier from 'eslint-plugin-prettier';
 import eslintConfigPrettier from 'eslint-config-prettier';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export default defineConfig([
   globalIgnores([
     'build/**/*',
     'docs/app/assets/js/angular-bootstrap/**/*',
     'docs/config/templates/**/*',
-    'node_modules/**/*',
-    'lib/htmlparser/**/*',
     'src/angular.bind.js',
     'src/ngParseExt/ucd.js',
     'i18n/closure/**/*',
-    'tmp/**/*',
-    'vendor/**/*',
     'eslint.config.mjs'
   ]),
   {
@@ -120,7 +109,7 @@ export default defineConfig([
       'keyword-spacing': 'error',
       'linebreak-style': ['error', 'unix'],
       'max-len': ['error', { code: 200, ignoreComments: true, ignoreUrls: true }],
-      'new-cap': 'error',
+      'new-cap': ['error', { newIsCapExceptionPattern: '\\.constructor$' }],
       'new-parens': 'error',
       'no-array-constructor': 'error',
       'no-bitwise': 'error',
@@ -153,17 +142,6 @@ export default defineConfig([
       ecmaVersion: 2017
     },
     plugins: { prettier }
-  },
-
-  // ROOT
-  {
-    files: ['*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        ...globals.node
-      }
-    }
   },
 
   // SRC
@@ -470,59 +448,7 @@ export default defineConfig([
     }
   },
 
-  // BENCHMARKS
-  {
-    files: ['benchmarks/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        benchmarkSteps: false,
-        console: false,
-        angular: false,
-        module: false
-      }
-    }
-  },
-
   // DOCS
-  {
-    files: ['docs/protractor*.js'],
-    languageOptions: {
-      sourceType: 'commonjs',
-      globals: {
-        ...globals.node,
-        require: false,
-        exports: false
-      }
-    }
-  },
-
-  {
-    files: ['docs/app/e2e/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jasmine,
-        ...globals.protractor,
-        angular: false,
-        inject: false,
-        module: false,
-        dealoc: false,
-        _jQuery: false,
-        _jqLiteMode: false,
-        sortedHtml: false,
-        childrenTagsOf: false,
-        assertHidden: false,
-        assertVisible: false,
-        provideLog: false,
-        spyOnlyCallsWithArgs: false,
-        createMockStyleSheet: false,
-        browserTrigger: false,
-        jqLiteCacheSize: false
-      }
-    }
-  },
-
   {
     files: ['docs/app/src/**/*.js'],
     languageOptions: {
@@ -564,61 +490,27 @@ export default defineConfig([
   },
 
   {
-    files: ['docs/config/**/*.js'],
+    files: ['scripts/test-packages.js'],
     languageOptions: {
-      sourceType: 'script',
+      globals: {
+        ...globals.browser
+      }
+    }
+  },
+
+  // NODE
+  {
+    files: ['*.js', 'docs/config/**/*.js', 'i18n/**/*.js', 'lib/**/*.js', 'scripts/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest',
       globals: {
         ...globals.node
       }
     }
   },
 
-  // I18N
   {
-    files: ['i18n/e2e/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jasmine,
-        ...globals.protractor,
-        binding: false,
-        input: false
-      }
-    }
-  },
-
-  {
-    files: ['i18n/spec/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jasmine
-      }
-    }
-  },
-
-  {
-    files: ['i18n/src/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jasmine
-      }
-    }
-  },
-
-  {
-    files: ['i18n/ucd/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
-        ...globals.jasmine
-      }
-    }
-  },
-
-  {
-    files: ['i18n/ucd/spec/**/*.js'],
+    files: ['i18n/**/spec/*.js', 'lib/**/*Spec.js'],
     languageOptions: {
       globals: {
         ...globals.jasmine
@@ -626,28 +518,6 @@ export default defineConfig([
     },
     rules: {
       'no-multi-str': 'off'
-    }
-  },
-
-  // LIB
-  {
-    files: ['lib/**/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        ...globals.node
-      }
-    }
-  },
-
-  // SCRIPTS
-  {
-    files: ['scripts/**/*.js'],
-    languageOptions: {
-      sourceType: 'script',
-      globals: {
-        ...globals.node
-      }
     }
   },
 
@@ -840,56 +710,20 @@ export default defineConfig([
     }
   },
 
+  // E2E (test/e2e has the source type of the other tests: no 'use strict' directives)
   {
-    files: ['test/e2e/**/*.js'],
+    files: ['docs/protractor*.js', 'docs/app/e2e/**/*.js', 'test/e2e/**/*.js'],
     languageOptions: {
-      sourceType: 'module',
+      ecmaVersion: 'latest',
       globals: {
         ...globals.node,
-        jQuery: false,
-        $: false
-      }
-    },
-    plugins: {
-      promise: promise
-    }
-  },
-
-  {
-    files: ['test/e2e/fixtures/**/*.js'],
-    languageOptions: {
-      globals: {
         ...globals.browser,
-        jQuery: false,
-        $: false
-      }
-    }
-  },
-
-  {
-    files: ['test/e2e/tests/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node,
         ...globals.jasmine,
         ...globals.protractor,
+        angular: false,
+        jQuery: false,
         loadFixture: false
       }
-    },
-    plugins: {
-      promise: promise
-    }
-  },
-
-  {
-    files: ['test/e2e/tools/**/*.js'],
-    languageOptions: {
-      globals: {
-        ...globals.node
-      }
-    },
-    plugins: {
-      promise: promise
     }
   },
 
