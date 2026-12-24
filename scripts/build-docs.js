@@ -254,6 +254,7 @@ async function buildPages(versionInfo, files, landingExamples) {
         META: getMeta(title, description, SITE_URL),
         PATH: './',
         MAIN: renderCommon(landingTemplate, {
+          VERSION: version,
           SCRIPT_TAG: escapeHtml(scriptTag),
           'EXAMPLE:hello': landingExamples[0].html,
           'EXAMPLE:todo': landingExamples[1].html,

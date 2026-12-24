@@ -709,6 +709,10 @@ iframe[name='example-anchoringExample'] {
   line-height: 1;
 }
 
+.hero p a:not(.btn) {
+  color: inherit;
+}
+
 .hero-tagline {
   font-size: 1.5rem;
   line-height: 1.3;
