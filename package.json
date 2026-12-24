@@ -38,7 +38,6 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "acorn": "^8.19.2",
-    "bootstrap": "^3.4.1",
     "canonical-path": "^1.0.0",
     "dgeni": "^0.4.14",
     "dgeni-packages": "^0.30.0",
@@ -46,7 +45,6 @@
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
-    "glob": "^7.2.3",
     "globals": "^17.15.1",
     "google-code-prettify": "1.0.5",
     "jasmine": "^7.1.0",
@@ -56,21 +54,16 @@
     "jquery-2.1": "npm:jquery@2.1.4",
     "jquery-2.2": "npm:jquery@2.2.4",
     "lodash": "^4.18.1",
-    "lunr": "0.7.2",
-    "marked": "^15.0.12",
     "node-html-encoder": "0.0.2",
-    "open-sans-fontface": "^1.4.0",
     "prettier": "3.6.2",
     "promises-aplus-tests": "^2.1.2",
-    "sax": "^1.4.4",
-    "semver": "^7.8.6",
-    "shelljs": "^0.10.0",
-    "stringmap": "^0.2.2"
+    "sax": "^1.4.4"
   },
   "overrides": {
     "chokidar": "^5.0.0",
     "dgeni-packages": {
-      "htmlparser2": "^12.0.0"
+      "htmlparser2": "^12.0.0",
+      "marked": "^4.3.0"
     },
     "promises-aplus-tests": {
       "mocha": {

@@ -30,14 +30,14 @@ module.exports = function renderMarkdown(trimIndentation) {
 
   return content => {
     const options = Object.assign({}, marked.defaults, { renderer, langPrefix: 'lang-' });
-    const tokens = marked.lexer(content, options);
-    headings = tokens.filter(token => token.type === 'heading');
+    const lexer = new marked.Lexer(options);
+    const tokens = lexer.lex(content);
+    headings = [];
+    marked.walkTokens(tokens, token => token.type === 'heading' && headings.push(token));
     tokens
       .filter(token => token.type === 'html' && !token.pre)
       .forEach(token => {
-        token.text = marked.inlineLexer(token.text, tokens.links, options);
-        // Marked 0.3 would do it again
-        token.pre = true;
+        token.text = marked.Parser.parseInline(lexer.inlineTokens(token.text), options);
       });
     return marked.parser(tokens, options);
   };
