@@ -767,6 +767,10 @@ iframe[name='example-anchoringExample'] {
   font: 0.8rem/1.8 var(--mono);
 }
 
+.hero .demo-file {
+  color: #b4bcc5;
+}
+
 .demo-live {
   padding: 1.25rem;
   border: 1px solid var(--border);

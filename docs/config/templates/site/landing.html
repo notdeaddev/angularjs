@@ -5,8 +5,7 @@
         <h1>AngularJS</h1>
         <p class="hero-tagline">The JavaScript framework you write in HTML.</p>
         <p>
-          Version %VERSION% picks up the 1.x line where 1.8.3 stopped: published vulnerabilities fixed, tooling brought
-          up to date, same API. Existing applications upgrade without a rewrite.
+          Version %VERSION% picks up the 1.x line where 1.8.3 stopped: published vulnerabilities fixed, tooling brought up to date, no rewrite needed. The <a href="guide/migration">migration guide</a> lists the few things that got stricter.
         </p>
         <p class="hero-actions">
           <a class="btn btn-primary" href="./#get">Get AngularJS</a>
@@ -122,15 +121,11 @@
       packages. In this version:
     </p>
     <ul>
-      <li>Slow regular expressions that let a crafted value freeze the page have been replaced.</li>
-      <li>
-        Image sources, including
-        <code>srcset</code>
-        and SVG images, go through URL sanitization consistently.
-      </li>
-      <li>
-        <code>angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement</code>, which brought back an unsafe way to parse HTML, is gone.
-      </li>
+      <li>All attributes that hold a link, an image or code are sanitized, including <code>srcset</code> and SVG.</li>
+      <li>A crafted value can no longer freeze the page through a slow regular expression.</li>
+      <li>Expressions, <code>angular.copy()</code> and <code>angular.merge()</code> cannot change prototypes.</li>
+      <li><code>angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement()</code>, a switch that brought back a known vulnerability, is gone.</li>
+      <li>Error messages in the console link to their explanation on this site.</li>
     </ul>
     <p>
       The
