@@ -90,12 +90,17 @@ describe('DocsController', function () {
   });
 
   it('should request everything that is not a page from the server', function () {
+    var partialPaths = [];
     createController('/api/ng');
+    $scope.$watch('partialPath', function (partialPath) {
+      partialPaths.push(partialPath);
+    });
     navigate('/1.2.3/angular.min.js');
 
     expect($window.location.href).toMatch(/\/1\.2\.3\/angular\.min\.js$/);
     expect($location.path()).toBe('/api/ng');
-    expect($scope.partialPath).toBe('partials/api/ng.html');
+    // Not even for a moment, as the missing content would be requested
+    expect(partialPaths).toEqual(['partials/api/ng.html']);
   });
 
   describe('after the content is loaded', function () {

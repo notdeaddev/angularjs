@@ -116,7 +116,8 @@ angular
           return $location.path();
         },
         function docsPathWatchAction(path) {
-          if (isLandingPage) return;
+          // `$locationChangeStart` is about to leave this app, see above
+          if (isLandingPage || (path !== initialPath && !getPage(path))) return;
 
           var page = ($scope.currentPage = getPage(path));
           var partialPath = getPartialPath(page);
