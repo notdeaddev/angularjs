@@ -43,8 +43,9 @@ http
     let pathname;
     try {
       pathname = decodeURIComponent(url.pathname);
-    } catch {
-      pathname = '..';
+    } catch (error) {
+      res.statusCode = 400;
+      return res.end(error.message);
     }
     // Encoded slashes can hide `..` segments from the URL parser
     if (pathname.split(/[\\/]/).includes('..')) {
