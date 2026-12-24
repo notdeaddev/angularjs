@@ -6,7 +6,7 @@ AngularJS lets you write client-side web applications as if you had a smarter br
 language, two-way data binding keeps the view and the model in sync, and dependency injection makes the whole
 thing easy to structure and to test.
 
-Google stopped supporting AngularJS in January 2022, after version 1.8.3. **This is an independent community
+Google ended the support of AngularJS in January 2022, and its last version is 1.8.3. **This is an independent community
 fork that keeps it maintained**: security fixes, current browsers, current tools, and the same API. It is free,
 under the original MIT license. It is not affiliated with, or endorsed by, Google.
 
