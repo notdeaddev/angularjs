@@ -352,8 +352,9 @@ describe('security', function () {
       var trusted = isTrusted({ trusted: ['*://a.com/**', '**://b.com/**', '**c.com/**', 'data:text/css,**'] });
       forEach(['a.com', 'b.com', 'c.com'], function (host) {
         expect(trusted('https://' + host + '/x')).toBe(true);
-        expect(trusted('javascript' + '://' + host + '/%0aalert(1)')).toBe(false);
-        expect(trusted('data://' + host + '/,alert(1)')).toBe(false);
+        forEach(['javascript', 'data'], function (scheme) {
+          expect(trusted(scheme + '://' + host + '/%0aalert(1)')).toBe(false);
+        });
       });
       expect(trusted('data:text/css,a')).toBe(true);
     });
