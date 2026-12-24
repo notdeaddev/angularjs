@@ -6,8 +6,7 @@
 <ul doc-tutorial-nav="0"></ul>
 
 In this step of the tutorial, you will become familiar with the most important source code files of
-the AngularJS Phonecat App. You will also learn how to start the development servers bundled with
-[angular-seed][angular-seed], and run the application in the browser.
+the AngularJS Phonecat App. You will also learn how to start the development server, and run the application in the browser.
 
 Before you continue, make sure you have set up your development environment and installed all
 necessary dependencies, as described in the {@link tutorial/#environment-setup Environment Setup}
@@ -153,7 +152,7 @@ and one static binding, and our model is empty. That will soon change!
 ## What are all these files in my working directory?
 
 Most of the files in your working directory come from the [angular-seed project][angular-seed],
-which is typically used to bootstrap new AngularJS projects. The seed project is pre-configured to
+which was the usual way to bootstrap AngularJS projects (it is now archived). The seed project is pre-configured to
 install the AngularJS framework (via `npm` into the `app/lib/` directory) and tools for developing
 and testing a typical web application (via `npm`).
 

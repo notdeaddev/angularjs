@@ -9,18 +9,18 @@ previous steps using the `git checkout` command.
 For more details and examples of the AngularJS concepts we touched on in this tutorial, see the
 {@link guide/ Developer Guide}.
 
-When you are ready to start developing a project using AngularJS, we recommend that you bootstrap
-your development with the [angular-seed project][angular-seed].
+When you are ready to start developing a project using AngularJS, install the current version of AngularJS as
+described in {@link misc/downloading Downloading}, with the build and test tools of your choice. We do not
+recommend starting from the tutorial project, or from the angular-seed project it is based on, as
+their tools are outdated.
 
 We hope this tutorial was useful to you and that you learned enough about AngularJS to make you want
 to learn more. We especially hope you are inspired to go out and develop AngularJS web applications of
 your own, and that you might be interested in {@link misc/contribute contributing} to AngularJS.
 
-If you have questions or feedback or just want to say "hi", please post a message to the
-[mailing list][mailing-list]. You can also find us on [IRC][irc] or [Gitter][gitter].
+If you have questions, ask them on [Stack Overflow][stackoverflow]. If you have feedback about this tutorial,
+please [open an issue][issues].
 
 
-[angular-seed]: https://github.com/angular/angular-seed
-[gitter]: https://gitter.im/angular/angular.js
-[irc]: https://webchat.freenode.net/?channels=angularjs&uio=d4
-[mailing-list]: https://groups.google.com/forum/#!forum/angular
+[issues]: https://github.com/notdeaddev/angularjs/issues
+[stackoverflow]: https://stackoverflow.com/questions/tagged/angularjs

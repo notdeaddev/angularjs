@@ -223,9 +223,8 @@ the CSS transition declaration at the top of the CSS file.
 
 <div class="alert alert-warning">
   Although all modern browsers have good support for [CSS transitions][caniuse-css-transitions] and
-  [CSS animations][caniuse-css-animation], IE9 and earlier IE versions do not.
-  If you want animations that are backwards-compatible with older browsers, consider using
-  JavaScript-based animations, which are demonstrated below.
+  [CSS animations][caniuse-css-animation], some animations are easier to write in JavaScript, as
+  demonstrated below.
 </div>
 
 

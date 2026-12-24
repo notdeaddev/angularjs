@@ -124,7 +124,12 @@ easy it is to write E2E tests in AngularJS. Although this example is for a simpl
 that easy to set up any functional, readable, E2E test.
 
 
-### Running E2E Tests with Protractor
+### E2E Tests with Protractor
+
+<div class="alert alert-warning">
+  Protractor is discontinued and does not work with current browsers. Read this section to understand the test, and
+  skip the commands. See the notes about [E2E tests](tutorial/#e2e-tests) for more details.
+</div>
 
 Even though the syntax of this test looks very much like our controller unit test written with
 Jasmine, the E2E test uses APIs of [Protractor][protractor]. Read about the Protractor APIs in the
@@ -165,4 +170,4 @@ We have now added full-text search and included a test to verify that it works! 
 
 
 [protractor]: https://github.com/angular/protractor
-[protractor-docs]: https://angular.github.io/protractor/#/api
+[protractor-docs]: https://www.protractortest.org/#/api
