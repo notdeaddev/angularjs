@@ -1,0 +1,162 @@
+<main id="main" class="landing" tabindex="-1">
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>AngularJS</h1>
+        <p class="hero-tagline">The JavaScript framework you write in HTML.</p>
+        <p>
+          Version %VERSION% picks up the 1.x line where 1.8.3 stopped: published vulnerabilities fixed, tooling brought up to date, no rewrite needed. The <a href="guide/migration">migration guide</a> lists the few things that got stricter.
+        </p>
+        <p class="hero-actions">
+          <a class="btn btn-primary" href="./#get">Get AngularJS</a>
+          <a class="btn" href="tutorial">Start the tutorial</a>
+        </p>
+        <p class="hero-notice">
+          An independent community continuation of AngularJS. Not affiliated with or endorsed by Google.
+        </p>
+      </div>
+      %EXAMPLE:hello%
+    </div>
+  </section>
+
+  <section id="get">
+    <h2>Get AngularJS</h2>
+    <div class="get-list">
+      <div>
+        <h3>New project</h3>
+        <p>
+          Install the package from npm. The optional modules are published next to it:
+          <code>%SCOPE%/angular-route</code>,
+          <code>%SCOPE%/angular-sanitize</code>
+          and so on.
+        </p>
+        <pre><code class="lang-bsh">npm install %SCOPE%/angular</code></pre>
+      </div>
+      <div>
+        <h3>Existing application</h3>
+        <p>
+          Alias the package you already use. Imports,
+          <code>require('angular')</code>
+          and paths into
+          <code>node_modules/angular</code>
+          stay as they are.
+        </p>
+        <pre><code class="lang-bsh">npm install angular@npm:%SCOPE%/angular</code></pre>
+      </div>
+      <div>
+        <h3>Script tag</h3>
+        <p>Good for a prototype. In production, serve the file from your own domain: this site only keeps the current version.</p>
+        <pre><code class="lang-html">%SCRIPT_TAG%</code></pre>
+      </div>
+      <div>
+        <h3>Download</h3>
+        <p>
+          Get an archive from the
+          <a href="%REPO%/releases">GitHub releases</a>, or pick
+          <a href="misc/downloading#hashes">single files with their integrity hashes</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="examples">
+    <h2>Three small applications</h2>
+    <p>Each one runs on this page, with the build you can download above. Go ahead and use them.</p>
+
+    <h3>A to-do list</h3>
+    <p>
+      The controller holds plain JavaScript objects. The template says how to show them. Tick a box and the count
+      updates, with no code to connect the two.
+    </p>
+    %EXAMPLE:todo%
+
+    <h3>A component</h3>
+    <p>
+      Give a template and its behavior a name, then use it as a tag. Data comes in through a one-way binding and goes
+      out through a callback.
+    </p>
+    %EXAMPLE:component%
+
+    <h3>Form validation</h3>
+    <p>
+      AngularJS reads the validation attributes you already know, and keeps track of what the user touched and what is
+      still wrong.
+    </p>
+    %EXAMPLE:form%
+  </section>
+
+  <section id="why">
+    <h2>Why AngularJS</h2>
+    <dl class="reasons">
+      <div>
+        <dt>No build step required</dt>
+        <dd>One script tag is a complete setup. Add a bundler the day you want one.</dd>
+      </div>
+      <div>
+        <dt>Your data stays plain</dt>
+        <dd>Models are ordinary objects and arrays. Change them and the page follows.</dd>
+      </div>
+      <div>
+        <dt>The parts belong together</dt>
+        <dd>
+          Forms, HTTP, routing, filters, animation and localization come from the same project and are released
+          together.
+        </dd>
+      </div>
+      <div>
+        <dt>Made to be tested</dt>
+        <dd>
+          Dependency injection lets you hand a mock to any piece of code.
+          <a href="api/ngMock">ngMock</a>
+          provides the mocks.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section id="changes">
+    <h2>What changed since 1.8.3</h2>
+    <p>
+      1.8.3 was the last official release, in 2022. Vulnerabilities reported after it were never fixed in the original
+      packages. In this version:
+    </p>
+    <ul>
+      <li>Links and images in <code>srcset</code> attributes and in SVG are now sanitized, too.</li>
+      <li>The regular expressions that were reported to let a crafted value freeze the page have been replaced.</li>
+      <li>Expressions, <code>angular.copy()</code> and <code>angular.merge()</code> cannot change prototypes.</li>
+      <li><code>angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement()</code>, a switch that brought back a known vulnerability, is gone.</li>
+      <li>Error messages in the console link to their explanation on this site.</li>
+    </ul>
+    <p>
+      The
+      <a href="%REPO%/blob/master/CHANGELOG.md">changelog</a>
+      lists the vulnerabilities that are fixed, and the
+      <a href="misc/version-support-status">version support status</a>
+      says which versions get fixes. To report a new one, follow the
+      <a href="%REPO%/blob/master/SECURITY.md">security policy</a>. Coming from an older version? Read the
+      <a href="guide/migration">migration guide</a>.
+    </p>
+  </section>
+
+  <section id="learn">
+    <h2>Documentation</h2>
+    <ul class="learn-list">
+      <li>
+        <a href="tutorial">Tutorial</a>
+        Build a phone catalog, one step at a time.
+      </li>
+      <li>
+        <a href="guide">Developer Guide</a>
+        How scopes, directives, services and forms work.
+      </li>
+      <li>
+        <a href="api">API Reference</a>
+        Every directive, service, filter and function.
+      </li>
+      <li>
+        <a href="error">Error Reference</a>
+        What an error message means and how to fix it.
+      </li>
+    </ul>
+  </section>
+</main>

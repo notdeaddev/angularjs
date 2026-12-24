@@ -1,0 +1,16 @@
+<div ng-controller="TodoController as $ctrl">
+  <p>{{$ctrl.remaining()}} of {{$ctrl.todos.length}} to do</p>
+  <ul>
+    <li ng-repeat="todo in $ctrl.todos">
+      <label>
+        <input type="checkbox" ng-model="todo.done" />
+        <span class="done-{{todo.done}}">{{todo.text}}</span>
+      </label>
+    </li>
+  </ul>
+  <form ng-submit="$ctrl.add()">
+    <input type="text" ng-model="$ctrl.text" aria-label="New to-do" />
+    <button>Add</button>
+    <button type="button" ng-click="$ctrl.clear()">Clear done</button>
+  </form>
+</div>

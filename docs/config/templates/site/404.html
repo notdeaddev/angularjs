@@ -1,0 +1,21 @@
+<h1>Oops!</h1>
+
+<p>The page you requested does not exist. Try the search box at the top, or start from one of these:</p>
+
+<ul>
+  <li><a href="api">API Reference</a></li>
+  <li><a href="guide">Developer Guide</a></li>
+  <li><a href="tutorial">Tutorial</a></li>
+  <li><a href="error">Error Reference</a></li>
+</ul>
+
+<div ng-controller="Error404SearchCtrl" class="ng-cloak">
+  <div ng-if="pages.length">
+    <h2>Pages with a similar name</h2>
+    <ul>
+      <li ng-repeat="page in pages track by page.path">
+        <a ng-href="{{page.path}}" ng-bind="page.path"></a>
+      </li>
+    </ul>
+  </div>
+</div>

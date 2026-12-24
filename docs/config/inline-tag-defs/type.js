@@ -12,7 +12,7 @@ module.exports = function typeInlineTagDef(getTypeClass) {
   return {
     name: 'type',
     handler: function (doc, tagName, tagDescription) {
-      return '<a href="" class="' + getTypeClass(tagDescription) + '">' + encoder.htmlEncode(tagDescription) + '</a>';
+      return '<span class="' + getTypeClass(tagDescription) + '">' + encoder.htmlEncode(tagDescription) + '</span>';
     }
   };
 };

@@ -1,4 +1,6 @@
 User-agent: *
+Disallow: /examples/
+Disallow: /partials/
+Disallow: /ptore2e/
 
-# The map files are not required by the app
-Disallow: /*.map$
+Sitemap: https://angularjs.notdead.dev/sitemap.xml

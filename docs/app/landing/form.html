@@ -1,0 +1,22 @@
+<form name="signup" ng-submit="sent = signup.$valid" novalidate>
+  <label>
+    Email
+    <input type="email" name="email" ng-model="user.email" required />
+  </label>
+  <p role="alert" ng-if="signup.$submitted || signup.email.$touched">
+    <span ng-if="signup.email.$error.required">Enter your email address.</span>
+    <span ng-if="signup.email.$error.email">This is not an email address.</span>
+  </p>
+
+  <label>
+    Password
+    <input type="password" name="password" ng-model="user.password" ng-minlength="8" required />
+  </label>
+  <p role="alert" ng-if="signup.$submitted || signup.password.$touched">
+    <span ng-if="signup.password.$error.required">Choose a password.</span>
+    <span ng-if="signup.password.$error.minlength">Use at least 8 characters.</span>
+  </p>
+
+  <button>Sign up</button>
+  <p role="status" ng-if="sent && signup.$valid">All good. Nothing was sent, this is only an example.</p>
+</form>
