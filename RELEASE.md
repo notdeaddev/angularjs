@@ -21,6 +21,9 @@ npm packages, and deploys the web site.
 5. Check the [GitHub release](https://github.com/notdeaddev/angularjs/releases), the
    [npm packages](https://www.npmjs.com/org/notdeaddev) and the [web site](https://angularjs.notdead.dev/).
 
+The web site is only deployed with a release. To deploy it in between, run the _Deploy the web site_ workflow by hand:
+built from a branch instead of a tag, it shows a snapshot version.
+
 If a job fails, fix the cause and re-run the failed jobs: the versions already on npm are skipped. Never move a
 tag, and never reuse a version number. If the version is broken, publish the next one and run
 `npm deprecate` on the broken one.

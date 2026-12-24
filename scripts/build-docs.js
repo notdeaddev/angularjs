@@ -241,7 +241,11 @@ async function buildPages(versionInfo, files, landingExamples) {
       'AngularJS, maintained by an independent community: downloads, live examples, tutorial, developer guide, API ' +
       'and error reference.';
     const { integrity } = files.find(file => file.name === 'angular.min.js');
-    const scriptTag = `<script src="${SITE_URL}${version}/angular.min.js"
+    // A CDN that keeps all the versions, except for the snapshots, which are not on npm
+    const filesUrl = versionInfo.isSnapshot
+      ? `${SITE_URL}${version}`
+      : `https://cdn.jsdelivr.net/npm/${NPM_SCOPE}/angular@${version}`;
+    const scriptTag = `<script src="${filesUrl}/angular.min.js"
   integrity="${integrity}"
   crossorigin="anonymous"></script>`;
 

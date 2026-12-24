@@ -1,10 +1,12 @@
 name: Deploy the web site
 
+# Not on push: the site describes the released version, and serves its files. The release workflow starts this one.
 on:
-  push:
-    branches: [master]
-  # Also started by the release workflow, for the site to show the version just released
   workflow_dispatch:
+    inputs:
+      ref:
+        description: The tag of the release, or a branch
+        required: true
 
 permissions:
   contents: read
@@ -20,6 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0 # with the tags, because the build looks for the one of the version
       - uses: ./.github/actions/setup
       - run: npm run docs
