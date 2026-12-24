@@ -15,6 +15,86 @@ which drives many of these changes.
 * Several new features, especially animations, would not be possible without a few changes.
 * Finally, some outstanding bugs were best fixed by changing an existing API.
 
+## Migrating from 1.8.x to 1.9
+
+AngularJS 1.9 is the first release of the independent, community-maintained continuation of AngularJS (see
+{@link misc/version-support-status Version Support Status}). It is AngularJS 1.8.3 with security
+fixes, and most applications should only need to change their dependencies.
+
+### Install the new packages
+
+The npm packages have moved to the `@notdeaddev` scope. Install them under their original names, and you will
+not have to change your code:
+
+```
+npm install angular@npm:@notdeaddev/angular
+```
+
+Do this for all the AngularJS packages that you use, so that they all have the same version. See
+{@link misc/downloading Downloading} for more details, and for CDNs. There are no Bower packages.
+
+### Self-closed, non-void elements
+
+**`angular.UNSAFE_restoreLegacyJqLiteXHTMLReplacement()` has been removed.** It restored the behavior of
+jqLite before 1.8, which was vulnerable to XSS attacks.
+
+If your application does not call this function, you have nothing to do. If it does, remove the call, and fix the HTML strings
+that depend on it. In HTML, only the void elements (`<br>`, `<hr>`, `<img>`, `<input>`, `<link>`...) can
+do without a closing tag. The browser ignores the slash in `<div/>`, which is then an *opening* tag, and
+the elements that follow end up inside of it:
+
+```js
+// Before: 2 siblings with the legacy behavior, but <div><span></span></div> without it
+angular.element('<div/><span/>');
+$compile('<my-header/><my-content/>')(scope);
+
+// After
+angular.element('<div></div><span></span>');
+$compile('<my-header></my-header><my-content></my-content>')(scope);
+```
+
+A single empty element, like `angular.element('<div/>')`, is not affected.
+
+This applies to the HTML strings that jqLite parses: directive and component templates, and the arguments of
+`angular.element()`, `append()`, `after()` and so on. (`html()` never had the legacy behavior.) This command
+lists the lines to review. Elements in an inline `<svg>` or `<math>` can legitimately be self-closed. It does
+not find the tags that span several lines, or that have a `>` in an attribute:
+
+```
+git grep -nP '<(?!(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)[\s/])[\w:-]+[^<>]*/>' -- '*.html' '*.js'
+```
+
+This function only ever patched jqLite. If you use jQuery, read the
+[jQuery 3.5 upgrade guide](https://jquery.com/upgrade-guide/3.5/).
+
+### Browsers
+
+Internet Explorer is no longer tested. See {@link guide/ie Browser Support}.
+
+### Other changes
+
+The security fixes are stricter than 1.8.3 in some rare cases. Search your application for these:
+
+- **Dynamic URLs of `<link ng-href>`, `<base ng-href>`, `<script href>` and `<object data>`** have to be trusted resource
+  URLs. URLs of the same origin always are. Add other origins to
+  {@link ng.$sceDelegateProvider#trustedResourceUrlList `trustedResourceUrlList`}. The value has to be a single
+  expression: write `ng-attr-data="{{getUrl(id)}}"` instead of `ng-attr-data="/files/{{id}}"`.
+- **SVG animations:** a binding that can change the `href` of a link through `<animate>` or `<set>` throws
+  {@link error/$compile/svganim $compile:svganim}. Bind the `href` of the link instead.
+- **Assignments through prototypes:** `ng-model="data[key1][key2]"` throws {@link error/$parse/protokey $parse:protokey},
+  if a key is e.g. `__proto__` or `constructor`.
+- **Regular expressions in `trustedResourceUrlList` and `bannedResourceUrlList`:** all alternatives have to match the
+  complete URL. `/https:\/\/a\.com\/.*|https:\/\/b\.com/` trusted every URL that starts with `https://a.com/`, or ends with
+  `https://b.com`. Now it trusts only `https://a.com/...` and exactly `https://b.com`.
+- **Other changes to these lists:** credentials (`https://user:password@host/`) and the trailing dot of a host name are
+  removed from the URL before it is matched. Patterns that start with a wildcard, like `*://a.com/**`, do not trust
+  `javascript:` and `data:` URLs anymore. Only `**` does.
+- **Form names:** if the name of a form is interpolated, e.g. `name="form_{{id}}"`, then the result has to be a plain path
+  like `form_1` or `vm.forms['a-1']`. Otherwise the form is not published on the scope.
+- **`number` and `currency` filters** show at most 100 fraction digits.
+- **Error messages** link to this site, and the links do not contain the version. This only matters, if you parse them.
+
+
 ## Migrating from 1.7 to 1.8
 
 Generally updating to 1.8.0 from 1.7.x should be a straightforward process and is highly recommended.
@@ -265,7 +345,7 @@ migrating to AngularJS 1.7.0 shouldn't require any further action.
 3. If you specified `$compileProvider.preAssignBindingsEnabled(true)` you need
 to first migrate your code so that the flag can be flipped to `false`. The
 instructions on how to do that are available in the "Migrating from 1.5 to 1.6"
-guide: https://docs.angularjs.org/guide/migration#migrating-from-1-5-to-1-6
+below: {@link guide/migration#migrating-from-1-5-to-1-6}
 Afterwards, remove the `$compileProvider.preAssignBindingsEnabled(true)`
 statement.
 
@@ -317,7 +397,7 @@ be trusted as a `RESOURCE_URL`. Now, `baseUrl` will be sent to `$sce`'s
 origin as the application document.
 
 Refer to the
-[`$sce` API docs](https://code.angularjs.org/snapshot/docs/api/ng/service/$sce)
+{@link ng.$sce `$sce` API docs}
 for more info on how to trust a value in a `RESOURCE_URL` context.
 
 Also, concatenation in trusted contexts is not allowed, which means that the
@@ -806,8 +886,8 @@ the angular scenario runner end-to-end test framework has been
 removed from the project and will no longer be available on npm
 or bower starting with 1.7.0.
 It has been deprecated and removed from the documentation since 2014.
-Applications that still use it should migrate to
-[Protractor](http://www.protractortest.org).
+Applications that still use it should migrate to a current tool: see the
+{@link guide/e2e-testing e2e testing guide}.
 Technically, it should also be possible to continue using an
 older version of the scenario runner, as the underlying APIs have
 not changed. However, we do not guarantee future compatibility.
@@ -836,9 +916,9 @@ library:
   `touch-action` css property is set to `manipulation`.
 
 You can find out more in these articles:
-https://developers.google.com/web/updates/2013/12/300ms-tap-delay-gone-away
-https://developer.apple.com/library/content/releasenotes/General/WhatsNewInSafari/Articles/Safari_9_1.html#//apple_ref/doc/uid/TP40014305-CH10-SW8
-https://blogs.msdn.microsoft.com/ie/2015/02/24/pointer-events-w3c-recommendation-interoperable-touch-and-removing-the-dreaded-300ms-tap-delay/
+https://developer.chrome.com/blog/300ms-tap-delay-gone-away
+https://developer.apple.com/library/archive/releasenotes/General/WhatsNewInSafari/Articles/Safari_9_1.html#//apple_ref/doc/uid/TP40014305-CH10-SW8
+https://learn.microsoft.com/en-us/archive/blogs/ie/pointer-events-w3c-recommendation-interoperable-touch-and-removing-the-dreaded-300ms-tap-delay
 
 
 
@@ -863,7 +943,7 @@ The most notable changes are:
 
 Another major change is the removal of the **Expression Sandbox**. This should not require changes
 to your application (and may give it a small performance boost), but we strongly recommend reading
-the [Sandbox Removal Blog Post](http://angularjs.blogspot.com/2016/09/angular-16-expression-sandbox-removal.html)
+the [Sandbox Removal Blog Post](https://web.archive.org/web/20180115043255/http://angularjs.blogspot.com:80/2016/09/angular-16-expression-sandbox-removal.html)
 to understand the implications behind the removal and whether any action is required on your part.
 
 
@@ -1300,7 +1380,7 @@ lifecycle hook), you may need to manually call `$onInit()` from your constructor
 **Due to [04cad4](https://github.com/angular/angular.js/commit/04cad41d26ebaf44b5ee0c29a152d61f235f3efa)**,
 `link[href]` attributes are now protected via `$sce`, which prevents interpolated values that fail
 the `RESOURCE_URL` context tests from being used in interpolation. For example if the application is
-running at `https://docs.angularjs.org` then the following will fail:
+running at `https://www.example.com` then the following will fail:
 
 ```html
 <link href="{{ 'http://mydomain.org/unsafe.css' }}" rel="stylesheet" />
@@ -2232,9 +2312,7 @@ angular.module('myApp').config(function($touchProvider) {
 });
 ```
 
-Going forward, we recommend using [FastClick](https://github.com/ftlabs/fastclick) or perhaps one of
-the [AngularJS 3rd party touch-related modules](http://ngmodules.org/tags/touch) that provide similar
-functionality.
+Going forward, we recommend using [FastClick](https://github.com/ftlabs/fastclick).
 
 Also note that modern browsers already remove the 300ms delay under some circumstances:
 
@@ -2245,7 +2323,7 @@ Also note that modern browsers already remove the 300ms delay under some circums
 - Since **iOS 8, Safari** removes the delay on so-called "slow taps".
 
 For more info on the topic, you can take a look at this
-[article by Telerik](http://developer.telerik.com/featured/300-ms-click-delay-ios-8/).
+[article by Telerik](https://web.archive.org/web/20170812054749/http://developer.telerik.com:80/featured/300-ms-click-delay-ios-8/).
 
 <div class="alert alert-warning">
   **Note:** This change does **not** affect the `ngSwipe` directive.
@@ -2386,7 +2464,7 @@ and compatible with dynamic message data. The `ngMessage` directive now supports
 called `ng-message-exp` which will evaluate an expression and will keep track of that expression
 as it changes in order to re-evaluate the listed messages.
 
-[Click here to learn more about dynamic ng-messages](https://docs.angularjs.org/api/ngMessages#dynamic-messaging)
+{@link module:ngMessages#dynamic-messaging Click here to learn more about dynamic ng-messages}
 
 There is only one breaking change. Please consider the following when including remote
 message templates via `ng-messages-include`:
@@ -3329,7 +3407,7 @@ Version 1.2 is the result of several versions on the 1.1 branch, and has a stabl
 
 <p>If you have an application on 1.1 and want to migrate it to 1.2, everything in the guide
 below should still apply, but you may want to consult the
-[changelog](https://github.com/angular/angular.js/blob/master/CHANGELOG.md) as well.</p>
+[changelog](https://github.com/notdeaddev/angularjs/blob/master/CHANGELOG.md) as well.</p>
 </div>
 
 <ul class="nav nav-list">
@@ -3566,7 +3644,7 @@ library](https://github.com/kriskowal/q), despite the fact that this makes it a 
 to use with non-ES5 browsers, like IE8.
 
 `finally` also goes well together with the `catch` API that was added to `$q` recently and is part
-of the [DOM promises standard](http://dom.spec.whatwg.org/).
+of the [DOM promises standard](https://dom.spec.whatwg.org/).
 
 To migrate the code follow the example below.
 

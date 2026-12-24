@@ -222,15 +222,7 @@ To run the tests, and then watch the files for changes execute: `npm test`
 * Karma will start new instances of Chrome and Firefox browsers automatically. Just ignore them and
   let them run in the background. Karma will use these browsers for test execution.
 * If you only have one of the browsers installed on your machine (either Chrome or Firefox), make
-  sure to update the karma configuration file (`karma.conf.js`), before running the test. Locate the
-  configuration file in the root directory and update the `browsers` property.
-
-  E.g. if you only have Chrome installed:
-  <pre>
-    ...
-    browsers: ['Chrome'],
-    ...
-  </pre>
+  sure to specify it. E.g. if you only have Chrome installed: `npm test -- --browsers Chrome`
 
 * You should see the following or similar output in the terminal:
 

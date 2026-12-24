@@ -979,11 +979,11 @@ function $HttpProvider() {
     <button id="samplegetbtn" ng-click="updateModel('GET', 'http-hello.html')">Sample GET</button>
     <button id="samplejsonpbtn"
       ng-click="updateModel('JSONP',
-                    'https://angularjs.org/greet.php?name=Super%20Hero')">
+                    'https://api.github.com/repos/notdeaddev/angularjs')">
       Sample JSONP
     </button>
     <button id="invalidjsonpbtn"
-      ng-click="updateModel('JSONP', 'https://angularjs.org/doesntexist')">
+      ng-click="updateModel('JSONP', 'https://angularjs.notdead.dev/doesntexist')">
         Invalid JSONP
       </button>
     <pre>http status code: {{status}}</pre>
@@ -993,10 +993,11 @@ function $HttpProvider() {
 <file name="script.js">
   angular.module('httpExample', [])
     .config(['$sceDelegateProvider', function($sceDelegateProvider) {
-      // We must add the JSONP endpoint that we are using to the trusted list to show that we trust it
+      // We must add the JSONP endpoints that we are using to the trusted list to show that we trust them
       $sceDelegateProvider.trustedResourceUrlList([
         'self',
-        'https://angularjs.org/**'
+        'https://api.github.com/repos/notdeaddev/angularjs',
+        'https://angularjs.notdead.dev/**'
       ]);
     }])
     .controller('FetchController', ['$scope', '$http', '$templateCache',

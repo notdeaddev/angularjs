@@ -4,10 +4,17 @@
 
 # Contributing & Development
 
-For everything related to contributing, we have a document in our Git Repository that covers the
-basics about support channels, creating issues, and pull requests:
-[Contributing](https://github.com/angular/angular.js/blob/master/CONTRIBUTING.md).
+AngularJS is maintained by its community: contributions are what keeps it alive.
 
-For developers, we have a more detailed document that covers project setup, coding rules, and
-a guide to writing documentation:
-[Developing](https://github.com/angular/angular.js/blob/master/DEVELOPERS.md).
+- [Contributing](https://github.com/notdeaddev/angularjs/blob/master/CONTRIBUTING.md) covers the basics
+  about creating issues and pull requests.
+- [Developing](https://github.com/notdeaddev/angularjs/blob/master/DEVELOPERS.md) covers project setup,
+  coding rules, and how to write documentation.
+- [Issues](https://github.com/notdeaddev/angularjs/issues) lists the known bugs. A failing unit test is the
+  best bug report.
+
+Do not report vulnerabilities in public issues: see {@link guide/security Security}.
+
+To fix this documentation, edit the `.ngdoc` files in the
+[`docs/content`](https://github.com/notdeaddev/angularjs/tree/master/docs/content) directory, or, for the API
+reference, the comments in the source code.

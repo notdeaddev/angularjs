@@ -177,7 +177,7 @@ The Service recipe produces a service just like the Value or Factory recipes, bu
 which represent dependencies needed by the instance of this type.
 
 Note: Service recipes follow a design pattern called [constructor
-injection](http://www.martinfowler.com/articles/injection.html#ConstructorInjectionWithPicocontainer).
+injection](https://www.martinfowler.com/articles/injection.html#ConstructorInjectionWithPicocontainer).
 
 Since we already have a constructor for our UnicornLauncher type, we can replace the Factory recipe
 above with a Service recipe like this:

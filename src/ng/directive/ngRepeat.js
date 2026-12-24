@@ -56,7 +56,7 @@
  *
  * If you are hitting any of these limitations, the recommended workaround is to convert your object into an array
  * that is sorted into the order that you prefer before providing it to `ngRepeat`. You could
- * do this with a filter such as [toArrayFilter](http://ngmodules.org/modules/angular-toArrayFilter)
+ * do this with a filter such as [toArrayFilter](https://github.com/petebacondarwin/angular-toArrayFilter)
  * or implement a `$watch` on the object yourself.
  *
  *

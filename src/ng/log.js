@@ -14,8 +14,8 @@
  * To reveal the location of the calls to `$log` in the JavaScript console,
  * you can "blackbox" the AngularJS source in your browser:
  *
- * [Mozilla description of blackboxing](https://developer.mozilla.org/en-US/docs/Tools/Debugger/How_to/Black_box_a_source).
- * [Chrome description of blackboxing](https://developer.chrome.com/devtools/docs/blackboxing).
+ * [Mozilla description of blackboxing](https://firefox-source-docs.mozilla.org/devtools-user/debugger/how_to/ignoring_sources/index.html).
+ * [Chrome description of blackboxing](https://developer.chrome.com/docs/devtools/settings/ignore-list).
  *
  * Note: Not all browsers support blackboxing.
  *

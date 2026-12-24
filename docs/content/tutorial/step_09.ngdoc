@@ -384,9 +384,6 @@ various URLs and verifying that the correct view was rendered.
   ...
 ```
 
-You can now rerun `npm run protractor` to see the tests run (and hopefully pass).
-
-
 ## Experiments
 
 <div></div>

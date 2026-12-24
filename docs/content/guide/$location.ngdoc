@@ -5,7 +5,7 @@
 
 # Using the `$location` service
 
-The `$location` service parses the URL in the browser address bar (based on [`window.location`](https://developer.mozilla.org/en/window.location)) and makes the URL available to
+The `$location` service parses the URL in the browser address bar (based on [`window.location`](https://developer.mozilla.org/en-US/docs/Web/API/Window/location)) and makes the URL available to
 your application. Changes to the URL in the address bar are reflected into the `$location` service and
 changes to `$location` are reflected into the browser address bar.
 
@@ -162,7 +162,7 @@ unless `replace()` is called again.
 
 ### Setters and character encoding
 You can pass special characters to `$location` service and it will encode them according to rules
-specified in [RFC 3986](http://www.ietf.org/rfc/rfc3986.txt). When you access the methods:
+specified in [RFC 3986](https://www.rfc-editor.org/rfc/rfc3986.txt). When you access the methods:
 
 - All values that are passed to `$location` setter methods, `path()`, `search()`, `hash()`, are
 encoded.
@@ -344,7 +344,7 @@ reload to the original link.
 - Links that contain `target` element<br>
   Example: `<a href="/ext/link?a=b" target="_self">link</a>`
 - Absolute links that go to a different domain<br>
-  Example: `<a href="http://angularjs.org/">link</a>`
+  Example: `<a href="https://www.example.com/">link</a>`
 - Links starting with '/' that lead to a different base path<br>
   Example: `<a href="/not-my-base/link">link</a>`
 
@@ -746,10 +746,8 @@ Note that the `!` prefix in the hashbang mode is not part of `$location.path()`;
 Most modern search engines are able to crawl AJAX applications with dynamic content, provided all
 included resources are available to the crawler bots.
 
-There also exists a special
-[AJAX crawling scheme](http://code.google.com/web/ajaxcrawling/docs/specification.html) developed by
-Google that allows bots to crawl the static equivalent of a dynamically generated page,
-but this schema has been deprecated, and support for it may vary by search engine.
+They ignore the part of the URL that follows a `#`, though: use the HTML5 mode for the pages that must be indexed.
+See [JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics).
 
 ## Testing with the $location service
 

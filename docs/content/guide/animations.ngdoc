@@ -19,7 +19,7 @@ AngularJS or with JavaScript code, defined as a factory.
   Note that we have used non-prefixed CSS transition properties in our examples as the major
   browsers now support non-prefixed properties. If you intend to support older browsers or certain
   mobile browsers then you will need to include prefixed versions of the transition properties. Take
-  a look at http://caniuse.com/#feat=css-transitions for what browsers require prefixes, and
+  a look at https://caniuse.com/#feat=css-transitions for what browsers require prefixes, and
   https://github.com/postcss/autoprefixer for a tool that can automatically generate the prefixes
   for you.
 </div>

@@ -27,7 +27,7 @@ All localizable AngularJS components depend on locale-specific rule sets managed
 ng.$locale `$locale` service}.
 
 There are a few examples that showcase how to use AngularJS filters with various locale rule sets in the
-[`i18n/e2e` directory](https://github.com/angular/angular.js/tree/master/i18n/e2e) of the AngularJS
+[`i18n/e2e` directory](https://github.com/notdeaddev/angularjs/tree/master/i18n/e2e) of the AngularJS
 source code.
 
 
@@ -37,7 +37,7 @@ A locale is a specific geographical, political, or cultural region. The most com
 ID consists of two parts: language code and country code. For example, `en-US`, `en-AU`, and
 `zh-CN` are all valid locale IDs that have both language codes and country codes. Because
 specifying a country code in locale ID is optional, locale IDs such as `en`, `zh`, and `sk` are
-also valid. See the [ICU](http://userguide.icu-project.org/locale) website for more information
+also valid. See the [ICU](https://unicode-org.github.io/icu/userguide/locale/) website for more information
 about using locale IDs.
 
 
@@ -45,7 +45,12 @@ about using locale IDs.
 
 AngularJS separates number and datetime format rule sets into different files, each file for a
 particular locale. You can find a list of currently supported locales
-[here](https://github.com/angular/angular.js/tree/master/src/ngLocale)
+[here](https://github.com/notdeaddev/angularjs/tree/master/src/ngLocale). To get these files, install the
+`angular-i18n` package:
+
+```
+npm install angular-i18n@npm:@notdeaddev/angular-i18n
+```
 
 
 ## Providing locale rules to AngularJS
@@ -281,14 +286,14 @@ categories as you need.
 #### Selection Keywords
 
 The selection keywords can be either exact matches or language dependent [plural
-categories](http://cldr.unicode.org/index/cldr-spec/plural-rules).
+categories](https://cldr.unicode.org/index/cldr-spec/plural-rules).
 
 Exact matches are written as the equal sign followed by the exact value. `=0`, `=1`, `=2` and
 `=123` are all examples of exact matches.  Note that there should be no space between the equal sign
 and the numeric value.
 
 Plural category matches are single words corresponding to the [plural
-categories](http://cldr.unicode.org/index/cldr-spec/plural-rules) of the CLDR plural category spec.
+categories](https://cldr.unicode.org/index/cldr-spec/plural-rules) of the CLDR plural category spec.
 These categories vary by locale.  The "en" (English) locale, for example, defines just "one" and
 "other" while the "ga" (Irish) locale defines "one", "two", "few", "many" and "other".  Typically,
 you would just write the categories for your language.  During translation, the translators will add
@@ -461,6 +466,5 @@ substitutions**.  Because you are using double curlies, you can stick in any arb
 syntax there, including nesting more MessageFormat expressions!
 
 ### Further Reading
-For more details, please refer to our [design doc](https://docs.google.com/a/google.com/document/d/1pbtW2yvtmFBikfRrJd8VAsabiFkKezmYZ_PbgdjQOVU/edit).
 You can read more about the ICU MessageFormat syntax at
-[Formatting Messages | ICU User Guide](http://userguide.icu-project.org/formatparse/messages#TOC-MessageFormat).
+[Formatting Messages | ICU User Guide](https://unicode-org.github.io/icu/userguide/format_parse/messages/).

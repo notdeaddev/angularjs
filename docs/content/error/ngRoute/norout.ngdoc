@@ -1,5 +1,5 @@
 @ngdoc error
-@name $route:norout
+@name ngRoute:norout
 @fullName Tried updating route with no current route
 @description
 
