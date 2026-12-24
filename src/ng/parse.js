@@ -53,7 +53,10 @@ function assertAssignableKey(obj, name, isIntermediate) {
   if (
     name === '__proto__' ||
     (name === 'prototype' && isFunction(obj)) ||
-    (isIntermediate && name === 'constructor' && obj && isFunction(obj[name]) && !hasOwnProperty.call(obj, name))
+    // inherited methods are shared, too
+    (isIntermediate && isFunction(obj[name]) && !hasOwnProperty.call(obj, name)) ||
+    // the object itself is a prototype, e.g. because of `(data[key1] || {})[key2] = value`
+    (hasOwnProperty.call(obj, 'constructor') && isFunction(obj.constructor) && obj.constructor.prototype === obj)
   ) {
     throw $parseMinErr('protokey', "Assigning through the computed property '{0}' is not allowed.", name);
   }

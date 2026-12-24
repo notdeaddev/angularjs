@@ -69,6 +69,7 @@ function adjustMatcher(matcher) {
 
 var WILDCARD_STOP_REGEXP = /[:/.?&;]/;
 var URL_CREDENTIALS_REGEXP = /^([a-z][a-z\d+.-]*:\/\/)[^/?#]*@/i;
+var URL_TRAILING_DOT_REGEXP = /^([a-z][a-z\d+.-]*:\/\/[^/?#:]*[^/?#:.])\.(?=[:/?#]|$)/i;
 
 /**
  * Match an entire string against a pattern that can contain 2 wildcards:
@@ -339,9 +340,15 @@ function $SceDelegateProvider() {
         }
         // Ignore credentials (`https://user:password@host/`). They do not change what is loaded, but they could
         // make a URL look like it belongs to a trusted host, or hide that it belongs to a banned one.
-        var href = parsedUrl.href.replace(URL_CREDENTIALS_REGEXP, '$1');
+        // The same is true for the trailing dot of a fully qualified domain name (`https://host./`).
+        var href = parsedUrl.href.replace(URL_CREDENTIALS_REGEXP, '$1').replace(URL_TRAILING_DOT_REGEXP, '$1');
         // If it is not a string, it is definitely a regex.  See adjustMatchers()
         return isString(matcher) ? matchGlob(matcher, href) : matcher.test(href);
+      }
+
+      // `*://host/**` is meant for `http:` and `https:`, not for `javascript://host/%0acode`
+      function isCodeUrlWithWildcard(matcher, parsedUrl) {
+        return /^(?:javascript|data):?$/.test(parsedUrl.protocol) && isString(matcher) && /^\*(?!\*$)/.test(matcher);
       }
 
       function isResourceUrlAllowedByPolicy(url) {
@@ -351,7 +358,10 @@ function $SceDelegateProvider() {
           allowed = false;
         // Ensure that at least one item from the trusted resource URL list allows this url.
         for (i = 0, n = trustedResourceUrlList.length; i < n; i++) {
-          if (matchUrl(trustedResourceUrlList[i], parsedUrl)) {
+          if (
+            !isCodeUrlWithWildcard(trustedResourceUrlList[i], parsedUrl) &&
+            matchUrl(trustedResourceUrlList[i], parsedUrl)
+          ) {
             allowed = true;
             break;
           }
@@ -745,6 +755,8 @@ function $SceDelegateProvider() {
  *      http://**.example.com/ would match http://evil.com/?ignore=.example.com/ and that might
  *      not have been the intention.)  Its usage at the very end of the path is ok.  (e.g.
  *      http://foo.example.com/templates/**).
+ *    - A pattern that starts with a wildcard, except for `**` alone, never trusts `javascript:` and
+ *      `data:` URLs.
  *  - **RegExp** (*see caveat below*)
  *    - *Caveat*:  While regular expressions are powerful and offer great flexibility,  their syntax
  *      (and all the inevitable escaping) makes them *harder to maintain*.  It's easy to

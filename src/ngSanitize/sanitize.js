@@ -530,7 +530,7 @@ function $SanitizeProvider() {
     while (node) {
       switch (node.nodeType) {
         case 1: // ELEMENT_NODE
-          handler.start(node.nodeName.toLowerCase(), attrToMap(node));
+          handler.start(node.nodeName.toLowerCase(), attrToMap(node, handler.validAttrs));
           break;
         case 3: // TEXT NODE
           handler.chars(node.textContent);
@@ -562,11 +562,13 @@ function $SanitizeProvider() {
     }
   }
 
-  function attrToMap(node) {
+  function attrToMap(node, validAttrs) {
     var map = {};
-    // Do not use `node.attributes`, because accessing its items takes quadratic time
-    forEach(node.getAttributeNames(), function (name) {
-      map[name] = node.getAttribute(name);
+    // The methods of `node` can be clobbered, e.g. by <form><input name="getAttribute"></form>
+    var proto = window.Element.prototype;
+    // Reading an attribute, or an item of `node.attributes`, is a linear search. So only read what is needed.
+    forEach(proto.getAttributeNames.call(node), function (name) {
+      if (!validAttrs || validAttrs[lowercase(name)] === true) map[name] = proto.getAttribute.call(node, name);
     });
     return map;
   }
@@ -607,6 +609,7 @@ function $SanitizeProvider() {
     var ignoreCurrentElement = false;
     var out = bind(buf, buf.push);
     return {
+      validAttrs: validAttrs,
       start: function (tag, attrs) {
         tag = lowercase(tag);
         if (!ignoreCurrentElement && blockedElements[tag]) {
@@ -619,7 +622,8 @@ function $SanitizeProvider() {
             var lkey = lowercase(key);
             var isImage =
               (tag === 'img' && lkey === 'src') ||
-              (tag === 'image' && (lkey === 'href' || lkey === 'xlink:href')) ||
+              // outside of <svg>, <image src> is parsed as <img src>
+              (tag === 'image' && (lkey === 'src' || lkey === 'href' || lkey === 'xlink:href')) ||
               lkey === 'background';
             if (
               validAttrs[lkey] === true &&

@@ -2011,16 +2011,16 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       'a|href',
       'a|ping',
       'blockquote|cite',
-      'body|background',
       'del|cite',
-      'input|src',
       'ins|cite',
       'q|cite'
     ]);
     registerContext(SCE_CONTEXTS.MEDIA_URL, [
       'audio|src',
+      'body|background',
       'img|src',
       'img|srcset',
+      'input|src',
       'source|src',
       'source|srcset',
       'track|src',
@@ -2127,7 +2127,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         for (var i = 0; i < candidates.length; i++) {
           var descriptor = candidates[i].descriptor;
 
-          result += $sce.getTrustedMediaUrl(candidates[i].url);
+          // The URL must not end with a comma, or the browser would read the descriptor as the next URL
+          result += $sce.getTrustedMediaUrl(candidates[i].url).replace(/,$/, '%2C');
           if (descriptor) result += ' ' + descriptor;
           // Without a descriptor, the whitespace prevents the comma from becoming a part of the URL
           if (i < candidates.length - 1) result += descriptor ? ',' : ' ,';
@@ -2141,27 +2142,26 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
        */
       function parseSrcset(value) {
         var candidates = [];
-
-        // Browsers see a single URL here, but AngularJS has always seen a list of them
-        if (!/[ \t\n\f\r]/.test(trim(value))) {
-          forEach(trim(value).split(','), function (url) {
-            if (url) candidates.push({ url: url });
-          });
-          return candidates;
-        }
+        value = trim(value);
+        var hasWhitespace = /[ \t\n\f\r]/.test(value);
 
         // Skip whitespace and commas, then read until the next whitespace
         var urlRegexp = /[^ \t\n\f\r,][^ \t\n\f\r]*/g;
         var match;
 
         while ((match = urlRegexp.exec(value))) {
-          var url = match[0];
-          var urlEnd = url.length;
-          while (url.charAt(urlEnd - 1) === ',') urlEnd--;
+          var url = stripTrailingCommas(match[0]);
 
-          if (urlEnd < url.length) {
+          if (!hasWhitespace) {
+            // Browsers see a single URL here, but AngularJS has always seen a list of absolute URLs.
+            // All other commas are a part of the URL, e.g. of a `data:` URL.
+            forEach(url.split(/,(?=[a-z][a-z\d+.-]*:)/i), function (url) {
+              candidates.push({ url: stripTrailingCommas(url) });
+            });
+            break;
+          } else if (url !== match[0]) {
             // The candidate ends with the comma, there is no descriptor
-            candidates.push({ url: url.slice(0, urlEnd) });
+            candidates.push({ url: url });
           } else {
             // The descriptor ends at the next comma that is not inside of parentheses
             var start = urlRegexp.lastIndex;
@@ -2180,6 +2180,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           }
         }
         return candidates;
+      }
+
+      function stripTrailingCommas(url) {
+        var end = url.length;
+        while (url.charAt(end - 1) === ',') end--;
+        return url.slice(0, end);
       }
 
       function Attributes(element, attributesToCopy) {
@@ -3802,6 +3808,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
               }
             }
             dst.$set(key, value, true, srcAttr[key]);
+            // `$set()` sanitizes a `srcset`, but this is still the uninterpolated template
+            dst[key] = value;
           }
         });
 
@@ -4037,7 +4045,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       // In XHTML and SVG, the same element can be written with a namespace prefix, e.g. `<svg:a>`. That must not
       // hide it from the security checks.
       function getLocalNodeName(node) {
-        return lowercase(node.localName || nodeName_(node));
+        // The properties of a <form> can be its fields, e.g. <input name="localName">
+        return lowercase(isString(node.localName) ? node.localName : nodeName_(node));
       }
 
       function getTrustedAttrContext(node, attrNormalizedName) {
@@ -4196,11 +4205,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                 var newValue = attr[name];
                 var isValueChanged = newValue !== value;
                 var isNodeChanged = nodeName_(element) !== nodeName;
+                // a directive with `replace: true` can have added the `attributeName`
+                assertNoLinkAnimation(element[0], name);
                 if (isNodeChanged) {
                   // a directive with `replace: true` has changed the element, which can need another context
                   nodeName = nodeName_(element);
                   trustedContext = getTrustedAttrContext(element[0], name);
-                  assertNoLinkAnimation(element[0], name);
                 }
                 if (isValueChanged || isNodeChanged) {
                   // we need to interpolate again since the attribute value has been updated

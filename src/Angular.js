@@ -1974,8 +1974,8 @@ function assertArgFn(arg, name, acceptArrayAnnotation) {
  * @param  {String} context the context in which the name is used, such as module or directive
  */
 function assertNotHasOwnProperty(name, context) {
-  if (name === 'hasOwnProperty') {
-    throw ngMinErr('badname', 'hasOwnProperty is not a valid {0} name', context);
+  if (name === 'hasOwnProperty' || name === '__proto__') {
+    throw ngMinErr('badname', name + ' is not a valid {0} name', context);
   }
 }
 

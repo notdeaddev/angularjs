@@ -7,7 +7,7 @@
  * @param {Object} opts - Options.
  * @return {Object} - An object containing an array of path parameter names (`keys`) and a regular
  *     expression (`regexp`) that can be used to identify a matching URL and extract the path
- *     parameter values. `$$exec(url)` returns the same result as `regexp.exec(url)`, but it is safe to use
+ *     parameter values. `$$exec(url)` finds the same parameters as `regexp.exec(url)`, but it is safe to use
  *     with untrusted URLs.
  *
  * @description
@@ -34,8 +34,9 @@ function routeToRegExp(path, opts) {
   }
 
   var regexp = new RegExp('^' + pattern + '(?:[?#]|$)', opts.caseInsensitiveMatch ? 'i' : '');
-  // Paths are not completely escaped above, so they can contain regular expression syntax, e.g. `/path/?`
-  var hasRegExpSyntax = /[\\^+?|[\]{}]/.test(path.replace(/:\w+(?:\*\?|[?*])?/g, ''));
+  // Paths are not completely escaped above, so they can contain regular expression syntax. The matcher
+  // supports only the common `/path/?`.
+  var hasRegExpSyntax = /[\\^+|[\]{}]|(?:^|[?\n])\?/.test(path.replace(/:\w+(?:\*\?|[?*])?/g, '\n'));
 
   return {
     keys: keys,
@@ -63,7 +64,9 @@ function createRouteMatcher(path, opts) {
   path.split(/(\/?:\w+(?:\*\?|[?*])?)/).forEach(function (token, index) {
     var isParam = index % 2 === 1;
     if (!isParam) {
-      token.split('').forEach(addChar);
+      (token.match(/[^?]\??/g) || []).forEach(function (char) {
+        addChar(char.charAt(0), char.length > 1);
+      });
       return;
     }
 
@@ -145,10 +148,11 @@ function createRouteMatcher(path, opts) {
     return result;
   }
 
-  function addChar(char) {
+  function addChar(char, isOptional) {
     var expected = normalizeCase(char);
+    if (isOptional) program.push({ fork: [program.length + 1, program.length + 2] });
     program.push({
-      isSlash: char === '/',
+      isSlash: char === '/' && !isOptional,
       test: function (actual) {
         return normalizeCase(actual) === expected;
       }

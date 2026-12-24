@@ -102,6 +102,15 @@ describe('security', function () {
       });
     }));
 
+    it('should not be fooled by the fields of a form', function () {
+      expectBlocked('<div><form action="{{x}}"><input name="localName"></form></div>', EVIL);
+    });
+
+    it('should sanitize image properties as images', function () {
+      compile('<div><input type="image" ng-prop-src="x"></div>', { x: 'data:image/png,a' });
+      expect(element.find('input').prop('src')).toBe('data:image/png,a');
+    });
+
     it('should require trusted values for the text of <script>', function () {
       forEach(['text', 'text_content', 'inner_text'], function (prop) {
         expect(function () {
@@ -158,6 +167,12 @@ describe('security', function () {
           $compileProvider.directive(name, valueFn({ replace: true, template: tpl }));
           $compileProvider.directive(name + 'Url', valueFn({ replace: true, templateUrl: name + '.html' }));
         });
+        $compileProvider.directive('mySource', valueFn({ replace: true, template: '<source>' }));
+        $compileProvider.directive('myLinkElement', valueFn({ replace: true, template: '<link>' }));
+        $compileProvider.directive(
+          'addTarget',
+          valueFn({ replace: true, templateNamespace: 'svg', template: '<set attributeName="href"></set>' })
+        );
         $compileProvider.directive(
           'mySet',
           valueFn({ replace: true, templateNamespace: 'svg', template: '<set></set>' })
@@ -188,6 +203,19 @@ describe('security', function () {
           compile('<div><my-frame ng-prop-' + prop + '="x"></my-frame></div>', { x: EVIL });
         }).toThrowMinErr('$sce', code);
       });
+    });
+
+    it('should keep an interpolated `srcset`', function () {
+      forEach({ 'my-source': 'srcset', 'my-link-element': 'imagesrcset' }, function (attr, name) {
+        compile('<div><' + name + ' ' + attr + '="{{x}}"></' + name + '></div>', { x: 'https://ok.test/a' });
+        expect(element[0].firstChild.getAttribute(attr)).toBe('https://ok.test/a');
+      });
+    });
+
+    it('should not allow a directive to add the target of an SVG animation', function () {
+      expect(function () {
+        compile('<svg><set to="{{x}}" add-target></set></svg>', { x: EVIL });
+      }).toThrowMinErr('$compile', 'svganim');
     });
 
     it('should not allow to change a link through an SVG animation', function () {
@@ -239,6 +267,23 @@ describe('security', function () {
     it('should sanitize the `imagesrcset` of <link>', function () {
       compile('<div><link imagesrcset="{{x}}"></div>', { x: 'https://ok.test/a 1x, https://evil.test/b 2x' });
       expect(element.find('link').attr('imagesrcset')).toBe('https://ok.test/a 1x,unsafe:https://evil.test/b 2x');
+    });
+
+    it('should not let a rejected URL change how the rest is parsed', function () {
+      forEach(['\u00a0', '\u0001', '\u000b', ',\u00a0'], function (chars) {
+        compile('<div><img srcset="{{x}}"></div>', {
+          x: 'https://evil.test/a,' + chars + ' https://evil.test/b 2x'
+        });
+        expect(element.find('img').attr('srcset')).toMatch(/^unsafe:https:\/\/evil\.test\/a,*%2C /);
+      });
+    });
+
+    it('should not split a single URL that contains commas', function () {
+      forEach(['https://ok.test/a;base64,iVBORw0KGgo=', 'https://ok.test/w_400,h_300/a.jpg'], function (url) {
+        compile('<div><img srcset="{{x}}"><source srcset="{{x}}"></div>', { x: url + ',' });
+        expect(element.find('img').attr('srcset')).toBe(url);
+        expect(element.find('source').attr('srcset')).toBe(url);
+      });
     });
 
     it('should be parsed in linear time (CVE-2024-21490)', function () {
@@ -301,6 +346,27 @@ describe('security', function () {
       expect(trusted('https://b.evil.com/x')).toBe(false);
       expect(trusted('https://u@b.evil.com/x')).toBe(false);
       expect(trusted('https://u:p@b.evil.com/x')).toBe(false);
+    });
+
+    it('should not let a wildcard match the scheme of URLs that contain code', function () {
+      var trusted = isTrusted({ trusted: ['*://a.com/**', '**://b.com/**', '**c.com/**', 'data:text/css,**'] });
+      forEach(['a.com', 'b.com', 'c.com'], function (host) {
+        expect(trusted('https://' + host + '/x')).toBe(true);
+        expect(trusted('javascript' + '://' + host + '/%0aalert(1)')).toBe(false);
+        expect(trusted('data://' + host + '/,alert(1)')).toBe(false);
+      });
+      expect(trusted('data:text/css,a')).toBe(true);
+    });
+
+    it('should let `**` match everything', function () {
+      expect(isTrusted({ trusted: ['**'] })('data:text/css,a')).toBe(true);
+    });
+
+    it('should ignore the trailing dot of a host name', function () {
+      var trusted = isTrusted({ trusted: ['**'], banned: ['https://evil.com/**', 'https://evil.com:8443/**'] });
+      expect(trusted('https://evil.com./x')).toBe(false);
+      expect(trusted('https://evil.com.:8443/x')).toBe(false);
+      expect(trusted('https://ok.com./x')).toBe(true);
     });
 
     it('should match strings with wildcards like before', function () {
@@ -433,6 +499,34 @@ describe('security', function () {
       });
     });
 
+    it('should not be possible through other expressions or shared functions', inject(function ($rootScope) {
+      var scope = extend($rootScope.$new(), { data: {}, name: '', p: '__proto__', c: 'constructor', t: 'toString' });
+      forEach(
+        [
+          '(data[p] || data)["polluted"] = 1',
+          '(true ? data[p] : data)[k] = 1',
+          '[data[p]][0][k] = 1',
+          'data[t][k] = 1',
+          'name[c][k] = 1'
+        ],
+        function (expression) {
+          scope.k = 'polluted';
+          expect(function () {
+            scope.$eval(expression);
+          }).toThrowMinErr('$parse', 'protokey');
+        }
+      );
+      expect({}.polluted).toBeUndefined();
+      scope.$eval('this[k] = 1');
+      expect(scope.polluted).toBe(1);
+    }));
+
+    it('should not be possible through the name of a control', function () {
+      expect(function () {
+        compile('<form><input name="{{n}}" ng-model="a"></form>', { n: '__proto__' });
+      }).toThrowMinErr('ng', 'badname');
+    });
+
     it('should not replace prototypes in `copy()`, `extend()` and `merge()`', function () {
       var source = JSON.parse('{"a": {"__proto__": {"polluted": 1}, "b": 2}, "__proto__": {"polluted": 1}}');
       forEach([copy(source), copy(source, {}), extend({}, source), merge({}, source)], function (result) {
@@ -442,6 +536,26 @@ describe('security', function () {
       expect(shallowCopy(source).polluted).toBeUndefined();
       expect(copy(source).a.polluted).toBeUndefined();
       expect(merge({}, source).a.polluted).toBeUndefined();
+    });
+  });
+
+  describe('form names', function () {
+    it('should not run code from interpolated names', function () {
+      forEach([true, false], function (isInitial) {
+        forEach({ 'form_{{x}}': 'a[run()]', '{{x}}': 'run().a' }, function (payload, name) {
+          var run = jasmine.createSpy('run').and.returnValue({});
+          compile('<div ng-form name="' + name + '"></div>', { run: run, form_a: {}, x: isInitial ? payload : 'b' });
+          element.scope().$apply(function (scope) {
+            scope.x = payload;
+          });
+          expect(run).not.toHaveBeenCalled();
+        });
+      });
+    });
+
+    it('should publish forms with interpolated paths', function () {
+      compile('<div ng-form name="forms[\'{{x}}\'].f"></div>', { x: 'a-1', forms: { 'a-1': {} } });
+      expect(element.scope().forms['a-1'].f).toBe(element.controller('form'));
     });
   });
 });

@@ -45,4 +45,14 @@ describe('ngSanitize security', function () {
     expect($sanitize(html + ' title="x"></b>')).toBe('<b title="x"></b>');
     expect(Date.now() - start).toBeLessThan(1500);
   }));
+
+  it('should sanitize <image src> as an image', inject(function ($sanitize) {
+    expect($sanitize('<math><image src="https://evil.test/x"></image></math>')).not.toContain('evil');
+  }));
+
+  it('should not be fooled by the fields of a form', inject(function ($sanitize) {
+    forEach(['getAttribute', 'getAttributeNames'], function (name) {
+      expect($sanitize('<form title="a"><input name="' + name + '">x</form>ok')).toBe('xok');
+    });
+  }));
 });
