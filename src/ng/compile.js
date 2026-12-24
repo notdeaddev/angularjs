@@ -4123,8 +4123,11 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         return sanitizeSrcset($sce.valueOf(value), 'ng-prop-srcset');
       }
       function getPropSanitizer(nodeName, propName) {
-        // Sanitize img[srcset] + source[srcset] values.
-        if (propName === 'srcset' && (nodeName === 'img' || nodeName === 'source')) {
+        // Sanitize img[srcset] + source[srcset] + link[imageSrcset] values.
+        if (
+          (propName === 'srcset' && (nodeName === 'img' || nodeName === 'source')) ||
+          (propName === 'imageSrcset' && nodeName === 'link')
+        ) {
           return sanitizeSrcsetPropertyValue;
         }
         var trustedContext = getTrustedPropContext(nodeName, propName);

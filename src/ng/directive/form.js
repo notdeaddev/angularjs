@@ -20,8 +20,9 @@ function nullFormRenameControl(control, name) {
   control.$name = name;
 }
 
-// Paths like `forms['a-1'].f`, without calls, assignments, escapes, and access to prototypes
-var SAFE_FORM_NAME_REGEXP = /^(?!.*\b(?:__proto__|constructor|prototype)\b)[\w$.[\]'"\-\u0080-\uffff ]*$/;
+// Paths like `forms['a-1'].f`, without calls, assignments, escapes, and the shared members of objects
+var SAFE_FORM_NAME_REGEXP =
+  /^(?![^]*\b(?:__\w+__|constructor|prototype|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toLocaleString|toString|valueOf)\b)[\w$.[\]'"\-\u0080-\uffff ]*$/;
 
 /**
  * @ngdoc type

@@ -286,6 +286,11 @@ describe('security', function () {
       });
     });
 
+    it('should sanitize the `imageSrcset` property of <link>', function () {
+      compile('<div><link ng-prop-image_srcset="x"></div>', { x: 'https://ok.test/a 1x, https://evil.test/b 2x' });
+      expect(element.find('link').prop('imageSrcset')).toBe('https://ok.test/a 1x,unsafe:https://evil.test/b 2x');
+    });
+
     it('should be parsed in linear time (CVE-2024-21490)', function () {
       forEach([repeat(' ', 100000) + 'b', repeat(',', 100000) + ' b', repeat('(', 100000)], function (value) {
         expectFast(function () {
@@ -508,7 +513,11 @@ describe('security', function () {
           '(true ? data[p] : data)[k] = 1',
           '[data[p]][0][k] = 1',
           'data[t][k] = 1',
-          'name[c][k] = 1'
+          'name[c][k] = 1',
+          '(data[p] || data).polluted = 1',
+          '(data[p] || data).polluted.x = 1',
+          '(data[c] || data)[k] = 1',
+          '(data[t] || data)[k] = 1'
         ],
         function (expression) {
           scope.k = 'polluted';
@@ -518,6 +527,11 @@ describe('security', function () {
         }
       );
       expect({}.polluted).toBeUndefined();
+      expect({}.toString.polluted).toBeUndefined();
+      expect(Object.polluted).toBeUndefined();
+      scope.fn = noop;
+      scope.$eval('fn.busy = 1');
+      delete noop.busy;
       scope.$eval('this[k] = 1');
       expect(scope.polluted).toBe(1);
     }));
@@ -552,6 +566,17 @@ describe('security', function () {
           expect(run).not.toHaveBeenCalled();
         });
       });
+    });
+
+    it('should not change prototypes and shared functions', function () {
+      forEach(
+        ['this["\u2028"].constructor.prototype.polluted', 'toString.polluted', 'a.__proto__.polluted'],
+        function (x) {
+          compile('<div><div ng-form name="{{x}}"></div></div>', { x: x, a: {} });
+        }
+      );
+      expect({}.polluted).toBeUndefined();
+      expect({}.toString.polluted).toBeUndefined();
     });
 
     it('should publish forms with interpolated paths', function () {

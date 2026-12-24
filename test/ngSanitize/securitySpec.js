@@ -21,7 +21,7 @@ describe('ngSanitize security', function () {
           expect($sanitize('<svg><path ' + attr + '="' + value + '"></path></svg>')).not.toContain('evil');
         }
       );
-      ['url(#a)', "url('#a') red", 'rgb(1, 2, 3)', '#fff', 'none'].forEach(function (value) {
+      ['url(#a)', "url('#a') red", 'url(#a) rgb(1, 2, 3)', 'rgb(1, 2, 3)', '#fff', 'none'].forEach(function (value) {
         expect($sanitize('<svg><path ' + attr + '="' + value + '"></path></svg>')).toContain(attr + '=');
       });
     });

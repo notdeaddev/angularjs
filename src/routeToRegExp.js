@@ -107,7 +107,7 @@ function createRouteMatcher(path, opts) {
 
   return function exec(url) {
     var width = url.length + 1;
-    var visited = new Uint8Array(program.length * width);
+    var visited = new Set();
     var pending = [{ index: 0, position: 0, saved: [] }];
 
     while (pending.length) {
@@ -116,8 +116,8 @@ function createRouteMatcher(path, opts) {
       var position = state.position;
       var saved = state.saved;
 
-      while (!visited[index * width + position]) {
-        visited[index * width + position] = 1;
+      while (!visited.has(index * width + position)) {
+        visited.add(index * width + position);
         var instruction = program[index];
 
         if (instruction.end) {
