@@ -204,9 +204,9 @@ describe('errors', function () {
 
       expect(error.message).toBe(
         '[test:secondcode] description a, and [test:firstcode] longer ' +
-          'string and so on\n\nhttps://errors.angularjs.org/"NG_VERSION_FULL"/test/' +
+          'string and so on\n\nhttps://angularjs.notdead.dev/error/test/' +
           'secondcode?p0=a&p1=%5Btest%3Afirstcode%5D%20longer%20string%20and%20so%20on%0Ahttps' +
-          '%3A%2F%2Ferrors.angularjs.org%2F%22NG_VERSION_FULL%22%2Ftest%2Ffirstcode'
+          '%3A%2F%2Fangularjs.notdead.dev%2Ferror%2Ftest%2Ffirstcode'
       );
     });
 
@@ -214,7 +214,7 @@ describe('errors', function () {
       errorHandlingConfig({ urlErrorParamsEnabled: false });
 
       expect(testError('acode', 'aproblem', 'a', 'b', 'c').message).toBe(
-        '[test:acode] aproblem\nhttps://errors.angularjs.org/"NG_VERSION_FULL"/test/acode'
+        '[test:acode] aproblem\nhttps://angularjs.notdead.dev/error/test/acode'
       );
     });
   });

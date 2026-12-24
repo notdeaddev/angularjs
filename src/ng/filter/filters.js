@@ -1,6 +1,8 @@
 'use strict';
 
 var MAX_DIGITS = 22;
+// The same limit as for `Number.prototype.toFixed()`
+var MAX_FRACTION_SIZE = 100;
 var DECIMAL_SEP = '.';
 var ZERO_CHAR = '0';
 
@@ -68,16 +70,22 @@ function currencyFilter($locale) {
       fractionSize = formats.PATTERNS[1].maxFrac;
     }
 
-    // If the currency symbol is empty, trim whitespace around the symbol
-    var currencySymbolRe = !currencySymbol ? /\s*\u00A4\s*/g : /\u00A4/g;
-
     // if null or undefined pass it through
-    return amount == null
-      ? amount
-      : formatNumber(amount, formats.PATTERNS[1], formats.GROUP_SEP, formats.DECIMAL_SEP, fractionSize).replace(
-          currencySymbolRe,
-          currencySymbol
-        );
+    if (amount == null) return amount;
+
+    var text = formatNumber(amount, formats.PATTERNS[1], formats.GROUP_SEP, formats.DECIMAL_SEP, fractionSize);
+    if (currencySymbol) return text.replace(/\u00A4/g, currencySymbol);
+
+    // If the currency symbol is empty, trim whitespace around the symbol
+    return text
+      .split('\u00A4')
+      .map(function (part, index, parts) {
+        // The extra character protects the side that is not next to the symbol
+        if (index > 0) part = trim(part + '|').slice(0, -1);
+        if (index < parts.length - 1) part = trim('|' + part).slice(1);
+        return part;
+      })
+      .join(currencySymbol);
   };
 }
 
@@ -223,7 +231,9 @@ function roundNumber(parsedNumber, fractionSize, minFrac, maxFrac) {
   var fractionLen = digits.length - parsedNumber.i;
 
   // determine fractionSize if it is not specified; `+fractionSize` converts it to a number
-  fractionSize = isUndefined(fractionSize) ? Math.min(Math.max(minFrac, fractionLen), maxFrac) : +fractionSize;
+  fractionSize = isUndefined(fractionSize)
+    ? Math.min(Math.max(minFrac, fractionLen), maxFrac)
+    : Math.min(+fractionSize, MAX_FRACTION_SIZE);
 
   // The index of the digit to where rounding is to occur
   var roundAt = fractionSize + parsedNumber.i;
@@ -483,8 +493,7 @@ var DATE_FORMATS = {
   GGGG: longEraGetter
 };
 
-var DATE_FORMATS_SPLIT =
-    /((?:[^yMLdHhmsaZEwG']+)|(?:'(?:[^']|'')*')|(?:E+|y+|M+|L+|d+|H+|h+|m+|s+|a|Z|G+|w+))([\s\S]*)/,
+var DATE_FORMATS_SPLIT = /((?:[^yMLdHhmsaZEwG']+)|(?:'(?:[^']|'')*')|(?:E+|y+|M+|L+|d+|H+|h+|m+|s+|a|Z|G+|w+))/g,
   NUMBER_STRING = /^-?\d+$/;
 
 /**
@@ -614,9 +623,8 @@ function dateFilter($locale) {
 
   return function (date, format, timezone) {
     var text = '',
-      parts = [],
-      fn,
-      match;
+      parts,
+      fn;
 
     format = format || 'mediumDate';
     format = $locale.DATETIME_FORMATS[format] || format;
@@ -632,16 +640,7 @@ function dateFilter($locale) {
       return date;
     }
 
-    while (format) {
-      match = DATE_FORMATS_SPLIT.exec(format);
-      if (match) {
-        parts = concat(parts, match, 1);
-        format = parts.pop();
-      } else {
-        parts.push(format);
-        format = null;
-      }
-    }
+    parts = (format + '').match(DATE_FORMATS_SPLIT) || [];
 
     var dateTimezoneOffset = date.getTimezoneOffset();
     if (timezone) {

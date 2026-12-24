@@ -47,6 +47,25 @@ function getStringValue(name) {
   return name + '';
 }
 
+function assertAssignableKey(obj, name, isIntermediate, isComputed) {
+  // The keys of e.g. `data[key1][key2] = value` can come from untrusted data. They must not be able to reach
+  // the constructor, the prototype and the methods that are shared by all objects.
+  if (
+    (isComputed &&
+      (name === '__proto__' ||
+        isFunction(obj) ||
+        (isIntermediate && isFunction(obj[name]) && !hasOwnProperty.call(obj, name)))) ||
+    // the object itself is a prototype, e.g. because of `(data[key] || {}).name = value`
+    (hasOwnProperty.call(obj, 'constructor') && isFunction(obj.constructor) && obj.constructor.prototype === obj)
+  ) {
+    throw $parseMinErr(
+      'protokey',
+      "Assigning to the property '{0}' could change a prototype or a shared function.",
+      name
+    );
+  }
+}
+
 var OPERATORS = createMap();
 forEach('+ - * / % === !== == != < > <= >= && || ! = |'.split(' '), function (operator) {
   OPERATORS[operator] = true;
@@ -861,9 +880,10 @@ ASTCompiler.prototype = {
       'return fn;';
 
     // eslint-disable-next-line no-new-func
-    var fn = new Function('$filter', 'getStringValue', 'ifDefined', 'plus', fnString)(
+    var fn = new Function('$filter', 'getStringValue', 'assertAssignableKey', 'ifDefined', 'plus', fnString)(
       this.$filter,
       getStringValue,
+      assertAssignableKey,
       ifDefined,
       plusFn
     );
@@ -1033,6 +1053,10 @@ ASTCompiler.prototype = {
                   right = self.nextId();
                   self.recurse(ast.property, right);
                   self.getStringValue(right);
+                  if (create)
+                    self
+                      .current()
+                      .body.push('assertAssignableKey(' + left + ',' + right + ',' + (create !== 1) + ',true);');
                   if (create && create !== 1) {
                     self.if_(
                       self.not(self.computedMember(left, right)),
@@ -1046,6 +1070,10 @@ ASTCompiler.prototype = {
                     nameId.name = right;
                   }
                 } else {
+                  if (create)
+                    self
+                      .current()
+                      .body.push('assertAssignableKey(' + left + ',' + self.escape(ast.property.name) + ');');
                   if (create && create !== 1) {
                     self.if_(
                       self.isNull(self.nonComputedMember(left, ast.property.name)),
@@ -1659,6 +1687,7 @@ ASTInterpreter.prototype = {
       if (lhs != null) {
         rhs = right(scope, locals, assign, inputs);
         rhs = getStringValue(rhs);
+        if (create) assertAssignableKey(lhs, rhs, create !== 1, true);
         if (create && create !== 1) {
           if (lhs && !lhs[rhs]) {
             lhs[rhs] = {};
@@ -1676,6 +1705,7 @@ ASTInterpreter.prototype = {
   nonComputedMember: function (left, right, context, create) {
     return function (scope, locals, assign, inputs) {
       var lhs = left(scope, locals, assign, inputs);
+      if (create && lhs != null) assertAssignableKey(lhs, right);
       if (create && create !== 1) {
         if (lhs && lhs[right] == null) {
           lhs[right] = {};

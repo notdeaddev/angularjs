@@ -12157,11 +12157,11 @@ describe('$compile', function () {
         'http://example.com/image1.png 1x,http://example.com/image2.png 2x':
           'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
         'http://example.com/image1.png 1x ,http://example.com/image2.png 2x':
-          'http://example.com/image1.png 1x ,http://example.com/image2.png 2x',
+          'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
         'http://example.com/image1.png 1x, http://example.com/image2.png 2x':
           'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
         'http://example.com/image1.png 1x , http://example.com/image2.png 2x':
-          'http://example.com/image1.png 1x ,http://example.com/image2.png 2x',
+          'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
         'http://example.com/image1.png 48w,http://example.com/image2.png 64w':
           'http://example.com/image1.png 48w,http://example.com/image2.png 64w',
         //Test regex to make sure doesn't mistake parts of url for width descriptors

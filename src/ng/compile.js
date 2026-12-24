@@ -1382,7 +1382,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
     COMMENT_DIRECTIVE_REGEXP = /^\s*directive:\s*([\w-]+)\s+(.*)$/,
     CLASS_DIRECTIVE_REGEXP = /(([\w-]+)(?::([^;]+))?;?)/,
     ALL_OR_NOTHING_ATTRS = makeMap('ngSrc,ngSrcset,src,srcset'),
-    REQUIRE_PREFIX_REGEXP = /^(?:(\^\^?)?(\?)?(\^\^?)?)?/;
+    REQUIRE_PREFIX_REGEXP = /^(?:(\^\^?)?(\?)?(\^\^?)?)?/,
+    MEDIA_SRC_ELEMENTS = makeMap('img,video,audio,source,track'),
+    RESOURCE_HREF_ELEMENTS = makeMap('base,link,script'),
+    BACKGROUND_ELEMENTS = makeMap('body,table,thead,tbody,tfoot,tr,td,th'),
+    SVG_ANIMATION_ELEMENTS = makeMap('animate,animatemotion,animatetransform,set'),
+    SVG_ANIMATION_VALUE_ATTRS = makeMap('values,from,to,by');
 
   // Ref: http://developers.whatwg.org/webappapis.html#event-handler-idl-attributes
   // The assumption is that future DOM event attribute names will begin with
@@ -1999,22 +2004,23 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
 
     registerContext(SCE_CONTEXTS.HTML, ['iframe|srcdoc', '*|innerHTML', '*|outerHTML']);
     registerContext(SCE_CONTEXTS.CSS, ['*|style']);
+    registerContext(SCE_CONTEXTS.JS, ['script|text', 'script|textContent', 'script|innerText']);
     registerContext(SCE_CONTEXTS.URL, [
       'area|href',
       'area|ping',
       'a|href',
       'a|ping',
       'blockquote|cite',
-      'body|background',
       'del|cite',
-      'input|src',
       'ins|cite',
       'q|cite'
     ]);
     registerContext(SCE_CONTEXTS.MEDIA_URL, [
       'audio|src',
+      'body|background',
       'img|src',
       'img|srcset',
+      'input|src',
       'source|src',
       'source|srcset',
       'track|src',
@@ -2113,38 +2119,73 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         // `$sce.trustAsHtml` on the whole `img` tag and inject it into the DOM using the
         // `ng-bind-html` directive.
 
+        // The result is always serialized from the parsed candidates, so that the browser can not come to
+        // a different conclusion than us about what is a URL and what is a descriptor.
+        var candidates = parseSrcset(value);
         var result = '';
 
-        // first check if there are spaces because it's not the same pattern
-        var trimmedSrcset = trim(value);
-        //                (   999x   ,|   999w   ,|   ,|,   )
-        var srcPattern = /(\s+\d+x\s*,|\s+\d+w\s*,|\s+,|,\s+)/;
-        var pattern = /\s/.test(trimmedSrcset) ? srcPattern : /(,)/;
+        for (var i = 0; i < candidates.length; i++) {
+          var descriptor = candidates[i].descriptor;
 
-        // split srcset into tuple of uri and descriptor except for the last item
-        var rawUris = trimmedSrcset.split(pattern);
-
-        // for each tuples
-        var nbrUrisWith2parts = Math.floor(rawUris.length / 2);
-        for (var i = 0; i < nbrUrisWith2parts; i++) {
-          var innerIdx = i * 2;
-          // sanitize the uri
-          result += $sce.getTrustedMediaUrl(trim(rawUris[innerIdx]));
-          // add the descriptor
-          result += ' ' + trim(rawUris[innerIdx + 1]);
-        }
-
-        // split the last item into uri and descriptor
-        var lastTuple = trim(rawUris[i * 2]).split(/\s/);
-
-        // sanitize the last uri
-        result += $sce.getTrustedMediaUrl(trim(lastTuple[0]));
-
-        // and add the last descriptor if any
-        if (lastTuple.length === 2) {
-          result += ' ' + trim(lastTuple[1]);
+          // The URL must not end with a comma, or the browser would read the descriptor as the next URL
+          result += $sce.getTrustedMediaUrl(candidates[i].url).replace(/,$/, '%2C');
+          if (descriptor) result += ' ' + descriptor;
+          // Without a descriptor, the whitespace prevents the comma from becoming a part of the URL
+          if (i < candidates.length - 1) result += descriptor ? ',' : ' ,';
         }
         return result;
+      }
+
+      /**
+       * Split a `srcset` value in a single pass, in the same way that browsers do:
+       * https://html.spec.whatwg.org/multipage/images.html#parsing-a-srcset-attribute
+       */
+      function parseSrcset(value) {
+        var candidates = [];
+        value = trim(value);
+        var hasWhitespace = /[ \t\n\f\r]/.test(value);
+
+        // Skip whitespace and commas, then read until the next whitespace
+        var urlRegexp = /[^ \t\n\f\r,][^ \t\n\f\r]*/g;
+        var match;
+
+        while ((match = urlRegexp.exec(value))) {
+          var url = stripTrailingCommas(match[0]);
+
+          if (!hasWhitespace) {
+            // Browsers see a single URL here, but AngularJS has always seen a list of absolute URLs.
+            // All other commas are a part of the URL, e.g. of a `data:` URL.
+            forEach(url.split(/,(?=[a-z][a-z\d+.-]*:)/i), function (url) {
+              candidates.push({ url: stripTrailingCommas(url) });
+            });
+            break;
+          } else if (url !== match[0]) {
+            // The candidate ends with the comma, there is no descriptor
+            candidates.push({ url: url });
+          } else {
+            // The descriptor ends at the next comma that is not inside of parentheses
+            var start = urlRegexp.lastIndex;
+            var end = start;
+            var inParens = false;
+            for (; end < value.length; end++) {
+              var char = value.charAt(end);
+              if (char === ',' && !inParens) break;
+              if (char === '(') inParens = true;
+              if (char === ')') inParens = false;
+            }
+            var descriptor = trim(value.slice(start, end));
+            // There are no valid descriptors with parentheses
+            candidates.push({ url: url, descriptor: /[()]/.test(descriptor) ? '' : descriptor });
+            urlRegexp.lastIndex = end;
+          }
+        }
+        return candidates;
+      }
+
+      function stripTrailingCommas(url) {
+        var end = url.length;
+        while (url.charAt(end - 1) === ',') end--;
+        return url.slice(0, end);
       }
 
       function Attributes(element, attributesToCopy) {
@@ -2279,11 +2320,14 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
             }
           }
 
-          nodeName = nodeName_(this.$$element);
+          nodeName = getLocalNodeName(node);
 
-          // Sanitize img[srcset] values.
-          if (nodeName === 'img' && key === 'srcset') {
-            this[key] = value = sanitizeSrcset(value, "$set('srcset', value)");
+          // Sanitize img[srcset] + source[srcset] + link[imagesrcset] values.
+          if (
+            ((nodeName === 'img' || nodeName === 'source') && key === 'srcset') ||
+            (nodeName === 'link' && key === 'imagesrcset')
+          ) {
+            this[key] = value = sanitizeSrcset(value, "$set('" + key + "', value)");
           }
 
           if (writeAttr !== false) {
@@ -2805,7 +2849,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                 attrsMap[nName] = attr.name;
 
                 if (isNgProp) {
-                  addPropertyDirective(node, directives, nName, name);
+                  addPropertyDirective(directives, nName, name);
                 } else {
                   addEventDirective(directives, nName, name);
                 }
@@ -3764,6 +3808,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
               }
             }
             dst.$set(key, value, true, srcAttr[key]);
+            // `$set()` sanitizes a `srcset`, but this is still the uninterpolated template
+            dst[key] = value;
           }
         });
 
@@ -3996,34 +4042,75 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         }
       }
 
-      function getTrustedAttrContext(nodeName, attrNormalizedName) {
-        if (attrNormalizedName === 'srcdoc') {
-          return $sce.HTML;
+      // In XHTML and SVG, the same element can be written with a namespace prefix, e.g. `<svg:a>`. That must not
+      // hide it from the security checks.
+      function getLocalNodeName(node) {
+        // The properties of a <form> can be its fields, e.g. <input name="localName">
+        return lowercase(isString(node.localName) ? node.localName : nodeName_(node));
+      }
+
+      function getTrustedAttrContext(node, attrNormalizedName) {
+        var nodeName = getLocalNodeName(node);
+        // `ngSrc` and `ngHref` are written to `src` and `href`, so they need the same context
+        var name = attrNormalizedName.toLowerCase().replace(/^ng(src|href)$/, '$1');
+
+        switch (name) {
+          case 'srcdoc':
+            return $sce.HTML;
+          case 'src':
+            // All nodes with src attributes require a RESOURCE_URL value, except for
+            // img and various html5 media nodes, which require the MEDIA_URL context.
+            return MEDIA_SRC_ELEMENTS[nodeName] ? $sce.MEDIA_URL : $sce.RESOURCE_URL;
+          case 'href':
+          case 'xlinkhref':
+            if (nodeName === 'a' || nodeName === 'area') return $sce.URL;
+            if (nodeName === 'image') return $sce.MEDIA_URL;
+            // Everything else that is not explicitly allowed is untrusted for `xlink:href`
+            if (name === 'xlinkhref') return $sce.RESOURCE_URL;
+            // - base: If relative URLs can go where they are not expected to, then all sorts of trust
+            //   issues can arise.
+            // - link: Can be stylesheets or imports, which can run script in the current origin.
+            // - script: SVG scripts use `href` instead of `src`.
+            if (RESOURCE_HREF_ELEMENTS[nodeName]) return $sce.RESOURCE_URL;
+            if (nodeName === 'feimage') return $sce.MEDIA_URL;
+            // Unlike `xlink:href`, this has to support the common `href="#{{id}}"`
+            if (nodeName === 'use') return $sce.URL;
+            // Every MathML element can be a link
+            if (node.namespaceURI === 'http://www.w3.org/1998/Math/MathML') return $sce.URL;
+            return;
+          case 'ping':
+            return nodeName === 'a' || nodeName === 'area' ? $sce.URL : undefined;
+          case 'action':
+            return nodeName === 'form' ? $sce.RESOURCE_URL : undefined;
+          case 'data':
+          case 'codebase':
+          case 'code':
+            return nodeName === 'object' || nodeName === 'applet' ? $sce.RESOURCE_URL : undefined;
+          case 'poster':
+            return nodeName === 'video' ? $sce.MEDIA_URL : undefined;
+          case 'background':
+            return BACKGROUND_ELEMENTS[nodeName] ? $sce.MEDIA_URL : undefined;
         }
-        // All nodes with src attributes require a RESOURCE_URL value, except for
-        // img and various html5 media nodes, which require the MEDIA_URL context.
-        if (attrNormalizedName === 'src' || attrNormalizedName === 'ngSrc') {
-          if (['img', 'video', 'audio', 'source', 'track'].indexOf(nodeName) === -1) {
-            return $sce.RESOURCE_URL;
-          }
-          return $sce.MEDIA_URL;
-        } else if (attrNormalizedName === 'xlinkHref') {
-          // Some xlink:href are okay, most aren't
-          if (nodeName === 'image') return $sce.MEDIA_URL;
-          if (nodeName === 'a') return $sce.URL;
-          return $sce.RESOURCE_URL;
-        } else if (
-          // Formaction
-          (nodeName === 'form' && attrNormalizedName === 'action') ||
-          // If relative URLs can go where they are not expected to, then
-          // all sorts of trust issues can arise.
-          (nodeName === 'base' && attrNormalizedName === 'href') ||
-          // links can be stylesheets or imports, which can run script in the current origin
-          (nodeName === 'link' && attrNormalizedName === 'href')
-        ) {
-          return $sce.RESOURCE_URL;
-        } else if (nodeName === 'a' && (attrNormalizedName === 'href' || attrNormalizedName === 'ngHref')) {
-          return $sce.URL;
+      }
+
+      /**
+       * SVG animations can replace the (sanitized) `href` of their parent element. There is no context for
+       * their values, because e.g. `values` is a list, so dynamic values are not supported at all.
+       */
+      function assertNoLinkAnimation(node, attrNormalizedName) {
+        if (!SVG_ANIMATION_ELEMENTS[getLocalNodeName(node)]) return;
+
+        var name = attrNormalizedName.toLowerCase();
+        var target = trim(node.getAttribute('attributeName') || node.getAttribute('attributename') || '')
+          .toLowerCase()
+          .replace(/^.*:/, '');
+
+        if (name === 'attributename' || (SVG_ANIMATION_VALUE_ATTRS[name] && target === 'href')) {
+          throw $compileMinErr(
+            'svganim',
+            "Interpolations that can change the 'href' attribute through an SVG animation are disallowed. Element: {0}",
+            startingTag(node)
+          );
         }
       }
 
@@ -4035,20 +4122,21 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       function sanitizeSrcsetPropertyValue(value) {
         return sanitizeSrcset($sce.valueOf(value), 'ng-prop-srcset');
       }
-      function addPropertyDirective(node, directives, attrName, propName) {
+      function getPropSanitizer(nodeName, propName) {
+        // Sanitize img[srcset] + source[srcset] + link[imageSrcset] values.
+        if (
+          (propName === 'srcset' && (nodeName === 'img' || nodeName === 'source')) ||
+          (propName === 'imageSrcset' && nodeName === 'link')
+        ) {
+          return sanitizeSrcsetPropertyValue;
+        }
+        var trustedContext = getTrustedPropContext(nodeName, propName);
+        return trustedContext ? $sce.getTrusted.bind($sce, trustedContext) : identity;
+      }
+
+      function addPropertyDirective(directives, attrName, propName) {
         if (EVENT_HANDLER_ATTR_REGEXP.test(propName)) {
           throw $compileMinErr('nodomevents', 'Property bindings for HTML DOM event properties are disallowed');
-        }
-
-        var nodeName = nodeName_(node);
-        var trustedContext = getTrustedPropContext(nodeName, propName);
-
-        var sanitizer = identity;
-        // Sanitize img[srcset] + source[srcset] values.
-        if (propName === 'srcset' && (nodeName === 'img' || nodeName === 'source')) {
-          sanitizer = sanitizeSrcsetPropertyValue;
-        } else if (trustedContext) {
-          sanitizer = $sce.getTrusted.bind($sce, trustedContext);
         }
 
         directives.push({
@@ -4062,6 +4150,9 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
 
             return {
               pre: function ngPropPreLinkFn(scope, $element) {
+                // A directive with `replace: true` can have changed the element since it was collected
+                var sanitizer = getPropSanitizer(getLocalNodeName($element[0]), propName);
+
                 function applyPropValue() {
                   var propValue = ngPropGetter(scope);
                   $element[0][propName] = sanitizer(propValue);
@@ -4083,7 +4174,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
 
       function addAttrInterpolateDirective(node, directives, value, name, isNgAttr) {
         var nodeName = nodeName_(node);
-        var trustedContext = getTrustedAttrContext(nodeName, name);
+        var trustedContext = getTrustedAttrContext(node, name);
         var mustHaveExpression = !isNgAttr;
         var allOrNothing = ALL_OR_NOTHING_ATTRS[name] || isNgAttr;
 
@@ -4104,6 +4195,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           throw $compileMinErr('nodomevents', 'Interpolations for HTML DOM event attributes are disallowed');
         }
 
+        assertNoLinkAnimation(node, name);
+
         directives.push({
           priority: 100,
           compile: function () {
@@ -4113,11 +4206,22 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
 
                 // If the attribute has changed since last $interpolate()ed
                 var newValue = attr[name];
-                if (newValue !== value) {
+                var isValueChanged = newValue !== value;
+                var isNodeChanged = nodeName_(element) !== nodeName;
+                // a directive with `replace: true` can have added the `attributeName`
+                assertNoLinkAnimation(element[0], name);
+                if (isNodeChanged) {
+                  // a directive with `replace: true` has changed the element, which can need another context
+                  nodeName = nodeName_(element);
+                  trustedContext = getTrustedAttrContext(element[0], name);
+                }
+                if (isValueChanged || isNodeChanged) {
                   // we need to interpolate again since the attribute value has been updated
                   // (e.g. by another directive's compile function)
                   // ensure unset/empty values make interpolateFn falsy
-                  interpolateFn = newValue && $interpolate(newValue, true, trustedContext, allOrNothing);
+                  interpolateFn =
+                    newValue &&
+                    $interpolate(newValue, isValueChanged || mustHaveExpression, trustedContext, allOrNothing);
                   value = newValue;
                 }
 

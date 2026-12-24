@@ -3,7 +3,7 @@
 /* exported toDebugString */
 
 function serializeObject(obj, maxDepth) {
-  var seen = [];
+  var seen = new Set();
 
   // There is no direct way to stringify object until reaching a specific depth
   // and a very deep object can cause a performance issue, so we copy the object
@@ -16,9 +16,9 @@ function serializeObject(obj, maxDepth) {
   return JSON.stringify(obj, function (key, val) {
     val = toJsonReplacer(key, val);
     if (isObject(val)) {
-      if (seen.indexOf(val) >= 0) return '...';
+      if (seen.has(val)) return '...';
 
-      seen.push(val);
+      seen.add(val);
     }
     return val;
   });
