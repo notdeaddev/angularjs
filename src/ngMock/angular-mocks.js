@@ -2706,24 +2706,22 @@ angular.mock.$ComponentControllerProvider = [
  *
  * @installation
  *
- *  First, download the file:
- *  * [Google CDN](https://developers.google.com/speed/libraries/devguide#angularjs) e.g.
- *    `"//ajax.googleapis.com/ajax/libs/angularjs/X.Y.Z/angular-mocks.js"`
- *  * [NPM](https://www.npmjs.com/) e.g. `npm install angular-mocks@X.Y.Z`
- *  * [Bower](http://bower.io) e.g. `bower install angular-mocks#X.Y.Z`
- *  * [code.angularjs.org](https://code.angularjs.org/) (discouraged for production use)  e.g.
- *    `"//code.angularjs.org/X.Y.Z/angular-mocks.js"`
+ * First, install the package, in exactly the same version as `angular`:
  *
- * where X.Y.Z is the AngularJS version you are running.
+ * ```
+ * npm install --save-dev angular-mocks@npm:@notdeaddev/angular-mocks
+ * ```
+ *
+ * See {@link misc/downloading Downloading} for more details.
  *
  * Then, configure your test runner to load `angular-mocks.js` after `angular.js`.
- * This example uses <a href="http://karma-runner.github.io/">Karma</a>:
+ * This example uses <a href="https://karma-runner.github.io/">Karma</a>:
  *
  * ```
  * config.set({
  *   files: [
- *     'build/angular.js', // and other module files you need
- *     'build/angular-mocks.js',
+ *     'node_modules/angular/angular.js', // and other module files you need
+ *     'node_modules/angular-mocks/angular-mocks.js',
  *     '<path/to/application/files>',
  *     '<path/to/spec/files>'
  *   ]

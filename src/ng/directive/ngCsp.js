@@ -9,7 +9,7 @@
  * @description
  *
  * AngularJS has some features that can conflict with certain restrictions that are applied when using
- * [CSP (Content Security Policy)](https://developer.mozilla.org/en/Security/CSP) rules.
+ * [CSP (Content Security Policy)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) rules.
  *
  * If you intend to implement CSP with these rules then you must tell AngularJS not to use these
  * features.

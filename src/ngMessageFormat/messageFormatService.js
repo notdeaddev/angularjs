@@ -20,10 +20,9 @@
  * with a syntax for handling pluralization and gender specific messages, which is based on the
  * [ICU MessageFormat syntax][ICU].
  *
- * See [the design doc][ngMessageFormat doc] for more information.
+ * See the {@link guide/i18n i18n guide} for more information.
  *
- * [ICU]: http://userguide.icu-project.org/formatparse/messages#TOC-MessageFormat
- * [ngMessageFormat doc]: https://docs.google.com/a/google.com/document/d/1pbtW2yvtmFBikfRrJd8VAsabiFkKezmYZ_PbgdjQOVU/edit
+ * [ICU]: https://unicode-org.github.io/icu/userguide/format_parse/messages/
  *
  * ## Examples
  *
