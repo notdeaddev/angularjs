@@ -33,12 +33,17 @@
          <button ng-click="doGreeting(greeting)">ALERT</button>
        </div>
      </file>
-     <file name="protractor.js" type="protractor">
-      it('should display the greeting in the input box', function() {
-       element(by.model('greeting')).sendKeys('Hello, E2E Tests');
-       // If we click the button it will block the test runner
-       // element(':button').click();
-      });
+     <file name="e2e.spec.js" type="e2e">
+       test('should alert the greeting', async ({ page }) => {
+         await page.getByLabel('greeting').fill('Hello, E2E Tests');
+
+         const dialogPromise = page.waitForEvent('dialog');
+         const click = page.getByRole('button', { name: 'ALERT' }).click();
+         const dialog = await dialogPromise;
+         expect(dialog.message()).toBe('Hello, E2E Tests');
+         await dialog.accept();
+         await click;
+       });
      </file>
    </example>
  */

@@ -436,19 +436,18 @@ function $RouteProvider() {
        *
        *   </file>
        *
-       *   <file name="protractor.js" type="protractor">
-       *     it('should load and compile correct template', function() {
-       *       element(by.linkText('Moby: Ch1')).click();
-       *       var content = element(by.css('[ng-view]')).getText();
-       *       expect(content).toMatch(/controller: ChapterController/);
-       *       expect(content).toMatch(/Book Id: Moby/);
-       *       expect(content).toMatch(/Chapter Id: 1/);
+       *   <file name="e2e.spec.js" type="e2e">
+       *     test('should load and compile correct template', async ({ page }) => {
+       *       await page.getByRole('link', { name: 'Moby: Ch1', exact: true }).click();
+       *       const content = page.locator('[ng-view]');
+       *       await expect(content).toHaveText(/controller: ChapterController/);
+       *       await expect(content).toHaveText(/Book Id: Moby/);
+       *       await expect(content).toHaveText(/Chapter Id: 1/);
        *
-       *       element(by.partialLinkText('Scarlet')).click();
+       *       await page.getByRole('link', { name: 'Scarlet' }).click();
        *
-       *       content = element(by.css('[ng-view]')).getText();
-       *       expect(content).toMatch(/controller: BookController/);
-       *       expect(content).toMatch(/Book Id: Scarlet/);
+       *       await expect(content).toHaveText(/controller: BookController/);
+       *       await expect(content).toHaveText(/Book Id: Scarlet/);
        *     });
        *   </file>
        * </example>

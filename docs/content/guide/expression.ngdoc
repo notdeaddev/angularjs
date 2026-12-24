@@ -59,9 +59,9 @@ the method from your view. If you want to `eval()` an AngularJS expression yours
     </span>
   </file>
 
-  <file name="protractor.js" type="protractor">
-    it('should calculate expression in binding', function() {
-      expect(element(by.binding('1+2')).getText()).toEqual('1+2=3');
+  <file name="e2e.spec.js" type="e2e">
+    test('should calculate expression in binding', async ({ page }) => {
+      await expect(page.locator('span')).toHaveText('1+2=3');
     });
   </file>
 </example>
@@ -98,12 +98,12 @@ You can try evaluating different expressions here:
       }]);
   </file>
 
-  <file name="protractor.js" type="protractor">
-    it('should allow user expression testing', function() {
-      element(by.css('.expressions button')).click();
-      var lis = element(by.css('.expressions ul')).all(by.repeater('expr in exprs'));
-      expect(lis.count()).toBe(1);
-      expect(lis.get(0).getText()).toEqual('[ X ] 3*10|currency => $30.00');
+  <file name="e2e.spec.js" type="e2e">
+    test('should allow user expression testing', async ({ page }) => {
+      await page.locator('.expressions button').click();
+      const lis = page.locator('.expressions ul [ng-repeat^="expr in exprs"]');
+      await expect(lis).toHaveCount(1);
+      await expect(lis.first()).toHaveText('[ X ] 3*10|currency => $30.00');
     });
   </file>
 </example>
@@ -143,22 +143,14 @@ identifier `$locals`.
       }]);
   </file>
 
-  <file name="protractor.js" type="protractor">
-    it('should calculate expression in binding', function() {
-      if (browser.params.browser === 'safari') {
-        // Safari can't handle dialogs.
-        return;
-      }
-      element(by.css('[ng-click="greet()"]')).click();
-
-      // We need to give the browser time to display the alert
-      browser.wait(protractor.ExpectedConditions.alertIsPresent(), 1000);
-
-      var alertDialog = browser.switchTo().alert();
-
-      expect(alertDialog.getText()).toEqual('Hello World');
-
-      alertDialog.accept();
+  <file name="e2e.spec.js" type="e2e">
+    test('should calculate expression in binding', async ({ page }) => {
+      const dialogPromise = page.waitForEvent('dialog');
+      const click = page.getByRole('button', { name: 'Greet', exact: true }).click();
+      const dialog = await dialogPromise;
+      expect(dialog.message()).toBe('Hello World');
+      await dialog.accept();
+      await click;
     });
   </file>
 </example>
@@ -264,27 +256,27 @@ result is a non-undefined value (see value stabilization algorithm below).
         };
       }]);
   </file>
-  <file name="protractor.js" type="protractor">
-    it('should freeze binding after its value has stabilized', function() {
-      var oneTimeBinding = element(by.id('one-time-binding-example'));
-      var normalBinding = element(by.id('normal-binding-example'));
+  <file name="e2e.spec.js" type="e2e">
+    test('should freeze binding after its value has stabilized', async ({ page }) => {
+      const oneTimeBinding = page.locator('#one-time-binding-example');
+      const normalBinding = page.locator('#normal-binding-example');
 
-      expect(oneTimeBinding.getText()).toEqual('One time binding:');
-      expect(normalBinding.getText()).toEqual('Normal binding:');
-      element(by.buttonText('Click Me')).click();
+      await expect(oneTimeBinding).toHaveText('One time binding:');
+      await expect(normalBinding).toHaveText('Normal binding:');
+      await page.getByRole('button', { name: 'Click Me', exact: true }).click();
 
-      expect(oneTimeBinding.getText()).toEqual('One time binding: Igor');
-      expect(normalBinding.getText()).toEqual('Normal binding: Igor');
-      element(by.buttonText('Click Me')).click();
+      await expect(oneTimeBinding).toHaveText('One time binding: Igor');
+      await expect(normalBinding).toHaveText('Normal binding: Igor');
+      await page.getByRole('button', { name: 'Click Me', exact: true }).click();
 
-      expect(oneTimeBinding.getText()).toEqual('One time binding: Igor');
-      expect(normalBinding.getText()).toEqual('Normal binding: Misko');
+      await expect(oneTimeBinding).toHaveText('One time binding: Igor');
+      await expect(normalBinding).toHaveText('Normal binding: Misko');
 
-      element(by.buttonText('Click Me')).click();
-      element(by.buttonText('Click Me')).click();
+      await page.getByRole('button', { name: 'Click Me', exact: true }).click();
+      await page.getByRole('button', { name: 'Click Me', exact: true }).click();
 
-      expect(oneTimeBinding.getText()).toEqual('One time binding: Igor');
-      expect(normalBinding.getText()).toEqual('Normal binding: Lucas');
+      await expect(oneTimeBinding).toHaveText('One time binding: Igor');
+      await expect(normalBinding).toHaveText('Normal binding: Lucas');
     });
   </file>
 </example>

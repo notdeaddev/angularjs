@@ -1,6 +1,6 @@
 'use strict';
 
-var exclusionRegex = /^index|examples\/|ptore2e\//;
+var exclusionRegex = /^index|examples\/|docs-e2e\//;
 
 module.exports = function createSitemap() {
   return {

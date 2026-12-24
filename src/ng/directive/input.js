@@ -108,29 +108,31 @@ var inputType = {
            <code>myForm.$error.required = {{!!myForm.$error.required}}</code><br/>
           </form>
         </file>
-        <file name="protractor.js" type="protractor">
-          var text = element(by.binding('example.text'));
-          var valid = element(by.binding('myForm.input.$valid'));
-          var input = element(by.model('example.text'));
+        <file name="e2e.spec.js" type="e2e">
+          let text, valid, input;
 
-          it('should initialize to model', function() {
-            expect(text.getText()).toContain('guest');
-            expect(valid.getText()).toContain('true');
+          test.beforeEach(({ page }) => {
+            text = page.getByText('text =');
+            valid = page.getByText('myForm.input.$valid =');
+            input = page.locator('[ng-model="example.text"]');
           });
 
-          it('should be invalid if empty', function() {
-            input.clear();
-            input.sendKeys('');
-
-            expect(text.getText()).toEqual('text =');
-            expect(valid.getText()).toContain('false');
+          test('should initialize to model', async () => {
+            await expect(text).toContainText('guest');
+            await expect(valid).toContainText('true');
           });
 
-          it('should be invalid if multi word', function() {
-            input.clear();
-            input.sendKeys('hello world');
+          test('should be invalid if empty', async () => {
+            await input.fill('');
 
-            expect(valid.getText()).toContain('false');
+            await expect(text).toHaveText('text =');
+            await expect(valid).toContainText('false');
+          });
+
+          test('should be invalid if multi word', async () => {
+            await input.fill('hello world');
+
+            await expect(valid).toContainText('false');
           });
         </file>
       </example>
@@ -203,37 +205,31 @@ var inputType = {
            <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
        </form>
      </file>
-     <file name="protractor.js" type="protractor">
-        var value = element(by.binding('example.value | date: "yyyy-MM-dd"'));
-        var valid = element(by.binding('myForm.input.$valid'));
+     <file name="e2e.spec.js" type="e2e">
+       let value, valid, input;
 
-        // currently protractor/webdriver does not support
-        // sending keys to all known HTML5 input controls
-        // for various browsers (see https://github.com/angular/protractor/issues/562).
-        function setInput(val) {
-          // set the value of the element and force validation.
-          var scr = "var ipt = document.getElementById('exampleInput'); " +
-          "ipt.value = '" + val + "';" +
-          "angular.element(ipt).scope().$apply(function(s) { s.myForm[ipt.name].$setViewValue('" + val + "'); });";
-          browser.executeScript(scr);
-        }
+       test.beforeEach(({ page }) => {
+         value = page.getByText('value =');
+         valid = page.getByText('myForm.input.$valid =');
+         input = page.locator('#exampleInput');
+       });
 
-        it('should initialize to model', function() {
-          expect(value.getText()).toContain('2013-10-22');
-          expect(valid.getText()).toContain('myForm.input.$valid = true');
-        });
+       test('should initialize to model', async () => {
+         await expect(value).toContainText('2013-10-22');
+         await expect(valid).toHaveText('myForm.input.$valid = true');
+       });
 
-        it('should be invalid if empty', function() {
-          setInput('');
-          expect(value.getText()).toEqual('value =');
-          expect(valid.getText()).toContain('myForm.input.$valid = false');
-        });
+       test('should be invalid if empty', async () => {
+         await input.fill('');
+         await expect(value).toHaveText('value =');
+         await expect(valid).toHaveText('myForm.input.$valid = false');
+       });
 
-        it('should be invalid if over max', function() {
-          setInput('2015-01-01');
-          expect(value.getText()).toContain('');
-          expect(valid.getText()).toContain('myForm.input.$valid = false');
-        });
+       test('should be invalid if over max', async () => {
+         await input.fill('2015-01-01');
+         await expect(value).toHaveText('value =');
+         await expect(valid).toHaveText('myForm.input.$valid = false');
+       });
      </file>
      </example>
      */
@@ -307,36 +303,30 @@ var inputType = {
         <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
       </form>
     </file>
-    <file name="protractor.js" type="protractor">
-      var value = element(by.binding('example.value | date: "yyyy-MM-ddTHH:mm:ss"'));
-      var valid = element(by.binding('myForm.input.$valid'));
+    <file name="e2e.spec.js" type="e2e">
+      let value, valid, input;
 
-      // currently protractor/webdriver does not support
-      // sending keys to all known HTML5 input controls
-      // for various browsers (https://github.com/angular/protractor/issues/562).
-      function setInput(val) {
-        // set the value of the element and force validation.
-        var scr = "var ipt = document.getElementById('exampleInput'); " +
-        "ipt.value = '" + val + "';" +
-        "angular.element(ipt).scope().$apply(function(s) { s.myForm[ipt.name].$setViewValue('" + val + "'); });";
-        browser.executeScript(scr);
-      }
-
-      it('should initialize to model', function() {
-        expect(value.getText()).toContain('2010-12-28T14:57:00');
-        expect(valid.getText()).toContain('myForm.input.$valid = true');
+      test.beforeEach(({ page }) => {
+        value = page.getByText('value =');
+        valid = page.getByText('myForm.input.$valid =');
+        input = page.locator('#exampleInput');
       });
 
-      it('should be invalid if empty', function() {
-        setInput('');
-        expect(value.getText()).toEqual('value =');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
+      test('should initialize to model', async () => {
+        await expect(value).toContainText('2010-12-28T14:57:00');
+        await expect(valid).toHaveText('myForm.input.$valid = true');
       });
 
-      it('should be invalid if over max', function() {
-        setInput('2015-01-01T23:59:00');
-        expect(value.getText()).toContain('');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
+      test('should be invalid if empty', async () => {
+        await input.fill('');
+        await expect(value).toHaveText('value =');
+        await expect(valid).toHaveText('myForm.input.$valid = false');
+      });
+
+      test('should be invalid if over max', async () => {
+        await input.fill('2015-01-01T23:59');
+        await expect(value).toHaveText('value =');
+        await expect(valid).toHaveText('myForm.input.$valid = false');
       });
     </file>
     </example>
@@ -418,37 +408,31 @@ var inputType = {
         <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
      </form>
    </file>
-   <file name="protractor.js" type="protractor">
-      var value = element(by.binding('example.value | date: "HH:mm:ss"'));
-      var valid = element(by.binding('myForm.input.$valid'));
+   <file name="e2e.spec.js" type="e2e">
+     let value, valid, input;
 
-      // currently protractor/webdriver does not support
-      // sending keys to all known HTML5 input controls
-      // for various browsers (https://github.com/angular/protractor/issues/562).
-      function setInput(val) {
-        // set the value of the element and force validation.
-        var scr = "var ipt = document.getElementById('exampleInput'); " +
-        "ipt.value = '" + val + "';" +
-        "angular.element(ipt).scope().$apply(function(s) { s.myForm[ipt.name].$setViewValue('" + val + "'); });";
-        browser.executeScript(scr);
-      }
+     test.beforeEach(({ page }) => {
+       value = page.getByText('value =');
+       valid = page.getByText('myForm.input.$valid =');
+       input = page.locator('#exampleInput');
+     });
 
-      it('should initialize to model', function() {
-        expect(value.getText()).toContain('14:57:00');
-        expect(valid.getText()).toContain('myForm.input.$valid = true');
-      });
+     test('should initialize to model', async () => {
+       await expect(value).toContainText('14:57:00');
+       await expect(valid).toHaveText('myForm.input.$valid = true');
+     });
 
-      it('should be invalid if empty', function() {
-        setInput('');
-        expect(value.getText()).toEqual('value =');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
-      });
+     test('should be invalid if empty', async () => {
+       await input.fill('');
+       await expect(value).toHaveText('value =');
+       await expect(valid).toHaveText('myForm.input.$valid = false');
+     });
 
-      it('should be invalid if over max', function() {
-        setInput('23:59:00');
-        expect(value.getText()).toContain('');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
-      });
+     test('should be invalid if over max', async () => {
+       await input.fill('23:59');
+       await expect(value).toHaveText('value =');
+       await expect(valid).toHaveText('myForm.input.$valid = false');
+     });
    </file>
    </example>
    */
@@ -529,36 +513,30 @@ var inputType = {
         <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
       </form>
     </file>
-    <file name="protractor.js" type="protractor">
-      var value = element(by.binding('example.value | date: "yyyy-Www"'));
-      var valid = element(by.binding('myForm.input.$valid'));
+    <file name="e2e.spec.js" type="e2e">
+      let value, valid, input;
 
-      // currently protractor/webdriver does not support
-      // sending keys to all known HTML5 input controls
-      // for various browsers (https://github.com/angular/protractor/issues/562).
-      function setInput(val) {
-        // set the value of the element and force validation.
-        var scr = "var ipt = document.getElementById('exampleInput'); " +
-        "ipt.value = '" + val + "';" +
-        "angular.element(ipt).scope().$apply(function(s) { s.myForm[ipt.name].$setViewValue('" + val + "'); });";
-        browser.executeScript(scr);
-      }
-
-      it('should initialize to model', function() {
-        expect(value.getText()).toContain('2013-W01');
-        expect(valid.getText()).toContain('myForm.input.$valid = true');
+      test.beforeEach(({ page }) => {
+        value = page.getByText('value =');
+        valid = page.getByText('myForm.input.$valid =');
+        input = page.locator('#exampleInput');
       });
 
-      it('should be invalid if empty', function() {
-        setInput('');
-        expect(value.getText()).toEqual('value =');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
+      test('should initialize to model', async () => {
+        await expect(value).toContainText('2013-W01');
+        await expect(valid).toHaveText('myForm.input.$valid = true');
       });
 
-      it('should be invalid if over max', function() {
-        setInput('2015-W01');
-        expect(value.getText()).toContain('');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
+      test('should be invalid if empty', async () => {
+        await input.fill('');
+        await expect(value).toHaveText('value =');
+        await expect(valid).toHaveText('myForm.input.$valid = false');
+      });
+
+      test('should be invalid if over max', async () => {
+        await input.fill('2015-W01');
+        await expect(value).toHaveText('value =');
+        await expect(valid).toHaveText('myForm.input.$valid = false');
       });
     </file>
     </example>
@@ -632,37 +610,31 @@ var inputType = {
        <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
      </form>
    </file>
-   <file name="protractor.js" type="protractor">
-      var value = element(by.binding('example.value | date: "yyyy-MM"'));
-      var valid = element(by.binding('myForm.input.$valid'));
+   <file name="e2e.spec.js" type="e2e">
+     let value, valid, input;
 
-      // currently protractor/webdriver does not support
-      // sending keys to all known HTML5 input controls
-      // for various browsers (https://github.com/angular/protractor/issues/562).
-      function setInput(val) {
-        // set the value of the element and force validation.
-        var scr = "var ipt = document.getElementById('exampleInput'); " +
-        "ipt.value = '" + val + "';" +
-        "angular.element(ipt).scope().$apply(function(s) { s.myForm[ipt.name].$setViewValue('" + val + "'); });";
-        browser.executeScript(scr);
-      }
+     test.beforeEach(({ page }) => {
+       value = page.getByText('value =');
+       valid = page.getByText('myForm.input.$valid =');
+       input = page.locator('#exampleInput');
+     });
 
-      it('should initialize to model', function() {
-        expect(value.getText()).toContain('2013-10');
-        expect(valid.getText()).toContain('myForm.input.$valid = true');
-      });
+     test('should initialize to model', async () => {
+       await expect(value).toContainText('2013-10');
+       await expect(valid).toHaveText('myForm.input.$valid = true');
+     });
 
-      it('should be invalid if empty', function() {
-        setInput('');
-        expect(value.getText()).toEqual('value =');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
-      });
+     test('should be invalid if empty', async () => {
+       await input.fill('');
+       await expect(value).toHaveText('value =');
+       await expect(valid).toHaveText('myForm.input.$valid = false');
+     });
 
-      it('should be invalid if over max', function() {
-        setInput('2015-01');
-        expect(value.getText()).toContain('');
-        expect(valid.getText()).toContain('myForm.input.$valid = false');
-      });
+     test('should be invalid if over max', async () => {
+       await input.fill('2015-01');
+       await expect(value).toHaveText('value =');
+       await expect(valid).toHaveText('myForm.input.$valid = false');
+     });
    </file>
    </example>
    */
@@ -774,28 +746,30 @@ var inputType = {
            <tt>myForm.$error.required = {{!!myForm.$error.required}}</tt><br/>
           </form>
         </file>
-        <file name="protractor.js" type="protractor">
-          var value = element(by.binding('example.value'));
-          var valid = element(by.binding('myForm.input.$valid'));
-          var input = element(by.model('example.value'));
+        <file name="e2e.spec.js" type="e2e">
+          let value, valid, input;
 
-          it('should initialize to model', function() {
-            expect(value.getText()).toContain('12');
-            expect(valid.getText()).toContain('true');
+          test.beforeEach(({ page }) => {
+            value = page.getByText('value =');
+            valid = page.getByText('myForm.input.$valid =');
+            input = page.locator('[ng-model="example.value"]');
           });
 
-          it('should be invalid if empty', function() {
-            input.clear();
-            input.sendKeys('');
-            expect(value.getText()).toEqual('value =');
-            expect(valid.getText()).toContain('false');
+          test('should initialize to model', async () => {
+            await expect(value).toContainText('12');
+            await expect(valid).toContainText('true');
           });
 
-          it('should be invalid if over max', function() {
-            input.clear();
-            input.sendKeys('123');
-            expect(value.getText()).toEqual('value =');
-            expect(valid.getText()).toContain('false');
+          test('should be invalid if empty', async () => {
+            await input.fill('');
+            await expect(value).toHaveText('value =');
+            await expect(valid).toContainText('false');
+          });
+
+          test('should be invalid if over max', async () => {
+            await input.fill('123');
+            await expect(value).toHaveText('value =');
+            await expect(valid).toContainText('false');
           });
         </file>
       </example>
@@ -871,29 +845,31 @@ var inputType = {
            <tt>myForm.$error.url = {{!!myForm.$error.url}}</tt><br/>
           </form>
         </file>
-        <file name="protractor.js" type="protractor">
-          var text = element(by.binding('url.text'));
-          var valid = element(by.binding('myForm.input.$valid'));
-          var input = element(by.model('url.text'));
+        <file name="e2e.spec.js" type="e2e">
+          let text, valid, input;
 
-          it('should initialize to model', function() {
-            expect(text.getText()).toContain('http://google.com');
-            expect(valid.getText()).toContain('true');
+          test.beforeEach(({ page }) => {
+            text = page.getByText('text =');
+            valid = page.getByText('myForm.input.$valid =');
+            input = page.locator('[ng-model="url.text"]');
           });
 
-          it('should be invalid if empty', function() {
-            input.clear();
-            input.sendKeys('');
-
-            expect(text.getText()).toEqual('text =');
-            expect(valid.getText()).toContain('false');
+          test('should initialize to model', async () => {
+            await expect(text).toContainText('http://google.com');
+            await expect(valid).toContainText('true');
           });
 
-          it('should be invalid if not url', function() {
-            input.clear();
-            input.sendKeys('box');
+          test('should be invalid if empty', async () => {
+            await input.fill('');
 
-            expect(valid.getText()).toContain('false');
+            await expect(text).toHaveText('text =');
+            await expect(valid).toContainText('false');
+          });
+
+          test('should be invalid if not url', async () => {
+            await input.fill('box');
+
+            await expect(valid).toContainText('false');
           });
         </file>
       </example>
@@ -971,28 +947,30 @@ var inputType = {
              <tt>myForm.$error.email = {{!!myForm.$error.email}}</tt><br/>
            </form>
          </file>
-        <file name="protractor.js" type="protractor">
-          var text = element(by.binding('email.text'));
-          var valid = element(by.binding('myForm.input.$valid'));
-          var input = element(by.model('email.text'));
+        <file name="e2e.spec.js" type="e2e">
+          let text, valid, input;
 
-          it('should initialize to model', function() {
-            expect(text.getText()).toContain('me@example.com');
-            expect(valid.getText()).toContain('true');
+          test.beforeEach(({ page }) => {
+            text = page.getByText('text =');
+            valid = page.getByText('myForm.input.$valid =');
+            input = page.locator('[ng-model="email.text"]');
           });
 
-          it('should be invalid if empty', function() {
-            input.clear();
-            input.sendKeys('');
-            expect(text.getText()).toEqual('text =');
-            expect(valid.getText()).toContain('false');
+          test('should initialize to model', async () => {
+            await expect(text).toContainText('me@example.com');
+            await expect(valid).toContainText('true');
           });
 
-          it('should be invalid if not email', function() {
-            input.clear();
-            input.sendKeys('xxx');
+          test('should be invalid if empty', async () => {
+            await input.fill('');
+            await expect(text).toHaveText('text =');
+            await expect(valid).toContainText('false');
+          });
 
-            expect(valid.getText()).toContain('false');
+          test('should be invalid if not email', async () => {
+            await input.fill('xxx');
+
+            await expect(valid).toContainText('false');
           });
         </file>
       </example>
@@ -1076,18 +1054,18 @@ var inputType = {
           </form>
           Note that `ng-value="specialValue"` sets radio item's value to be the value of `$scope.specialValue`.
         </file>
-        <file name="protractor.js" type="protractor">
-          it('should change state', function() {
-            var inputs = element.all(by.model('color.name'));
-            var color = element(by.binding('color.name'));
+        <file name="e2e.spec.js" type="e2e">
+          test('should change state', async ({ page }) => {
+            const inputs = page.locator('[ng-model="color.name"]');
+            const color = page.getByText('color =');
 
-            expect(color.getText()).toContain('blue');
+            await expect(color).toContainText('blue');
 
-            inputs.get(0).click();
-            expect(color.getText()).toContain('red');
+            await inputs.first().click();
+            await expect(color).toContainText('red');
 
-            inputs.get(1).click();
-            expect(color.getText()).toContain('green');
+            await inputs.nth(1).click();
+            await expect(color).toContainText('green');
           });
         </file>
       </example>
@@ -1251,19 +1229,19 @@ var inputType = {
            <tt>value2 = {{checkboxModel.value2}}</tt><br/>
           </form>
         </file>
-        <file name="protractor.js" type="protractor">
-          it('should change state', function() {
-            var value1 = element(by.binding('checkboxModel.value1'));
-            var value2 = element(by.binding('checkboxModel.value2'));
+        <file name="e2e.spec.js" type="e2e">
+          test('should change state', async ({ page }) => {
+            const value1 = page.getByText('value1 =');
+            const value2 = page.getByText('value2 =');
 
-            expect(value1.getText()).toContain('true');
-            expect(value2.getText()).toContain('YES');
+            await expect(value1).toContainText('true');
+            await expect(value2).toContainText('YES');
 
-            element(by.model('checkboxModel.value1')).click();
-            element(by.model('checkboxModel.value2')).click();
+            await page.locator('[ng-model="checkboxModel.value1"]').click();
+            await page.locator('[ng-model="checkboxModel.value2"]').click();
 
-            expect(value1.getText()).toContain('false');
-            expect(value2.getText()).toContain('NO');
+            await expect(value1).toContainText('false');
+            await expect(value2).toContainText('NO');
           });
         </file>
       </example>
@@ -2204,57 +2182,57 @@ function checkboxInputType(scope, element, attr, ctrl, $sniffer, $browser, $filt
          <tt>myForm.$error.maxlength = {{!!myForm.$error.maxlength}}</tt><br/>
        </div>
       </file>
-      <file name="protractor.js" type="protractor">
-        var user = element(by.exactBinding('user'));
-        var userNameValid = element(by.binding('myForm.userName.$valid'));
-        var lastNameValid = element(by.binding('myForm.lastName.$valid'));
-        var lastNameError = element(by.binding('myForm.lastName.$error'));
-        var formValid = element(by.binding('myForm.$valid'));
-        var userNameInput = element(by.model('user.name'));
-        var userLastInput = element(by.model('user.last'));
+      <file name="e2e.spec.js" type="e2e">
+        let user, userNameValid, lastNameValid, lastNameError, formValid, userNameInput, userLastInput;
 
-        it('should initialize to model', function() {
-          expect(user.getText()).toContain('{"name":"guest","last":"visitor"}');
-          expect(userNameValid.getText()).toContain('true');
-          expect(formValid.getText()).toContain('true');
+        test.beforeEach(({ page }) => {
+          user = page.getByText('user =');
+          userNameValid = page.getByText('myForm.userName.$valid =');
+          lastNameValid = page.getByText('myForm.lastName.$valid =');
+          lastNameError = page.getByText('myForm.lastName.$error =');
+          formValid = page.getByText('myForm.$valid =');
+          userNameInput = page.locator('[ng-model="user.name"]');
+          userLastInput = page.locator('[ng-model="user.last"]');
         });
 
-        it('should be invalid if empty when required', function() {
-          userNameInput.clear();
-          userNameInput.sendKeys('');
-
-          expect(user.getText()).toContain('{"last":"visitor"}');
-          expect(userNameValid.getText()).toContain('false');
-          expect(formValid.getText()).toContain('false');
+        test('should initialize to model', async () => {
+          await expect(user).toContainText('{"name":"guest","last":"visitor"}');
+          await expect(userNameValid).toContainText('true');
+          await expect(formValid).toContainText('true');
         });
 
-        it('should be valid if empty when min length is set', function() {
-          userLastInput.clear();
-          userLastInput.sendKeys('');
+        test('should be invalid if empty when required', async () => {
+          await userNameInput.fill('');
 
-          expect(user.getText()).toContain('{"name":"guest","last":""}');
-          expect(lastNameValid.getText()).toContain('true');
-          expect(formValid.getText()).toContain('true');
+          await expect(user).toContainText('{"last":"visitor"}');
+          await expect(userNameValid).toContainText('false');
+          await expect(formValid).toContainText('false');
         });
 
-        it('should be invalid if less than required min length', function() {
-          userLastInput.clear();
-          userLastInput.sendKeys('xx');
+        test('should be valid if empty when min length is set', async () => {
+          await userLastInput.fill('');
 
-          expect(user.getText()).toContain('{"name":"guest"}');
-          expect(lastNameValid.getText()).toContain('false');
-          expect(lastNameError.getText()).toContain('minlength');
-          expect(formValid.getText()).toContain('false');
+          await expect(user).toContainText('{"name":"guest","last":""}');
+          await expect(lastNameValid).toContainText('true');
+          await expect(formValid).toContainText('true');
         });
 
-        it('should be invalid if longer than max length', function() {
-          userLastInput.clear();
-          userLastInput.sendKeys('some ridiculously long name');
+        test('should be invalid if less than required min length', async () => {
+          await userLastInput.fill('xx');
 
-          expect(user.getText()).toContain('{"name":"guest"}');
-          expect(lastNameValid.getText()).toContain('false');
-          expect(lastNameError.getText()).toContain('maxlength');
-          expect(formValid.getText()).toContain('false');
+          await expect(user).toContainText('{"name":"guest"}');
+          await expect(lastNameValid).toContainText('false');
+          await expect(lastNameError).toContainText('minlength');
+          await expect(formValid).toContainText('false');
+        });
+
+        test('should be invalid if longer than max length', async () => {
+          await userLastInput.fill('some ridiculously long name');
+
+          await expect(user).toContainText('{"name":"guest"}');
+          await expect(lastNameValid).toContainText('false');
+          await expect(lastNameError).toContainText('maxlength');
+          await expect(formValid).toContainText('false');
         });
       </file>
     </example>
@@ -2374,15 +2352,20 @@ var CONSTANT_VALUE_REGEXP = /^(true|false|\d+)$/;
           <div>You chose {{my.favorite}}</div>
         </form>
       </file>
-      <file name="protractor.js" type="protractor">
-        var favorite = element(by.binding('my.favorite'));
+      <file name="e2e.spec.js" type="e2e">
+        let favorite;
 
-        it('should initialize to model', function() {
-          expect(favorite.getText()).toContain('unicorns');
+        test.beforeEach(({ page }) => {
+          favorite = page.getByText('You chose');
         });
-        it('should bind the values to the inputs', function() {
-          element.all(by.model('my.favorite')).get(0).click();
-          expect(favorite.getText()).toContain('pizza');
+
+        test('should initialize to model', async () => {
+          await expect(favorite).toContainText('unicorns');
+        });
+
+        test('should bind the values to the inputs', async ({ page }) => {
+          await page.locator('[ng-model="my.favorite"]').first().click();
+          await expect(favorite).toContainText('pizza');
         });
       </file>
     </example>

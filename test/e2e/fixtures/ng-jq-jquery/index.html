@@ -1,13 +1,14 @@
 <!doctype html>
-<html ng-app="test" ng-jq="jQuery_2_1_0">
+<html ng-app="test" ng-jq="customJQuery">
   <body>
     <span>{{jqueryVersion}}</span>
 
-    <script src="http://ajax.googleapis.com/ajax/libs/jquery/2.1.0/jquery.min.js"></script>
+    <script src="/node_modules/jquery/dist/jquery.js"></script>
     <script>
-      var jQuery_2_1_0 = jQuery.noConflict();
+      var customJQuery = jQuery.noConflict();
+      customJQuery.fn.jquery = 'custom';
     </script>
-    <script src="../../../../node_modules/jquery/dist/jquery.js"></script>
+    <script src="/node_modules/jquery/dist/jquery.js"></script>
     <script src="angular.js"></script>
     <script src="script.js"></script>
   </body>

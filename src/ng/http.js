@@ -1027,35 +1027,44 @@ function $HttpProvider() {
 <file name="http-hello.html">
   Hello, $http!
 </file>
-<file name="protractor.js" type="protractor">
-  var status = element(by.binding('status'));
-  var data = element(by.binding('data'));
-  var fetchBtn = element(by.id('fetchbtn'));
-  var sampleGetBtn = element(by.id('samplegetbtn'));
-  var invalidJsonpBtn = element(by.id('invalidjsonpbtn'));
+<file name="e2e.spec.js" type="e2e">
+  let status, data;
 
-  it('should make an xhr GET request', function() {
-    sampleGetBtn.click();
-    fetchBtn.click();
-    expect(status.getText()).toMatch('200');
-    expect(data.getText()).toMatch(/Hello, \$http!/);
+  test.beforeEach(({ page }) => {
+    status = page.getByText('http status code:');
+    data = page.getByText('http response data:');
   });
 
-// Commented out due to flakes. See https://github.com/angular/angular.js/issues/9185
-// it('should make a JSONP request to angularjs.org', function() {
-//   var sampleJsonpBtn = element(by.id('samplejsonpbtn'));
-//   sampleJsonpBtn.click();
-//   fetchBtn.click();
-//   expect(status.getText()).toMatch('200');
-//   expect(data.getText()).toMatch(/Super Hero!/);
-// });
+  test('should make an xhr GET request', async ({ page }) => {
+    await page.locator('#samplegetbtn').click();
+    await page.locator('#fetchbtn').click();
+    await expect(status).toContainText('200');
+    await expect(data).toContainText('Hello, $http!');
+  });
 
-  it('should make JSONP request to invalid URL and invoke the error handler',
-      function() {
-    invalidJsonpBtn.click();
-    fetchBtn.click();
-    expect(status.getText()).toMatch('0');
-    expect(data.getText()).toMatch('Request failed');
+  test('should make a JSONP request', async ({ page }) => {
+    // Mock the remote server, so that the test does not depend on it
+    await page.route(/\/greet\.php/, (route, request) => {
+      const callback = new URL(request.url()).searchParams.get('callback');
+      return route.fulfill({
+        contentType: 'text/javascript',
+        body: `${callback}({ greeting: 'Super Hero!' })`
+      });
+    });
+
+    await page.locator('#samplejsonpbtn').click();
+    await page.locator('#fetchbtn').click();
+    await expect(status).toContainText('200');
+    await expect(data).toContainText('Super Hero!');
+  });
+
+  test('should make JSONP request to invalid URL and invoke the error handler', async ({ page }) => {
+    await page.route(/\/doesntexist/, route => route.fulfill({ status: 404 }));
+
+    await page.locator('#invalidjsonpbtn').click();
+    await page.locator('#fetchbtn').click();
+    await expect(status).toHaveText('http status code: 404');
+    await expect(data).toContainText('Request failed');
   });
 </file>
 </example>

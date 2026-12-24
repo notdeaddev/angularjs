@@ -115,24 +115,31 @@
         top:0;
       }
     </file>
-    <file name="protractor.js" type="protractor">
-      var switchElem = element(by.css('[ng-switch]'));
-      var select = element(by.model('selection'));
+    <file name="e2e.spec.js" type="e2e">
+      let content, select;
 
-      it('should start in settings', function() {
-        expect(switchElem.getText()).toMatch(/Settings Div/);
+      test.beforeEach(({ page }) => {
+        content = page.locator('[ng-switch]');
+        select = page.locator('[ng-model="selection"]');
       });
-      it('should change to home', function() {
-        select.all(by.css('option')).get(1).click();
-        expect(switchElem.getText()).toMatch(/Home Span/);
+
+      test('should start in settings', async () => {
+        await expect(content).toHaveText('Settings Div');
       });
-      it('should change to settings via "options"', function() {
-        select.all(by.css('option')).get(2).click();
-        expect(switchElem.getText()).toMatch(/Settings Div/);
+
+      test('should change to home', async () => {
+        await select.selectOption('home');
+        await expect(content).toHaveText('Home Span');
       });
-      it('should select default', function() {
-        select.all(by.css('option')).get(3).click();
-        expect(switchElem.getText()).toMatch(/default/);
+
+      test('should change to settings via "options"', async () => {
+        await select.selectOption('options');
+        await expect(content).toHaveText('Settings Div');
+      });
+
+      test('should select default', async () => {
+        await select.selectOption('other');
+        await expect(content).toHaveText('default');
       });
     </file>
   </example>

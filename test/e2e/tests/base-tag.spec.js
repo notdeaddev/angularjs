@@ -1,33 +1,36 @@
-describe('SCE URL policy when base tags are present', function () {
-  beforeEach(function () {
-    loadFixture('base-tag');
+const { test, expect } = require('@playwright/test');
+
+test.describe('SCE URL policy when base tags are present', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('base-tag/');
   });
 
-  it('allows the page URL (location.href)', function () {
-    expectToBeTrusted(browser.getCurrentUrl(), true);
+  test('allows the page URL (location.href)', async ({ page }) => {
+    expect(await isTrustedUrl(page, page.url())).toBe(true);
   });
 
-  it('blocks off-origin URLs', function () {
-    expectToBeTrusted('http://evil.com', false);
+  test('blocks off-origin URLs', async ({ page }) => {
+    expect(await isTrustedUrl(page, 'http://evil.com')).toBe(false);
   });
 
-  it('allows relative URLs ("/relative")', function () {
-    expectToBeTrusted('/relative', true);
+  test('allows relative URLs ("/relative")', async ({ page }) => {
+    expect(await isTrustedUrl(page, '/relative')).toBe(true);
   });
 
-  it('allows absolute URLs from the base origin', function () {
-    expectToBeTrusted('http://www.example.com/path/to/file.html', true);
+  test('allows absolute URLs from the base origin', async ({ page }) => {
+    expect(await isTrustedUrl(page, 'http://www.example.com/path/to/file.html')).toBe(true);
   });
 
-  it('tracks changes to the base URL', function () {
-    browser.executeScript('document.getElementsByTagName("base")[0].href = "http://xxx.example.com/";');
-    expectToBeTrusted('http://xxx.example.com/path/to/file.html', true);
-    expectToBeTrusted('http://www.example.com/path/to/file.html', false);
+  test('tracks changes to the base URL', async ({ page }) => {
+    await page.evaluate(() => {
+      document.querySelector('base').href = 'http://xxx.example.com/';
+    });
+    expect(await isTrustedUrl(page, 'http://xxx.example.com/path/to/file.html')).toBe(true);
+    expect(await isTrustedUrl(page, 'http://www.example.com/path/to/file.html')).toBe(false);
   });
 
   // Helpers
-  function expectToBeTrusted(url, isTrusted) {
-    var urlIsTrusted = browser.executeScript('return isTrustedUrl(arguments[0])', url);
-    expect(urlIsTrusted).toBe(isTrusted);
+  function isTrustedUrl(page, url) {
+    return page.evaluate(url => window.isTrustedUrl(url), url);
   }
 });

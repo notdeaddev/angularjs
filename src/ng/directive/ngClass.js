@@ -253,41 +253,43 @@ function classDirective(name, selector) {
            color: orange;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       var ps = element.all(by.css('p'));
+     <file name="e2e.spec.js" type="e2e">
+       let ps;
 
-       it('should let you toggle the class', function() {
-
-         expect(ps.first().getAttribute('class')).not.toMatch(/bold/);
-         expect(ps.first().getAttribute('class')).not.toMatch(/has-error/);
-
-         element(by.model('important')).click();
-         expect(ps.first().getAttribute('class')).toMatch(/bold/);
-
-         element(by.model('error')).click();
-         expect(ps.first().getAttribute('class')).toMatch(/has-error/);
+       test.beforeEach(({ page }) => {
+         ps = page.locator('p');
        });
 
-       it('should let you toggle string example', function() {
-         expect(ps.get(1).getAttribute('class')).toBe('');
-         element(by.model('style')).clear();
-         element(by.model('style')).sendKeys('red');
-         expect(ps.get(1).getAttribute('class')).toBe('red');
+       test('should let you toggle the class', async ({ page }) => {
+         await expect(ps.first()).not.toHaveClass(/bold/);
+         await expect(ps.first()).not.toHaveClass(/has-error/);
+
+         await page.locator('[ng-model="important"]').click();
+         await expect(ps.first()).toHaveClass(/bold/);
+
+         await page.locator('[ng-model="error"]').click();
+         await expect(ps.first()).toHaveClass(/has-error/);
        });
 
-       it('array example should have 3 classes', function() {
-         expect(ps.get(2).getAttribute('class')).toBe('');
-         element(by.model('style1')).sendKeys('bold');
-         element(by.model('style2')).sendKeys('strike');
-         element(by.model('style3')).sendKeys('red');
-         expect(ps.get(2).getAttribute('class')).toBe('bold strike red');
+       test('should let you toggle string example', async ({ page }) => {
+         await expect(ps.nth(1)).toHaveClass('');
+         await page.locator('[ng-model="style"]').fill('red');
+         await expect(ps.nth(1)).toHaveClass('red');
        });
 
-       it('array with map example should have 2 classes', function() {
-         expect(ps.last().getAttribute('class')).toBe('');
-         element(by.model('style4')).sendKeys('bold');
-         element(by.model('warning')).click();
-         expect(ps.last().getAttribute('class')).toBe('bold orange');
+       test('array example should have 3 classes', async ({ page }) => {
+         await expect(ps.nth(2)).toHaveClass('');
+         await page.locator('[ng-model="style1"]').fill('bold');
+         await page.locator('[ng-model="style2"]').fill('strike');
+         await page.locator('[ng-model="style3"]').fill('red');
+         await expect(ps.nth(2)).toHaveClass('bold strike red');
+       });
+
+       test('array with map example should have 2 classes', async ({ page }) => {
+         await expect(ps.last()).toHaveClass('');
+         await page.locator('[ng-model="style4"]').fill('bold');
+         await page.locator('[ng-model="warning"]').click();
+         await expect(ps.last()).toHaveClass('bold orange');
        });
      </file>
    </example>
@@ -314,20 +316,17 @@ function classDirective(name, selector) {
          font-size:3em;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-class', function() {
-         expect(element(by.css('.base-class')).getAttribute('class')).not.
-           toMatch(/my-class/);
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-class', async ({ page }) => {
+         await expect(page.locator('.base-class')).not.toHaveClass(/my-class/);
 
-         element(by.id('setbtn')).click();
+         await page.locator('#setbtn').click();
 
-         expect(element(by.css('.base-class')).getAttribute('class')).
-           toMatch(/my-class/);
+         await expect(page.locator('.base-class')).toHaveClass(/my-class/);
 
-         element(by.id('clearbtn')).click();
+         await page.locator('#clearbtn').click();
 
-         expect(element(by.css('.base-class')).getAttribute('class')).not.
-           toMatch(/my-class/);
+         await expect(page.locator('.base-class')).not.toHaveClass(/my-class/);
        });
      </file>
    </example>
@@ -376,12 +375,10 @@ var ngClassDirective = classDirective('', true);
          color: blue;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-class-odd and ng-class-even', function() {
-         expect(element(by.repeater('name in names').row(0).column('name')).getAttribute('class')).
-           toMatch(/odd/);
-         expect(element(by.repeater('name in names').row(1).column('name')).getAttribute('class')).
-           toMatch(/even/);
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-class-odd and ng-class-even', async ({ page }) => {
+         await expect(page.locator('li').first().locator('span')).toHaveClass(/odd/);
+         await expect(page.locator('li').nth(1).locator('span')).toHaveClass(/even/);
        });
      </file>
    </example>
@@ -411,33 +408,33 @@ var ngClassDirective = classDirective('', true);
          transition: 1.5s;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should add new entries to the beginning of the list', function() {
-         var button = element(by.buttonText('Add item'));
-         var rows = element.all(by.repeater('item in items'));
+     <file name="e2e.spec.js" type="e2e">
+       test('should add new entries to the beginning of the list', async ({ page }) => {
+         const button = page.getByRole('button', { name: 'Add item', exact: true });
+         const rows = page.locator('[ng-repeat^="item in items"]');
 
-         expect(rows.count()).toBe(4);
-         expect(rows.get(0).getText()).toBe('Item 3');
-         expect(rows.get(1).getText()).toBe('Item 2');
+         await expect(rows).toHaveCount(4);
+         await expect(rows.first()).toHaveText('Item 3');
+         await expect(rows.nth(1)).toHaveText('Item 2');
 
-         button.click();
+         await button.click();
 
-         expect(rows.count()).toBe(5);
-         expect(rows.get(0).getText()).toBe('Item 4');
-         expect(rows.get(1).getText()).toBe('Item 3');
+         await expect(rows).toHaveCount(5);
+         await expect(rows.first()).toHaveText('Item 4');
+         await expect(rows.nth(1)).toHaveText('Item 3');
        });
 
-       it('should add odd class to odd entries', function() {
-         var button = element(by.buttonText('Add item'));
-         var rows = element.all(by.repeater('item in items'));
+       test('should add odd class to odd entries', async ({ page }) => {
+         const button = page.getByRole('button', { name: 'Add item', exact: true });
+         const rows = page.locator('[ng-repeat^="item in items"]');
 
-         expect(rows.get(0).getAttribute('class')).toMatch(/odd/);
-         expect(rows.get(1).getAttribute('class')).not.toMatch(/odd/);
+         await expect(rows.first()).toHaveClass(/odd/);
+         await expect(rows.nth(1)).not.toHaveClass(/odd/);
 
-         button.click();
+         await button.click();
 
-         expect(rows.get(0).getAttribute('class')).toMatch(/odd/);
-         expect(rows.get(1).getAttribute('class')).not.toMatch(/odd/);
+         await expect(rows.first()).toHaveClass(/odd/);
+         await expect(rows.nth(1)).not.toHaveClass(/odd/);
        });
      </file>
    </example>
@@ -486,12 +483,10 @@ var ngClassOddDirective = classDirective('Odd', 0);
          color: blue;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should check ng-class-odd and ng-class-even', function() {
-         expect(element(by.repeater('name in names').row(0).column('name')).getAttribute('class')).
-           toMatch(/odd/);
-         expect(element(by.repeater('name in names').row(1).column('name')).getAttribute('class')).
-           toMatch(/even/);
+     <file name="e2e.spec.js" type="e2e">
+       test('should check ng-class-odd and ng-class-even', async ({ page }) => {
+         await expect(page.locator('li').first().locator('span')).toHaveClass(/odd/);
+         await expect(page.locator('li').nth(1).locator('span')).toHaveClass(/even/);
        });
      </file>
    </example>
@@ -521,33 +516,33 @@ var ngClassOddDirective = classDirective('Odd', 0);
          transition: 1.5s;
        }
      </file>
-     <file name="protractor.js" type="protractor">
-       it('should add new entries to the beginning of the list', function() {
-         var button = element(by.buttonText('Add item'));
-         var rows = element.all(by.repeater('item in items'));
+     <file name="e2e.spec.js" type="e2e">
+       test('should add new entries to the beginning of the list', async ({ page }) => {
+         const button = page.getByRole('button', { name: 'Add item', exact: true });
+         const rows = page.locator('[ng-repeat^="item in items"]');
 
-         expect(rows.count()).toBe(4);
-         expect(rows.get(0).getText()).toBe('Item 3');
-         expect(rows.get(1).getText()).toBe('Item 2');
+         await expect(rows).toHaveCount(4);
+         await expect(rows.first()).toHaveText('Item 3');
+         await expect(rows.nth(1)).toHaveText('Item 2');
 
-         button.click();
+         await button.click();
 
-         expect(rows.count()).toBe(5);
-         expect(rows.get(0).getText()).toBe('Item 4');
-         expect(rows.get(1).getText()).toBe('Item 3');
+         await expect(rows).toHaveCount(5);
+         await expect(rows.first()).toHaveText('Item 4');
+         await expect(rows.nth(1)).toHaveText('Item 3');
        });
 
-       it('should add even class to even entries', function() {
-         var button = element(by.buttonText('Add item'));
-         var rows = element.all(by.repeater('item in items'));
+       test('should add even class to even entries', async ({ page }) => {
+         const button = page.getByRole('button', { name: 'Add item', exact: true });
+         const rows = page.locator('[ng-repeat^="item in items"]');
 
-         expect(rows.get(0).getAttribute('class')).not.toMatch(/even/);
-         expect(rows.get(1).getAttribute('class')).toMatch(/even/);
+         await expect(rows.first()).not.toHaveClass(/even/);
+         await expect(rows.nth(1)).toHaveClass(/even/);
 
-         button.click();
+         await button.click();
 
-         expect(rows.get(0).getAttribute('class')).not.toMatch(/even/);
-         expect(rows.get(1).getAttribute('class')).toMatch(/even/);
+         await expect(rows.first()).not.toHaveClass(/even/);
+         await expect(rows.nth(1)).toHaveClass(/even/);
        });
      </file>
    </example>

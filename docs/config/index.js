@@ -26,6 +26,7 @@ module.exports = new Package('angularjs', [
 
   .factory(require('./inline-tag-defs/type'))
 
+  .processor(require('./processors/e2e-tests'))
   .processor(require('./processors/error-docs'))
   .processor(require('./processors/index-page'))
   .processor(require('./processors/keywords'))
@@ -97,7 +98,7 @@ module.exports = new Package('angularjs', [
     computePathsProcessor.pathTemplates.push({
       docTypes: ['e2e-test'],
       getPath: function () {},
-      outputPathTemplate: 'ptore2e/${example.id}/${deployment.name}_test.js'
+      outputPathTemplate: '../docs-e2e/${example.id}/${deployment.name}.spec.js'
     });
 
     computePathsProcessor.pathTemplates.push({
@@ -161,6 +162,7 @@ module.exports = new Package('angularjs', [
   .config(
     function (
       generateIndexPagesProcessor,
+      generateE2eTestsProcessor,
       generateProtractorTestsProcessor,
       generateExamplesProcessor,
       debugDeployment,
@@ -176,9 +178,8 @@ module.exports = new Package('angularjs', [
         testDeployment
       ];
 
-      generateProtractorTestsProcessor.deployments = [defaultDeployment, jqueryDeployment];
-
-      generateProtractorTestsProcessor.basePath = 'build/docs/';
+      generateE2eTestsProcessor.deployments = [defaultDeployment, jqueryDeployment];
+      generateProtractorTestsProcessor.$enabled = false;
 
       generateExamplesProcessor.deployments = [
         debugDeployment,

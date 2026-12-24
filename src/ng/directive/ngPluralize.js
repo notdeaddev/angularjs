@@ -126,51 +126,45 @@
           </ng-pluralize>
         </div>
       </file>
-      <file name="protractor.js" type="protractor">
-        it('should show correct pluralized string', function() {
-          var withoutOffset = element.all(by.css('ng-pluralize')).get(0);
-          var withOffset = element.all(by.css('ng-pluralize')).get(1);
-          var countInput = element(by.model('personCount'));
+      <file name="e2e.spec.js" type="e2e">
+        test('should show correct pluralized string', async ({ page }) => {
+          const withoutOffset = page.locator('ng-pluralize').first();
+          const withOffset = page.locator('ng-pluralize').nth(1);
+          const countInput = page.locator('[ng-model="personCount"]');
 
-          expect(withoutOffset.getText()).toEqual('1 person is viewing.');
-          expect(withOffset.getText()).toEqual('Igor is viewing.');
+          await expect(withoutOffset).toHaveText('1 person is viewing.');
+          await expect(withOffset).toHaveText('Igor is viewing.');
 
-          countInput.clear();
-          countInput.sendKeys('0');
+          await countInput.fill('0');
 
-          expect(withoutOffset.getText()).toEqual('Nobody is viewing.');
-          expect(withOffset.getText()).toEqual('Nobody is viewing.');
+          await expect(withoutOffset).toHaveText('Nobody is viewing.');
+          await expect(withOffset).toHaveText('Nobody is viewing.');
 
-          countInput.clear();
-          countInput.sendKeys('2');
+          await countInput.fill('2');
 
-          expect(withoutOffset.getText()).toEqual('2 people are viewing.');
-          expect(withOffset.getText()).toEqual('Igor and Misko are viewing.');
+          await expect(withoutOffset).toHaveText('2 people are viewing.');
+          await expect(withOffset).toHaveText('Igor and Misko are viewing.');
 
-          countInput.clear();
-          countInput.sendKeys('3');
+          await countInput.fill('3');
 
-          expect(withoutOffset.getText()).toEqual('3 people are viewing.');
-          expect(withOffset.getText()).toEqual('Igor, Misko and one other person are viewing.');
+          await expect(withoutOffset).toHaveText('3 people are viewing.');
+          await expect(withOffset).toHaveText('Igor, Misko and one other person are viewing.');
 
-          countInput.clear();
-          countInput.sendKeys('4');
+          await countInput.fill('4');
 
-          expect(withoutOffset.getText()).toEqual('4 people are viewing.');
-          expect(withOffset.getText()).toEqual('Igor, Misko and 2 other people are viewing.');
+          await expect(withoutOffset).toHaveText('4 people are viewing.');
+          await expect(withOffset).toHaveText('Igor, Misko and 2 other people are viewing.');
         });
-        it('should show data-bound names', function() {
-          var withOffset = element.all(by.css('ng-pluralize')).get(1);
-          var personCount = element(by.model('personCount'));
-          var person1 = element(by.model('person1'));
-          var person2 = element(by.model('person2'));
-          personCount.clear();
-          personCount.sendKeys('4');
-          person1.clear();
-          person1.sendKeys('Di');
-          person2.clear();
-          person2.sendKeys('Vojta');
-          expect(withOffset.getText()).toEqual('Di, Vojta and 2 other people are viewing.');
+
+        test('should show data-bound names', async ({ page }) => {
+          const withOffset = page.locator('ng-pluralize').nth(1);
+          const personCount = page.locator('[ng-model="personCount"]');
+          const person1 = page.locator('[ng-model="person1"]');
+          const person2 = page.locator('[ng-model="person2"]');
+          await personCount.fill('4');
+          await person1.fill('Di');
+          await person2.fill('Vojta');
+          await expect(withOffset).toHaveText('Di, Vojta and 2 other people are viewing.');
         });
       </file>
     </example>

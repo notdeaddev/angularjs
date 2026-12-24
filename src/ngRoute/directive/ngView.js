@@ -150,19 +150,16 @@ ngRouteModule.directive('ngView', ngViewFillContentFactory);
 
       </file>
 
-      <file name="protractor.js" type="protractor">
-        it('should load and compile correct template', function() {
-          element(by.linkText('Moby: Ch1')).click();
-          var content = element(by.css('[ng-view]')).getText();
-          expect(content).toMatch(/controller: ChapterCtrl/);
-          expect(content).toMatch(/Book Id: Moby/);
-          expect(content).toMatch(/Chapter Id: 1/);
+      <file name="e2e.spec.js" type="e2e">
+        test('should load and compile correct template', async ({ page }) => {
+          // While the animation is running, there are two views
+          const views = page.locator('[ng-view]');
 
-          element(by.partialLinkText('Scarlet')).click();
+          await page.getByRole('link', { name: 'Moby: Ch1', exact: true }).click();
+          await expect(views).toHaveText([/controller: ChapterCtrl\s*Book Id: Moby\s*Chapter Id: 1/]);
 
-          content = element(by.css('[ng-view]')).getText();
-          expect(content).toMatch(/controller: BookCtrl/);
-          expect(content).toMatch(/Book Id: Scarlet/);
+          await page.getByRole('link', { name: 'Scarlet' }).click();
+          await expect(views).toHaveText([/controller: BookCtrl\s*Book Id: Scarlet/]);
         });
       </file>
     </example>

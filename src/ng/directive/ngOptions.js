@@ -219,16 +219,18 @@ var ngOptionsMinErr = minErr('ngOptions');
           </div>
         </div>
       </file>
-      <file name="protractor.js" type="protractor">
-         it('should check ng-options', function() {
-           expect(element(by.binding('{selected_color:myColor}')).getText()).toMatch('red');
-           element.all(by.model('myColor')).first().click();
-           element.all(by.css('select[ng-model="myColor"] option')).first().click();
-           expect(element(by.binding('{selected_color:myColor}')).getText()).toMatch('black');
-           element(by.css('.nullable select[ng-model="myColor"]')).click();
-           element.all(by.css('.nullable select[ng-model="myColor"] option')).first().click();
-           expect(element(by.binding('{selected_color:myColor}')).getText()).toMatch('null');
-         });
+      <file name="e2e.spec.js" type="e2e">
+        test('should check ng-options', async ({ page }) => {
+          const selected = page.getByText('Currently selected:');
+
+          await expect(selected).toContainText('{"selected_color":{"name":"red"');
+
+          await page.getByLabel('Color (null not allowed):').selectOption('black');
+          await expect(selected).toContainText('{"selected_color":{"name":"black"');
+
+          await page.getByLabel('Color (null allowed):').selectOption('-- choose color --');
+          await expect(selected).toContainText('{"selected_color":null}');
+        });
       </file>
     </example>
  */
