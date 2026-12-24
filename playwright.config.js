@@ -15,7 +15,7 @@ module.exports = defineConfig({
     baseURL: origin,
     browserName,
     launchOptions: { executablePath: browserName === 'chromium' ? process.env.CHROME_BIN : undefined },
-    trace: 'retain-on-failure'
+    trace: { mode: 'retain-on-failure', screenshots: false }
   },
   projects: [
     { name: 'angular', testDir: 'test/e2e/tests', use: { baseURL: `${origin}/e2e/fixtures/` } },
