@@ -10,8 +10,9 @@ test.describe('documentation app', () => {
     errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => {
-      const isExternal = !message.location().url.startsWith(baseURL);
-      const isFavicon = message.location().url.endsWith('/favicon.ico');
+      const { url } = message.location();
+      const isExternal = url && !url.startsWith(baseURL);
+      const isFavicon = url.endsWith('/favicon.ico');
       if (message.type() === 'error' && !isExternal && !isFavicon) errors.push(message.text());
     });
 
