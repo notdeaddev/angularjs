@@ -73,7 +73,26 @@ Internet Explorer is no longer tested. See {@link guide/ie Browser Support}.
 
 ### Other changes
 
-<!-- 1.9-CHANGES -->
+The security fixes are stricter than 1.8.3 in some rare cases. Search your application for these:
+
+- **Dynamic URLs of `<link ng-href>`, `<base ng-href>`, `<script href>` and `<object data>`** have to be trusted resource
+  URLs. URLs of the same origin always are. Add other origins to
+  {@link ng.$sceDelegateProvider#trustedResourceUrlList `trustedResourceUrlList`}. The value has to be a single
+  expression: write `ng-attr-data="{{getUrl(id)}}"` instead of `ng-attr-data="/files/{{id}}"`.
+- **SVG animations:** a binding that can change the `href` of a link through `<animate>` or `<set>` throws
+  {@link error/$compile/svganim $compile:svganim}. Bind the `href` of the link instead.
+- **Assignments through prototypes:** `ng-model="data[key1][key2]"` throws {@link error/$parse/protokey $parse:protokey},
+  if a key is e.g. `__proto__` or `constructor`.
+- **Regular expressions in `trustedResourceUrlList` and `bannedResourceUrlList`:** all alternatives have to match the
+  complete URL. `/https:\/\/a\.com\/.*|https:\/\/b\.com/` trusted every URL that starts with `https://a.com/`, or ends with
+  `https://b.com`. Now it trusts only `https://a.com/...` and exactly `https://b.com`.
+- **Other changes to these lists:** credentials (`https://user:password@host/`) and the trailing dot of a host name are
+  removed from the URL before it is matched. Patterns that start with a wildcard, like `*://a.com/**`, do not trust
+  `javascript:` and `data:` URLs anymore. Only `**` does.
+- **Form names:** if the name of a form is interpolated, e.g. `name="form_{{id}}"`, then the result has to be a plain path
+  like `form_1` or `vm.forms['a-1']`. Otherwise the form is not published on the scope.
+- **`number` and `currency` filters** show at most 100 fraction digits.
+- **Error messages** link to this site, and the links do not contain the version. This only matters, if you parse them.
 
 
 ## Migrating from 1.7 to 1.8

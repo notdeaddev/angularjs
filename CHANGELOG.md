@@ -7,7 +7,36 @@ project is not affiliated with Google.
 
 ## Security Fixes
 
-<!-- CVE-LIST -->
+These vulnerabilities of AngularJS 1.8.3 are fixed:
+
+- **$compile:** `srcset` of `<img>` and `<source>` could load images from untrusted URLs, or need too much time:
+  [CVE-2024-8372](https://nvd.nist.gov/vuln/detail/CVE-2024-8372),
+  [CVE-2024-8373](https://nvd.nist.gov/vuln/detail/CVE-2024-8373),
+  [CVE-2024-21490](https://nvd.nist.gov/vuln/detail/CVE-2024-21490)
+- **$compile, $sanitize:** the `href` of `<area>` and of SVG `<image>` was not sanitized:
+  [CVE-2026-155758](https://nvd.nist.gov/vuln/detail/CVE-2026-155758),
+  [CVE-2025-0716](https://nvd.nist.gov/vuln/detail/CVE-2025-0716),
+  [CVE-2025-2336](https://nvd.nist.gov/vuln/detail/CVE-2025-2336)
+- **$sce:** URLs could bypass the trusted resource URL list, or need too much time:
+  [CVE-2026-11998](https://nvd.nist.gov/vuln/detail/CVE-2026-11998),
+  [CVE-2026-133441](https://nvd.nist.gov/vuln/detail/CVE-2026-133441),
+  [CVE-2026-155759](https://nvd.nist.gov/vuln/detail/CVE-2026-155759)
+- Denial of service through regular expressions in **angular.copy()**
+  ([CVE-2023-26116](https://nvd.nist.gov/vuln/detail/CVE-2023-26116)), **$resource**
+  ([CVE-2023-26117](https://nvd.nist.gov/vuln/detail/CVE-2023-26117)), **input[url]**
+  ([CVE-2023-26118](https://nvd.nist.gov/vuln/detail/CVE-2023-26118)), **linky**
+  ([CVE-2025-4690](https://nvd.nist.gov/vuln/detail/CVE-2025-4690)) and **currency**
+  ([CVE-2022-25844](https://nvd.nist.gov/vuln/detail/CVE-2022-25844))
+
+[CVE-2022-25869](https://nvd.nist.gov/vuln/detail/CVE-2022-25869) only affects Internet Explorer, which is not supported.
+
+Similar problems without a CVE are fixed, too:
+
+- **$compile:** check links, images, forms and embedded documents also for elements with a namespace, for directives
+  with `replace: true`, and for `ng-prop-*`. Do not allow bindings to change links through SVG animations.
+- **$parse, angular.copy(), angular.merge(), $resource:** do not change prototypes
+- **form:** do not run code from interpolated names
+- **ngRoute, date, $sanitize:** need only linear time for untrusted values
 
 ## Breaking Changes
 
@@ -18,6 +47,16 @@ project is not affiliated with Google.
   attacks, has been removed. Close the non-void elements explicitly in HTML strings: write
   `<div></div><span></span>` instead of `<div/><span/>`.
 - **browsers:** Internet Explorer is no longer tested or supported.
+- **$compile:** interpolated values of `<link ng-href>`, `<base ng-href>`, `<script href>` and `<object data>` have to be
+  trusted resource URLs. Bindings that can change a link through an SVG animation throw `$compile:svganim`.
+- **$parse:** assignments that change a prototype, or a function through a computed key, throw `$parse:protokey`.
+- **$sce:** all alternatives of a RegExp in the resource URL lists have to match the complete URL. Credentials, and the
+  trailing dot of the host name, are ignored. A pattern that starts with a wildcard, except for `**`, does not trust
+  `javascript:` and `data:` URLs.
+- **number, currency:** show at most 100 fraction digits.
+- **form:** a form is not published on the scope, if its interpolated name is not a plain path. `__proto__` is not a
+  valid name for forms, controls, directives, services and modules.
+- **minErr:** error messages link to <https://angularjs.notdead.dev/error>, and the links do not contain the version.
 
 See the [migration guide](https://angularjs.notdead.dev/guide/migration) for more details.
 
