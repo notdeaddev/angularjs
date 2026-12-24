@@ -161,8 +161,21 @@ describe('security', function () {
   });
 
   describe('directives with `replace: true`', function () {
+    var observed;
+
     beforeEach(
       module(function ($compileProvider) {
+        $compileProvider.directive(
+          'lazyImage',
+          valueFn({
+            transclude: 'element',
+            link: function (scope, element, attr) {
+              attr.$observe('src', function (value) {
+                observed.push(value);
+              });
+            }
+          })
+        );
         forEach({ myLink: '<a>go</a>', myFrame: '<iframe></iframe>', myForm: '<form></form>' }, function (tpl, name) {
           $compileProvider.directive(name, valueFn({ replace: true, template: tpl }));
           $compileProvider.directive(name + 'Url', valueFn({ replace: true, templateUrl: name + '.html' }));
@@ -183,6 +196,17 @@ describe('security', function () {
     beforeEach(inject(function ($templateCache) {
       $templateCache.put('myLink.html', '<a>go</a>');
     }));
+
+    it('should keep the context for the comment of `transclude: "element"`', function () {
+      var url = 'https://cdn.test/a.png';
+      observed = [];
+      compile('<div><img src="{{x}}" lazy-image></div>', { x: url });
+      expect(observed).toEqual([url]);
+      inject(function ($rootScope) {
+        $rootScope.$apply('x = "' + EVIL + '"');
+      });
+      expect(observed).toEqual([url, 'unsafe:' + EVIL]);
+    });
 
     it('should use the context of the new element for attributes', function () {
       forEach(['my-link', 'my-link-url'], function (name) {

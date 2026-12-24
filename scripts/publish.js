@@ -14,7 +14,12 @@ const dryRun = options.includes('--dry-run');
 
 function npm(...args) {
   // One command line, because npm is a .cmd file on Windows. No argument needs quotes.
-  const { status, stdout, stderr } = spawnSync(['npm', ...args].join(' '), { shell: true, encoding: 'utf8' });
+  const { status, stdout, stderr } = spawnSync(['npm', ...args].join(' '), {
+    shell: true,
+    encoding: 'utf8',
+    // In a terminal, npm can then ask for the second factor
+    stdio: ['inherit', args[0] === 'publish' ? 'inherit' : 'pipe', 'pipe']
+  });
   return { ok: status === 0, stdout, stderr };
 }
 
@@ -35,12 +40,14 @@ function publish() {
     }
 
     const { ok, stderr } = npm('publish', `./build/packages/${dir}`, '--access', 'public', ...options);
-    if (!ok && stderr.includes('ENEEDAUTH') && !process.env.NPM_TOKEN) {
+    if (stderr.includes(dryRun ? 'requires you to be logged in' : 'ENEEDAUTH')) {
+      // Go on with the other packages: a trusted publisher can be missing for only one of them
       console.log(
-        '::warning title=Not published to npm::There is no NPM_TOKEN secret, and npm does not know this workflow ' +
-          'as a trusted publisher. See RELEASE.md, then run this job again.'
+        `::${dryRun ? 'warning' : 'error'} title=No npm credentials::There is no token, and no trusted publisher, for ` +
+          `${id}. See RELEASE.md, then run this job again.`
       );
-      return;
+      if (!dryRun) process.exitCode = 1;
+      continue;
     }
     if (!ok) throw new Error(`Cannot publish ${id}\n${stderr}`);
     console.log(`${id} ${dryRun ? 'can be' : 'is'} published`);

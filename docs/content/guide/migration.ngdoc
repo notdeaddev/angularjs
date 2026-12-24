@@ -91,6 +91,14 @@ The security fixes are stricter than 1.8.3 in some rare cases. Search your appli
   `javascript:` and `data:` URLs anymore. Only `**` does.
 - **Form names:** if the name of a form is interpolated, e.g. `name="form_{{id}}"`, then the result has to be a plain path
   like `form_1` or `vm.forms['a-1']`. Otherwise the form is not published on the scope.
+- **`ng-prop-text`, `ng-prop-text_content` and `ng-prop-inner_text` of `<script>`** need a value from
+  {@link ng.$sce#trustAsJs `$sce.trustAsJs()`}, also for data like `application/ld+json`.
+- **Interpolated `poster` of `<video>` and `background` of tables** are sanitized like the `src` of an image. Add custom
+  schemes to {@link ng.$compileProvider#imgSrcSanitizationTrustedUrlList `imgSrcSanitizationTrustedUrlList`}.
+- **`ng-srcset="{{a}},{{b}}"`** without whitespace is a single URL, as in browsers, if the second URL is relative. Write a
+  space after the comma.
+- **SVG in `$sanitize`:** `fill`, `stroke` and `marker-*` can only refer to elements of the same document, e.g.
+  `url(#gradient)`. Other values with `url(...)` are removed.
 - **`number` and `currency` filters** show at most 100 fraction digits.
 - **Error messages** link to this site, and the links do not contain the version. This only matters, if you parse them.
 

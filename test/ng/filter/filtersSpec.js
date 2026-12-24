@@ -373,6 +373,26 @@ describe('filters', function () {
       expect(date(noon, 'MMMM dd, y GGGG')).toEqual('September 03, 2010 Anno Domini');
     });
 
+    it('should use default names of eras, if the locale has none', inject(function ($locale) {
+      var formats = $locale.DATETIME_FORMATS;
+      var eras = formats.ERAS;
+      var eraNames = formats.ERANAMES;
+      delete formats.ERAS;
+      delete formats.ERANAMES;
+      expect(date(noon, 'G GGGG')).toEqual('AD AD');
+      formats.ERAS = eras;
+      formats.ERANAMES = eraNames;
+    }));
+
+    it('should use the names of the months for `LLLL`, if the locale has no standalone ones', inject(function (
+      $locale
+    ) {
+      var standAloneMonth = $locale.DATETIME_FORMATS.STANDALONEMONTH;
+      delete $locale.DATETIME_FORMATS.STANDALONEMONTH;
+      expect(date(noon, 'LLLL')).toEqual('September');
+      $locale.DATETIME_FORMATS.STANDALONEMONTH = standAloneMonth;
+    }));
+
     it('should support STANDALONEMONTH in format (`LLLL`)', inject(function ($locale) {
       var standAloneMonth = $locale.DATETIME_FORMATS.STANDALONEMONTH;
       var september = standAloneMonth[8];

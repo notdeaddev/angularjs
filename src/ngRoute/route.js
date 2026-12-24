@@ -605,7 +605,8 @@ function $RouteProvider() {
 
         if (!route.regexp) return null;
 
-        var m = route.$$exec ? route.$$exec(on) : route.regexp.exec(on);
+        // An application can have replaced the generated `regexp`
+        var m = route.regexp === route.$$regexp ? route.$$exec(on) : route.regexp.exec(on);
         if (!m) return null;
 
         for (var i = 1, len = m.length; i < len; ++i) {

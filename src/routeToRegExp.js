@@ -41,6 +41,7 @@ function routeToRegExp(path, opts) {
   return {
     keys: keys,
     regexp: regexp,
+    $$regexp: regexp, // Unlike `regexp`, applications do not replace it
     $$exec: hasRegExpSyntax ? regexp.exec.bind(regexp) : createRouteMatcher(path, opts)
   };
 }

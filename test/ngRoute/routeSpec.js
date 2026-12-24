@@ -378,6 +378,21 @@ describe('$route', function () {
       })
     );
 
+    it('uses the regular expression of the application, if it has replaced the generated one', inject(function (
+      $route,
+      $location,
+      $rootScope
+    ) {
+      $route.routes['/$test.23/foo*(bar)/:baz'].regexp = /^\/item\/(\d+)$/;
+      $location.path('/$test.23/foo*(bar)/222');
+      $rootScope.$digest();
+      expect($route.current).toBeUndefined();
+
+      $location.path('/item/222');
+      $rootScope.$digest();
+      expect($route.current.params.baz).toBe('222');
+    }));
+
     it('matches the full path', inject(function ($route, $location, $rootScope) {
       $location.path('/test');
       $rootScope.$digest();

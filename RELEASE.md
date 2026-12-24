@@ -9,7 +9,7 @@ npm packages, and deploys the web site.
 1. In a pull request, set the new `version` with `npm version --no-git-tag-version <version>`, and complete the
    entry of this version at the top of [CHANGELOG.md](CHANGELOG.md): it becomes the release notes.
 2. Merge the pull request, and wait for CI to be green on `master`.
-3. Optional: run the _Release_ workflow by hand, with _dry-run_ checked. It does everything but publish.
+3. Optional: run the _Release_ workflow by hand, with _dry-run_ checked. It does everything but publish, but it cannot tell whether npm will accept the packages.
 4. Tag the merged commit, and push the tag:
 
    ```shell
@@ -32,13 +32,20 @@ tag, and never reuse a version number. If the version is broken, publish the nex
 
 The packages belong to the `notdeaddev` organization on npm. The workflow publishes them with either:
 
-- the `NPM_TOKEN` secret of the repository: a granular access token with read and write access to the
-  `@notdeaddev` scope. It is necessary for the very first version, because a trusted publisher can only be set on
-  a package that exists.
-- a [trusted publisher](https://docs.npmjs.com/trusted-publishers), without any secret. Set it for each of the 13
-  packages, with the repository `notdeaddev/angularjs` and the workflow `release.yml`, then delete the secret.
+- a [trusted publisher](https://docs.npmjs.com/trusted-publishers), without any secret. This is the way to use for
+  packages that exist. Set it for each of the 13 packages, **less than 2 days before a release**: npm deletes the ones that
+  are not used in time. This needs npm 11.15 and an account with two-factor authentication:
 
-Without credentials, the workflow shows a warning and skips npm. Re-run its `npm` job once they are there.
+  ```shell
+  npm trust github @notdeaddev/angular --file release.yml --repo notdeaddev/angularjs --allow-publish
+  ```
+
+- the `NPM_TOKEN` secret of the repository, for the first version of a package: a granular access token with _Read and
+  write_ access to the `@notdeaddev` scope, and _Bypass two-factor authentication_ checked. npm plans to refuse such
+  tokens in early 2027. Delete the secret and the token once a release has published all the packages without them.
+
+Without credentials, the `npm` job fails, and the web site is not deployed. Re-run the failed jobs once they are there. The
+dry run only tells whether there are credentials, not whether they are allowed to publish.
 
 ## By hand
 

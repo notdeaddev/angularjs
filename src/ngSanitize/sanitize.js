@@ -430,7 +430,7 @@ function $SanitizeProvider() {
   // document, e.g. `url(#gradient) red`, are safe. A backslash could be used to hide the function name.
   var svgReferenceAttrs = stringToMap('fill,stroke,marker-start,marker-mid,marker-end');
   var EXTERNAL_REFERENCE_REGEXP = /url|src|\\/i;
-  var LOCAL_REFERENCE_REGEXP = /^\s*url\(\s*["']?#[\w:.-]+["']?\s*\)/i;
+  var LOCAL_REFERENCE_REGEXP = /^\s*url\(\s*["']?#[^\s"'()\\]+["']?\s*\)/i;
 
   function stringToMap(str, lowercaseKeys) {
     return arrayToMap(str.split(','), lowercaseKeys);
