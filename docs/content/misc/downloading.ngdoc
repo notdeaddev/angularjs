@@ -2,121 +2,123 @@
 @name Downloading
 @description
 
-# Including AngularJS scripts from the Google CDN
-The quickest way to get started is to point your html `<script>` tag to a Google CDN URL.
-This way, you don't have to download anything or maintain a local copy.
+# Getting AngularJS
 
-There are two types of AngularJS script URLs you can point to, one for development and one for
-production:
+AngularJS is published on [npm](https://www.npmjs.com/) under the `@notdeaddev` scope. AngularJS runs
+entirely in the browser: you only need npm to download the files, or no npm at all if you
+{@link misc/downloading#using-a-cdn use a CDN}.
 
-* __angular.js__ — This is the human-readable, non-minified version, suitable for web development.
-* __angular.min.js__ — This is the minified version, which we strongly suggest you use in
-  production.
+## Switching an existing application
 
-To point your code to an AngularJS script on the Google CDN server, use the following template. This
-example points to the minified version 1.5.6:
+Existing applications, and the third-party modules they use, refer to AngularJS as `angular`. Install
+the packages under their original names, with an
+[npm alias](https://docs.npmjs.com/cli/commands/npm-install), and nothing else needs to change: neither
+your `require('angular')` or `import` statements, nor your `node_modules/angular/...` paths.
 
-```html
-  <!doctype html>
-  <html ng-app>
-    <head>
-      <title>My AngularJS App</title>
-      <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.6/angular.min.js"></script>
-    </head>
-    <body>
-    </body>
-  </html>
+```
+npm install angular@npm:@notdeaddev/angular
 ```
 
-<div class="alert alert-info">
-  Note that only versions 1.0.1 and above are available on the CDN. If you need an earlier version
-  (which you shouldn't) you can use the https://code.angularjs.org/ URL, which was the previous
-  recommended location for hosted code source. If you're still using the AngularJS server you should
-  switch to the CDN version for even faster loading times.
-</div>
+Do the same, in a single command, for every other AngularJS package listed in your `package.json`:
 
-<br />
-# Downloading and hosting AngularJS files locally
-This option is for those who want to work with AngularJS offline, or those who want to host the
-AngularJS files on their own servers.
+```
+npm install angular@npm:@notdeaddev/angular angular-route@npm:@notdeaddev/angular-route angular-sanitize@npm:@notdeaddev/angular-sanitize
+```
 
-If you navigate to https://code.angularjs.org/, you'll see a directory listing with all of the
-AngularJS versions since we started releasing versioned build artifacts. Each directory contains all
-artifacts that we released for a particular version. Download the version you want and have fun.
+The result in `package.json` looks like this:
+
+```json
+{
+  "dependencies": {
+    "angular": "npm:@notdeaddev/angular@~1.9.0",
+    "angular-route": "npm:@notdeaddev/angular-route@~1.9.0",
+    "angular-sanitize": "npm:@notdeaddev/angular-sanitize@~1.9.0"
+  }
+}
+```
+
+All AngularJS packages must have **exactly the same version**. Then read
+{@link guide/migration Migrating from Previous Versions}.
+
+## Starting a new application
+
+You can use the same aliases, which is the best choice if you intend to use third-party AngularJS
+modules, or the plain package names:
+
+```
+npm install @notdeaddev/angular
+```
+
+```html
+<!doctype html>
+<html lang="en" ng-app>
+  <head>
+    <meta charset="utf-8">
+    <title>My AngularJS App</title>
+    <script src="node_modules/@notdeaddev/angular/angular.js"></script>
+  </head>
+  <body>
+    <p>1 + 2 = {{ 1 + 2 }}</p>
+  </body>
+</html>
+```
+
+## Using a CDN
+
+Public CDNs that mirror npm, such as [jsDelivr](https://www.jsdelivr.com/) and
+[unpkg](https://unpkg.com/), serve the same files. Always specify an exact version, and add a
+[Subresource Integrity](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity)
+hash in production, so that the browser refuses a file that was tampered with:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.9.0/angular.min.js"></script>
+```
 
 <div class="alert alert-warning">
-  You can ignore directories starting with `2.` (e.g. `2.0.0-beta.17`) — they are not related to
-  AngularJS. They contain build artifacts from [Angular](https://angular.io) versions.
+The Google CDN and `code.angularjs.org` only serve the versions released by the original team,
+up to 1.8.3. They do not have the fixes made since then.
 </div>
 
-<br />
-Each directory under https://code.angularjs.org/ includes a set of files that comprise the
-corresponding version. All JavaScript files (except for `angular-mocks` which is only used during
-development) come in two flavors — one suitable for development, the other for production:
+## Working offline
 
-* __`<filename>.js`__ — These files are non-obfuscated, non-minified, and human-readable by opening
-  them in any editor or browser. In order to get better error messages during development, you
-  should always use these non-minified scripts.
+`npm pack @notdeaddev/angular` downloads the package as a `.tgz` archive that you can extract and host
+on your own servers.
 
-* __`<filename>.min.js`__ — These are minified and obfuscated versions, created with the
-  [Closure compiler](https://developers.google.com/closure/compiler/). Use these versions for
-  production in order to minimize the size of the application that is downloaded by your user's
-  browser.
+## Files
 
-* __`<filename>.min.js.map`__ — These are
-  [sourcemap files](http://www.html5rocks.com/en/tutorials/developertools/sourcemaps/). You can
-  serve them alongside the `.min.js` files in order to be able to debug the minified code (e.g. on a
-  production deployment) more easily, but without impacting performance.
+Each package comes in two flavors, one suitable for development, the other for production:
 
-<br />
-The set of files included in each version directory are:
+* __`<filename>.js`__ — The human-readable version. Use it during development to get complete error
+  messages.
 
-* __`angular.zip`__ — This is a zip archive that contains all of the files released for this AngularJS
-  version. Use this file to get everything in a single download.
+* __`<filename>.min.js`__ — The minified version, for production. Its error messages are links to the
+  {@link error/ error reference}.
 
-* __`angular.js`__ — The core AngularJS framework. This is all you need to get your AngularJS app
-  running.
+* __`<filename>.min.js.map`__ — The
+  [source map](https://web.dev/articles/source-maps) of the minified file. Serve it alongside the
+  `.min.js` file to debug the minified code more easily. Browsers only download it when the developer
+  tools are open.
 
-* __`angular-csp.css`__ — You only need this file if you are using
-  [CSP (Content Security Policy)](https://developer.mozilla.org/en/Security/CSP). See
-  {@link directive:ngCsp here} for more info.
+The `angular` package also contains __`angular-csp.css`__, which you only need if your
+[Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP) forbids inline
+styles. See {@link directive:ngCsp} for more info.
 
-* __`angular-mocks.js`__ — This file contains an implementation of mocks that makes testing angular
-  apps even easier. Your unit/integration test harness should load this file after `angular.js` is
-  loaded.
+## Packages
 
-* __`angular-loader.js`__ — Module loader for AngularJS modules. If you are loading multiple
-  script files containing AngularJS modules, you can load them asynchronously and in any order as long
-  as you load this file first. Often the contents of this file are copy&pasted into the `index.html`
-  to avoid even the initial request to `angular-loader[.min].js`.
-  See [angular-seed](https://github.com/angular/angular-seed/blob/master/app/index-async.html) for
-  an example of usage.
+| Original name            | Package                              | Content                                                                              |
+| ------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `angular`                | `@notdeaddev/angular`                | The core framework. This is all you need to get your app running. ({@link module:ng API docs}) |
+| `angular-animate`        | `@notdeaddev/angular-animate`        | Animation support. ({@link module:ngAnimate API docs})                               |
+| `angular-aria`           | `@notdeaddev/angular-aria`           | Makes your app accessible to users of assistive technologies. ({@link module:ngAria API docs}) |
+| `angular-cookies`        | `@notdeaddev/angular-cookies`        | A convenient wrapper for reading and writing browser cookies. ({@link module:ngCookies API docs}) |
+| `angular-loader`         | `@notdeaddev/angular-loader`         | Lets you load files that define AngularJS modules asynchronously and in any order.   |
+| `angular-message-format` | `@notdeaddev/angular-message-format` | Pluralization and gender-specific messages in interpolated text. ({@link module:ngMessageFormat API docs}) |
+| `angular-messages`       | `@notdeaddev/angular-messages`       | Enhanced support for displaying validation messages. ({@link module:ngMessages API docs}) |
+| `angular-mocks`          | `@notdeaddev/angular-mocks`          | Mocks for your unit tests. Do not use it in production. ({@link module:ngMock API docs}) |
+| `angular-resource`       | `@notdeaddev/angular-resource`       | Easy interaction with RESTful services. ({@link module:ngResource API docs})         |
+| `angular-route`          | `@notdeaddev/angular-route`          | Routing and deep-linking services and directives. ({@link module:ngRoute API docs})  |
+| `angular-sanitize`       | `@notdeaddev/angular-sanitize`       | HTML sanitizer. ({@link module:ngSanitize API docs})                                 |
+| `angular-touch`          | `@notdeaddev/angular-touch`          | Touch events (deprecated). ({@link module:ngTouch API docs})                         |
 
-* __Additional AngularJS modules:__ Optional modules with additional functionality. These files
-  should be loaded after the core `angular[.min].js` file:
-  * __`angular-animate.js`__ — Enable animation support. ({@link module:ngAnimate API docs})
-  * __`angular-aria.js`__ — Make your apps [accessible](http://www.w3.org/TR/wai-aria/) to users of
-      assistive technologies. ({@link module:ngAria API docs})
-  * __`angular-cookies.js`__ — A convenient wrapper for reading and writing browser cookies.
-      ({@link module:ngCookies API docs})
-  * __`angular-message-format.js`__ — Enhanced support for pluralization and gender specific
-      messages in interpolated text. ({@link module:ngMessageFormat API docs})
-  * __`angular-messages.js`__ — Enhanced support for displaying validation messages.
-      ({@link module:ngMessages API docs})
-  * __`angular-parse-ext.js`__ — Allow Unicode characters in identifiers inside AngularJS expressions.
-      ({@link module:ngParseExt API docs})
-  * __`angular-resource.js`__ — Easy interaction with RESTful services.
-      ({@link module:ngResource API docs})
-  * __`angular-route.js`__ — Routing and deep-linking services and directives for AngularJS apps.
-      ({@link module:ngRoute API docs})
-  * __`angular-sanitize.js`__ — Functionality to sanitize HTML. ({@link module:ngSanitize API docs})
-  * __`angular-touch.js`__ — Touch events for touch-enabled devices.
-    ({@link module:ngTouch API docs})
-
-
-* __`docs/`__ — This directory contains all the files that compose the https://docs.angularjs.org/
-  documentation app. These files are handy to see the older versions of our docs, or even more
-  importantly, view the docs offline.
-
-* __`i18n/`__ - This directory contains [locale specific](https://docs.angularjs.org/guide/i18n)
-  `ngLocale` AngularJS modules to override the defaults defined in the main `ng` module.
+Locale rules (the `ngLocale` modules) override the defaults defined in the main `ng` module. See the
+{@link guide/i18n i18n guide}.
