@@ -25,7 +25,9 @@ Do the same, in a single command, for every other AngularJS package listed in yo
 npm install angular@npm:@notdeaddev/angular angular-route@npm:@notdeaddev/angular-route angular-sanitize@npm:@notdeaddev/angular-sanitize
 ```
 
-The result in `package.json` looks like this:
+Minor versions of AngularJS {@link misc/faq#what-is-the-angularjs-versioning-strategy- can have breaking changes},
+so replace the `^` that npm writes in `package.json` with a `~`, to only receive the patch versions
+automatically:
 
 ```json
 {
@@ -86,7 +88,7 @@ on your own servers.
 
 ## Files
 
-Each package comes in two flavors, one suitable for development, the other for production:
+Each package, except `angular-i18n`, comes in two flavors, one suitable for development, the other for production:
 
 * __`<filename>.js`__ — The human-readable version. Use it during development to get complete error
   messages.
@@ -111,6 +113,7 @@ styles. See {@link directive:ngCsp} for more info.
 | `angular-animate`        | `@notdeaddev/angular-animate`        | Animation support. ({@link module:ngAnimate API docs})                               |
 | `angular-aria`           | `@notdeaddev/angular-aria`           | Makes your app accessible to users of assistive technologies. ({@link module:ngAria API docs}) |
 | `angular-cookies`        | `@notdeaddev/angular-cookies`        | A convenient wrapper for reading and writing browser cookies. ({@link module:ngCookies API docs}) |
+| `angular-i18n`           | `@notdeaddev/angular-i18n`           | Locale rules (`ngLocale` modules), which override the defaults of the `ng` module. ({@link guide/i18n i18n guide}) |
 | `angular-loader`         | `@notdeaddev/angular-loader`         | Lets you load files that define AngularJS modules asynchronously and in any order.   |
 | `angular-message-format` | `@notdeaddev/angular-message-format` | Pluralization and gender-specific messages in interpolated text. ({@link module:ngMessageFormat API docs}) |
 | `angular-messages`       | `@notdeaddev/angular-messages`       | Enhanced support for displaying validation messages. ({@link module:ngMessages API docs}) |
@@ -119,6 +122,3 @@ styles. See {@link directive:ngCsp} for more info.
 | `angular-route`          | `@notdeaddev/angular-route`          | Routing and deep-linking services and directives. ({@link module:ngRoute API docs})  |
 | `angular-sanitize`       | `@notdeaddev/angular-sanitize`       | HTML sanitizer. ({@link module:ngSanitize API docs})                                 |
 | `angular-touch`          | `@notdeaddev/angular-touch`          | Touch events (deprecated). ({@link module:ngTouch API docs})                         |
-
-Locale rules (the `ngLocale` modules) override the defaults defined in the main `ng` module. See the
-{@link guide/i18n i18n guide}.

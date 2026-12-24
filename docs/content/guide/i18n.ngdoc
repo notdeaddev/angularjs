@@ -45,7 +45,12 @@ about using locale IDs.
 
 AngularJS separates number and datetime format rule sets into different files, each file for a
 particular locale. You can find a list of currently supported locales
-[here](https://github.com/notdeaddev/angularjs/tree/master/src/ngLocale)
+[here](https://github.com/notdeaddev/angularjs/tree/master/src/ngLocale). To get these files, install the
+`angular-i18n` package:
+
+```
+npm install angular-i18n@npm:@notdeaddev/angular-i18n
+```
 
 
 ## Providing locale rules to AngularJS
