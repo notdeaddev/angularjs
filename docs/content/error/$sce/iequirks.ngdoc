@@ -7,7 +7,7 @@ This error occurs when you are using AngularJS with {@link ng.$sce Strict Contex
 
 In this mode, IE<11 allow one to execute arbitrary javascript by the use of the `expression()` syntax and is not supported.
 Refer
-[CSS expressions no longer supported for the Internet zone](http://msdn.microsoft.com/en-us/library/ie/dn384050(v=vs.85).aspx)
+[CSS expressions no longer supported for the Internet zone](https://learn.microsoft.com/en-us/previous-versions/windows/internet-explorer/ie-developer/compatibility/dn384050(v=vs.85))
 to learn more about them.
 
 To resolve this error please specify the proper doctype at the top of your main html document:
