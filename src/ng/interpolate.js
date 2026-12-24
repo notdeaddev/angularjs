@@ -6,7 +6,7 @@ $interpolateMinErr.throwNoconcat = function (text) {
     'noconcat',
     'Error while interpolating: {0}\nStrict Contextual Escaping disallows ' +
       'interpolations that concatenate multiple expressions when a trusted value is ' +
-      'required.  See http://docs.angularjs.org/api/ng.$sce',
+      'required.  See https://angularjs.notdead.dev/api/ng/service/$sce',
     text
   );
 };

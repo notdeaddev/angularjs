@@ -948,7 +948,7 @@ function $SceProvider() {
           'iequirks',
           'Strict Contextual Escaping does not support Internet Explorer version < 11 in quirks ' +
             'mode.  You can fix this by adding the text <!doctype html> to the top of your HTML ' +
-            'document.  See http://docs.angularjs.org/api/ng.$sce for more information.'
+            'document.  See https://angularjs.notdead.dev/api/ng/service/$sce for more information.'
         );
       }
 
