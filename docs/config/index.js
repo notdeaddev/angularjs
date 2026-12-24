@@ -12,8 +12,9 @@ var minErrors = require('../../build/errors.json').errors;
 var pkg = require('../../package.json');
 var repoUrl = pkg.repository.url.replace(/^git\+/, '').replace(/\.git$/, '');
 
-// Link to the sources that these docs were generated from, so that the line numbers match
-var commit = process.env.GITHUB_SHA || execSync('git rev-parse HEAD', { cwd: rootPath, encoding: 'utf8' }).trim();
+// Link to the sources that these docs were generated from, so that the line numbers match. Not GITHUB_SHA: docs.yml
+// builds another commit than the one of the workflow.
+var commit = execSync('git rev-parse HEAD', { cwd: rootPath, encoding: 'utf8' }).trim();
 
 var Package = require('dgeni').Package;
 
