@@ -297,14 +297,14 @@ function trace(name) {
   window.dump(new Error(name).stack);
 }
 
-var karmaDump =
+var rawDump =
   window.dump ||
   function () {
     window.console.log.apply(window.console, arguments);
   };
 
 window.dump = function () {
-  karmaDump.apply(
+  rawDump.apply(
     undefined,
     Array.prototype.map.call(arguments, function (arg) {
       return angular.mock.dump(arg);

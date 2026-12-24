@@ -5,7 +5,7 @@
 
 exports.extractValues = extractValues;
 
-var sax = require('sax/lib/sax');
+var sax = require('sax');
 var saxStrict = true;
 var saxOptions = {};
 var validXMLTagNames = { char: 'Y', reserved: 'Y', surrogate: 'Y', noncharacter: 'Y'};
