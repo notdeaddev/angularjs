@@ -4,7 +4,7 @@ const { test, expect } = require('@playwright/test');
 const docsPage = require('./docs-page');
 
 test.describe('documentation app', () => {
-  let errors, mainHeader, robots, googleBot;
+  let errors, mainHeader, robots;
 
   test.beforeEach(({ page, baseURL }) => {
     errors = [];
@@ -18,7 +18,6 @@ test.describe('documentation app', () => {
 
     mainHeader = page.locator('.main-body h1');
     robots = page.locator('meta[name="robots"][content="noindex"]');
-    googleBot = page.locator('meta[name="googlebot"][content="noindex"]');
   });
 
   test.describe('pages', () => {
@@ -54,20 +53,27 @@ test.describe('documentation app', () => {
       await expect(mainHeader).toHaveText('angular.noop');
     });
 
-    test('should be resilient to trailing "index/"', async ({ page }) => {
-      await page.goto(docsPage('api/ng/function/angular.noop/index/'));
-      await expect(mainHeader).toHaveText('angular.noop');
+    test('should redirect the former URLs', async ({ page }) => {
+      await page.goto('/index.html#!/error/ng/areq?p0=Missing&p1=required');
+      await expect(page).toHaveURL('/error/ng/areq?p0=Missing&p1=required');
+      await expect(page.locator('.minerr-errmsg')).toHaveText("Argument 'Missing' is required");
+    });
+
+    test('should not parse the parameters of error pages as HTML', async ({ page }) => {
+      const p0 = '<img src=x onerror=alert(1)>javascript:alert(1)';
+      await page.goto(docsPage(`error/ng/areq?p0=${encodeURIComponent(p0)}`));
+      await expect(page.locator('.minerr-errmsg')).toHaveText(`Argument '${p0}' is {1}`);
+      await expect(page.locator('.minerr-errmsg *')).toHaveCount(0);
     });
 
     test('should display formatted error messages on error doc pages', async ({ page }) => {
       await page.goto(docsPage('error/ng/areq?p0=Missing&p1=not%20a%20function,%20got%20undefined'));
-      await expect(page.locator('.minerr-errmsg')).toBeAttached();
+      await expect(page.locator('.minerr-errmsg')).toHaveText("Argument 'Missing' is not a function, got undefined");
     });
 
-    test('should remove "noindex" if the page exists', async ({ page }) => {
+    test('should not have "noindex" if the page exists', async ({ page }) => {
       await page.goto(docsPage('api'));
       await expect(robots).toHaveCount(0);
-      await expect(googleBot).toHaveCount(0);
     });
   });
 
@@ -76,27 +82,28 @@ test.describe('documentation app', () => {
     await expect(mainHeader).toHaveText('Oops!');
   });
 
-  test('should set "noindex" if the page does not exist', async ({ page }) => {
-    await page.goto(docsPage('api/does/not/exist'));
-    await expect(mainHeader).toHaveText('Oops!');
+  test('should respond with 404 and "noindex" if the page does not exist', async ({ page }) => {
+    const response = await page.goto(docsPage('api/does/not/exist'));
+    expect(response.status()).toBe(404);
     await expect(robots).toBeAttached();
-    await expect(googleBot).toBeAttached();
   });
 
-  test('should set "noindex" for robots if the request of the page content fails', async ({ page }) => {
+  test('should be resilient to trailing "index/"', async ({ page }) => {
+    await page.goto(docsPage('api/ng/function/angular.noop/index/'));
+    await expect(page).toHaveURL(docsPage('api/ng/function/angular.noop'));
+    await expect(mainHeader).toHaveText('angular.noop');
+  });
+
+  test('should display an error if the request of the page content fails', async ({ page }) => {
     await page.route('**/partials/api.html', route => route.fulfill({ status: 500 }));
-    await page.goto(docsPage('api'));
-    await expect(page.getByText('There was an error loading this resource')).toBeVisible();
-    await expect(robots).toBeAttached();
-    await expect(googleBot).toBeAttached();
+    await page.goto(docsPage('guide'));
+    await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'API' }).click();
+    await expect(page.getByText('This page could not be loaded')).toBeVisible();
   });
 
-  test('should have "noindex" for robots if bootstrapping fails', async ({ page }) => {
-    // Without the code of the app, its module does not exist
-    await page.route('**/js/docs*.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
-    await page.goto(docsPage('api'));
-    await expect.poll(() => errors).toContainEqual(expect.stringContaining('$injector'));
-    await expect(robots).toBeAttached();
-    await expect(googleBot).toBeAttached();
+  test('should display the page if the app cannot be loaded', async ({ page }) => {
+    await page.route('**/js/docsApp.min.js', route => route.abort());
+    await page.goto(docsPage('api/ng/directive/ngClick'));
+    await expect(mainHeader).toHaveText('ngClick');
   });
 });

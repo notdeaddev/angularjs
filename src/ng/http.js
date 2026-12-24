@@ -1045,7 +1045,7 @@ function $HttpProvider() {
 
   test('should make a JSONP request', async ({ page }) => {
     // Mock the remote server, so that the test does not depend on it
-    await page.route(/\/greet\.php/, (route, request) => {
+    await page.route('https://api.github.com/**', (route, request) => {
       const callback = new URL(request.url()).searchParams.get('callback');
       return route.fulfill({
         contentType: 'text/javascript',
