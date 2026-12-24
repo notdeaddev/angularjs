@@ -446,12 +446,15 @@ function ampmGetter(date, formats) {
   return date.getHours() < 12 ? formats.AMPMS[0] : formats.AMPMS[1];
 }
 
+// Some locales have no names of eras
+var DEFAULT_ERAS = ['BC', 'AD'];
+
 function eraGetter(date, formats) {
-  return date.getFullYear() <= 0 ? formats.ERAS[0] : formats.ERAS[1];
+  return (formats.ERAS || DEFAULT_ERAS)[date.getFullYear() <= 0 ? 0 : 1];
 }
 
 function longEraGetter(date, formats) {
-  return date.getFullYear() <= 0 ? formats.ERANAMES[0] : formats.ERANAMES[1];
+  return (formats.ERANAMES || DEFAULT_ERAS)[date.getFullYear() <= 0 ? 0 : 1];
 }
 
 var DATE_FORMATS = {
