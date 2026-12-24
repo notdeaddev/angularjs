@@ -30,6 +30,7 @@ module.exports = new Package('angularjs', [
   })
 
   .factory(require('./inline-tag-defs/type'))
+  .factory(require('./services/renderMarkdown'))
 
   .processor(require('./processors/error-docs'))
   .processor(require('./processors/keywords'))
