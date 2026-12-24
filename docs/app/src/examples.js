@@ -7,14 +7,12 @@ angular
     function () {
       var exampleClassNameSelector = '.runnable-example-file';
       var tpl =
-        '<nav class="runnable-example-tabs" ng-if="tabs">' +
-        '  <a ng-class="{active:$index==activeTabIndex}"' +
+        '<nav class="runnable-example-tabs" aria-label="Files of this example" ng-if="tabs">' +
+        '  <button type="button" class="btn" ' +
         'ng-repeat="tab in tabs track by $index" ' +
-        'href="" ' +
-        'class="btn"' +
-        'ng-click="setTab($index)">' +
-        '    {{ tab }}' +
-        '  </a>' +
+        'ng-class="{active: $index === activeTabIndex}" ' +
+        'aria-pressed="{{ $index === activeTabIndex }}" ' +
+        'ng-click="setTab($index)">{{ tab }}</button>' +
         '</nav>';
 
       return {
@@ -86,11 +84,9 @@ angular
 
   .factory('createCopyrightNotice', function () {
     var COPYRIGHT =
-      'Copyright ' +
-      new Date().getFullYear() +
-      ' Google LLC. All Rights Reserved.\n' +
-      'Use of this source code is governed by an MIT-style license that\n' +
-      'can be found in the LICENSE file at http://angular.io/license';
+      'Copyright 2010-2020 Google LLC and the AngularJS contributors.\n' +
+      'Use of this source code is governed by an MIT-style license that can be\n' +
+      'found at https://github.com/notdeaddev/angularjs/blob/master/LICENSE';
     var COPYRIGHT_JS_CSS = '\n\n/*\n' + COPYRIGHT + '\n*/';
     var COPYRIGHT_HTML = '\n\n<!-- \n' + COPYRIGHT + '\n-->';
 
@@ -109,11 +105,12 @@ angular
   })
 
   .directive('plnkrOpener', [
+    '$document',
     '$q',
     'getExampleData',
     'formPostData',
     'createCopyrightNotice',
-    function ($q, getExampleData, formPostData, createCopyrightNotice) {
+    function ($document, $q, getExampleData, formPostData, createCopyrightNotice) {
       return {
         scope: {},
         bindToController: {
@@ -121,7 +118,9 @@ angular
         },
         controllerAs: 'plnkr',
         template:
-          '<button ng-click="plnkr.open($event)" class="btn pull-right"> <i class="glyphicon glyphicon-edit">&nbsp;</i> Edit in Plunker</button> ',
+          // Get the data as soon as the user is about to click: pop-up blockers may prevent a new window from opening later
+          '<button type="button" class="btn" ng-mouseenter="plnkr.prepareExampleData()" ' +
+          'ng-focus="plnkr.prepareExampleData()" ng-click="plnkr.open($event)">Edit in Plunker</button>',
         controller: [
           function PlnkrOpenerCtrl() {
             var ctrl = this;
@@ -168,19 +167,15 @@ angular
               // new window is requested
               ctrl.prepareExampleData().then(function () {
                 angular.forEach(ctrl.example.files, function (file) {
-                  postData['files[' + file.name + ']'] = file.content + createCopyrightNotice(file.name);
+                  // The examples refer to the AngularJS files by their relative path on this site
+                  var content = file.content.replace(/(src|href)="\.\.\/\.\.\//g, '$1="' + $document[0].baseURI);
+                  postData['files[' + file.name + ']'] = content + createCopyrightNotice(file.name);
                 });
 
                 postData.description = ctrl.example.name;
 
                 formPostData('https://plnkr.co/edit/?p=preview', newWindow, postData);
               });
-            };
-
-            ctrl.$onInit = function () {
-              // Initialize the example data, so it's ready when clicking the open button.
-              // Otherwise pop-up blockers will prevent a new window from opening
-              ctrl.prepareExampleData(ctrl.example.path);
             };
           }
         ]

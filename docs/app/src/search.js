@@ -8,68 +8,51 @@ angular
     '$location',
     'docsSearch',
     function ($scope, $location, docsSearch) {
-      function clearResults() {
-        $scope.results = [];
-        $scope.colClassName = null;
-        $scope.hasResults = false;
-      }
+      var MIN_SEARCH_LENGTH = 2;
+      // Make sure the areas are always in the same order
+      var AREAS = [
+        { id: 'api', name: 'API', limit: 40 },
+        { id: 'guide', name: 'Guide', limit: 14 },
+        { id: 'tutorial', name: 'Tutorial', limit: 14 },
+        { id: 'error', name: 'Errors', limit: 14 },
+        { id: 'misc', name: 'Misc', limit: 14 }
+      ];
 
       $scope.search = function (q) {
-        var MIN_SEARCH_LENGTH = 2;
-        if (q.length >= MIN_SEARCH_LENGTH) {
-          docsSearch(q).then(function (hits) {
-            // Make sure the areas are always in the same order
-            var results = {
-              api: [],
-              guide: [],
-              tutorial: [],
-              error: [],
-              misc: []
-            };
-
-            angular.forEach(hits, function (hit) {
-              var area = hit.area;
-
-              var limit = area === 'api' ? 40 : 14;
-              results[area] = results[area] || [];
-              if (results[area].length < limit) {
-                results[area].push(hit);
-              }
-            });
-
-            var totalAreas = Object.keys(results).length;
-            if (totalAreas > 0) {
-              $scope.colClassName = 'cols-' + totalAreas;
-            }
-            $scope.hasResults = totalAreas > 0;
-            $scope.results = results;
-          });
-        } else {
-          clearResults();
+        if (!q || q.length < MIN_SEARCH_LENGTH) {
+          $scope.results = null;
+          return;
         }
-        if (!$scope.$$phase) $scope.$apply();
+
+        docsSearch(q).then(function (hits) {
+          if ($scope.q !== q) return; // The query has changed in the meantime
+
+          $scope.bestMatch = hits[0];
+          $scope.results = AREAS.map(function (area) {
+            return {
+              id: area.id,
+              name: area.name,
+              pages: hits
+                .filter(function (page) {
+                  return page.area === area.id;
+                })
+                .slice(0, area.limit)
+            };
+          }).filter(function (group) {
+            return group.pages.length > 0;
+          });
+        });
       };
 
       $scope.submit = function () {
-        var result;
-        if ($scope.results.api) {
-          result = $scope.results.api[0];
-        } else {
-          for (var i in $scope.results) {
-            result = $scope.results[i][0];
-            if (result) {
-              break;
-            }
-          }
-        }
-        if (result) {
-          $location.path(result.path);
+        if ($scope.results && $scope.bestMatch) {
+          $location.url($scope.bestMatch.path);
           $scope.hideResults();
         }
       };
 
       $scope.hideResults = function () {
-        clearResults();
+        $scope.results = null;
         $scope.q = '';
       };
 
@@ -86,154 +69,115 @@ angular
     '$location',
     'docsSearch',
     function ($scope, $location, docsSearch) {
-      docsSearch($location.path().split(/[/.:]/).pop()).then(function (results) {
-        $scope.results = {};
-        angular.forEach(results, function (result) {
-          var area = $scope.results[result.area] || [];
-          area.push(result);
-          $scope.results[result.area] = area;
+      var lastWord = $location
+        .path()
+        .replace(/(\.html)?\/?$/, '')
+        .split(/[/.:]/)
+        .pop();
+
+      // In case of a typo, look for pages that start the same way
+      (function suggest(word) {
+        docsSearch(word).then(function (pages) {
+          if (!pages.length && word.length > 3) {
+            suggest(word.slice(0, -1));
+          } else {
+            $scope.pages = pages.slice(0, 10);
+          }
         });
-      });
+      })(lastWord);
     }
   ])
 
-  .provider('docsSearch', function () {
-    // This version of the service builds the index in the current thread,
-    // which blocks rendering and other browser activities.
-    // It should only be used where the browser does not support WebWorkers
-    function localSearchFactory($http, $timeout, NG_PAGES) {
-      if (window.console && window.console.log) {
-        window.console.log('Using Local Search Index');
+  // Resolve with the pages that match every word of the query, best match first
+  .factory('docsSearch', [
+    '$http',
+    'NG_PAGES',
+    function ($http, NG_PAGES) {
+      var FIELDS = [
+        { name: 'titleWords', weight: 50 },
+        { name: 'members', weight: 40 },
+        { name: 'keywords', weight: 20 }
+      ];
+      var indexPromise;
+
+      function toWords(text) {
+        return text.toLowerCase().match(/[a-z0-9_]+/g) || [];
       }
 
-      // Create the lunr index
-      var index = lunr(
-        /** @this */ function () {
-          this.ref('path');
-          this.field('titleWords', { boost: 50 });
-          this.field('members', { boost: 40 });
-          this.field('keywords', { boost: 20 });
-        }
-      );
-
-      // Delay building the index by loading the data asynchronously
-      var indexReadyPromise = $http.get('js/search-data.json').then(function (response) {
-        var searchData = response.data;
-        // Delay building the index for 500ms to allow the page to render
-        return $timeout(function () {
-          // load the page data into the index
-          angular.forEach(searchData, function (page) {
-            index.add(page);
+      function getIndex() {
+        // Only load the (large) index when it is needed
+        indexPromise =
+          indexPromise ||
+          $http.get('js/search-data.json').then(function (response) {
+            return response.data.map(function (entry) {
+              return {
+                page: NG_PAGES[entry.path],
+                fields: FIELDS.map(function (field) {
+                  return toWords(entry[field.name]);
+                })
+              };
+            });
           });
-        }, 500);
-      });
-
-      // The actual service is a function that takes a query string and
-      // returns a promise to the search results
-      // (In this case we just resolve the promise immediately as it is not
-      // inherently an async process)
-      return function (q) {
-        return indexReadyPromise.then(function () {
-          var hits = index.search(q);
-          var results = [];
-          angular.forEach(hits, function (hit) {
-            results.push(NG_PAGES[hit.ref]);
-          });
-          return results;
-        });
-      };
-    }
-    localSearchFactory.$inject = ['$http', '$timeout', 'NG_PAGES'];
-
-    // This version of the service builds the index in a WebWorker,
-    // which does not block rendering and other browser activities.
-    // It should only be used where the browser does support WebWorkers
-    function webWorkerSearchFactory($q, $rootScope, NG_PAGES) {
-      if (window.console && window.console.log) {
-        window.console.log('Using WebWorker Search Index');
+        return indexPromise;
       }
 
-      var searchIndex = $q.defer();
-      var results;
+      function scoreTerm(entry, term) {
+        return FIELDS.reduce(function (best, field, i) {
+          return entry.fields[i].reduce(function (best, word) {
+            var closeness =
+              word === term ? 2 : word.indexOf(term) === 0 ? 1 : i === 0 && word.indexOf(term) > 0 ? 0.5 : 0;
+            return Math.max(best, closeness * field.weight);
+          }, best);
+        }, 0);
+      }
 
-      var worker = new window.Worker('js/search-worker.js');
+      return function docsSearch(q) {
+        var terms = toWords(q);
 
-      // The worker will send us a message in two situations:
-      // - when the index has been built, ready to run a query
-      // - when it has completed a search query and the results are available
-      worker.onmessage = function (oEvent) {
-        $rootScope.$apply(function () {
-          switch (oEvent.data.e) {
-            case 'index-ready':
-              searchIndex.resolve();
-              break;
-            case 'query-ready':
-              var pages = oEvent.data.d.map(function (path) {
-                return NG_PAGES[path];
+        return getIndex().then(function (index) {
+          return index
+            .map(function (entry) {
+              var scores = terms.map(function (term) {
+                return scoreTerm(entry, term);
               });
-              results.resolve(pages);
-              break;
-          }
-        });
-      };
-
-      // The actual service is a function that takes a query string and
-      // returns a promise to the search results
-      return function (q) {
-        // We only run the query once the index is ready
-        return searchIndex.promise.then(function () {
-          results = $q.defer();
-          worker.postMessage({ q: q });
-          return results.promise;
+              var matches = scores.length && Math.min.apply(null, scores) > 0;
+              var sum = function (a, b) {
+                return a + b;
+              };
+              return { page: entry.page, score: matches ? scores.reduce(sum) : 0 };
+            })
+            .filter(function (hit) {
+              return hit.score > 0;
+            })
+            .sort(function (a, b) {
+              return b.score - a.score || a.page.name.length - b.page.name.length;
+            })
+            .map(function (hit) {
+              return hit.page;
+            });
         });
       };
     }
-    webWorkerSearchFactory.$inject = ['$q', '$rootScope', 'NG_PAGES'];
-
-    return {
-      $get: window.Worker ? webWorkerSearchFactory : localSearchFactory
-    };
-  })
-
-  .directive('focused', function ($timeout) {
-    return function (scope, element, attrs) {
-      element[0].focus();
-      element.on('focus', function () {
-        scope.$apply(attrs.focused + '=true');
-      });
-      element.on('blur', function () {
-        // have to use $timeout, so that we close the drop-down after the user clicks,
-        // otherwise when the user clicks we process the closing before we process the click.
-        $timeout(function () {
-          scope.$eval(attrs.focused + '=false');
-        });
-      });
-      scope.$eval(attrs.focused + '=true');
-    };
-  })
+  ])
 
   .directive('docsSearchInput', [
     '$document',
     function ($document) {
-      return function (scope, element, attrs) {
-        var ESCAPE_KEY_KEYCODE = 27,
-          FORWARD_SLASH_KEYCODE = 191;
-        angular.element($document[0].body).on('keydown', function (event) {
-          var input = element[0];
-          if (event.keyCode === FORWARD_SLASH_KEYCODE && $document[0].activeElement !== input) {
-            event.stopPropagation();
+      return function (scope, element) {
+        $document.on('keydown', function (event) {
+          var isTyping = /^(input|textarea|select)$/i.test(event.target.tagName) || event.target.isContentEditable;
+          if (event.key === '/' && !isTyping && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault();
-            input.focus();
+            element[0].focus();
           }
         });
 
-        element.on('keydown', function (event) {
-          if (event.keyCode === ESCAPE_KEY_KEYCODE) {
-            event.stopPropagation();
+        // Also close the results when the focus is on one of them
+        element.parent().on('keydown', function (event) {
+          if (event.key === 'Escape') {
             event.preventDefault();
-            scope.$apply(function () {
-              scope.hideResults();
-            });
+            element[0].focus();
+            scope.$apply('hideResults()');
           }
         });
       };
