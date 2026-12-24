@@ -99,8 +99,11 @@ jobs:
         with:
           name: release
       - run: |
-          gh release view "$TAG" > /dev/null 2>&1 ||
+          if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != false ]; then
+            # An interrupted run leaves an incomplete draft
+            gh release delete "$TAG" --yes || true
             gh release create "$TAG" release/* --verify-tag --title "$TAG" --notes-file notes.md
+          fi
 
   npm:
     needs: [test, build]
