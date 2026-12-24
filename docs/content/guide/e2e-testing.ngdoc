@@ -11,56 +11,78 @@ are the first line of defense for catching bugs, but sometimes issues come up wi
 between components which can't be captured in a unit test. End-to-end tests are made to find
 these problems.
 
-We have built [Protractor](https://github.com/angular/protractor), an end
-to end test runner which simulates user interactions that will help you verify the health of your
-AngularJS application.
+We recommend [Playwright](https://playwright.dev/), an end-to-end test runner that drives real browsers
+(Chromium, Firefox and WebKit) and simulates user interactions. It is also what AngularJS uses for its own
+end-to-end tests, including the tests of the examples in this documentation.
 
-## Using Protractor
+<div class="alert alert-info">
+  **Note:** AngularJS applications used to be tested with Protractor. Protractor reached its end of life in
+  August 2023, and does not work with recent browsers. See
+  [Migrating from Protractor](guide/e2e-testing#migrating-from-protractor).
+</div>
 
-Protractor is a [Node.js](http://nodejs.org) program, and runs end-to-end tests that are also
-written in JavaScript and run with node. Protractor uses [WebDriver](https://code.google.com/p/selenium/wiki/GettingStarted)
-to control browsers and simulate user actions.
+## Getting started
 
-For more information on Protractor, view [getting started](http://angular.github.io/protractor/#/getting-started)
-or the [api docs](http://angular.github.io/protractor/#/api).
+Install the test runner, and the browsers that it drives:
 
-Protractor uses [Jasmine](http://jasmine.github.io/1.3/introduction.html) for its test syntax.
-As in unit testing, a test file is comprised of one or
-more `it` blocks that describe the requirements of your application. `it` blocks are made of
-**commands** and **expectations**. Commands tell Protractor to do something with the application
-such as navigate to a page or click on a button. Expectations tell Protractor to assert something
+```sh
+npm install --save-dev @playwright/test
+npx playwright install
+```
+
+Describe your tests, and how to start your application, in `playwright.config.js`:
+
+```js
+const { defineConfig } = require('@playwright/test');
+
+module.exports = defineConfig({
+  testDir: 'e2e-tests',
+  use: {
+    baseURL: 'http://localhost:8000',
+    trace: 'retain-on-failure'
+  },
+  webServer: {
+    command: 'npm start',
+    url: 'http://localhost:8000'
+  }
+});
+```
+
+Then run the tests with `npx playwright test`.
+
+## Writing tests
+
+A test file is comprised of one or more `test` blocks that describe the requirements of your application.
+`test` blocks are made of **actions** and **assertions**. Actions tell Playwright to do something with the
+application, such as navigate to a page or click on a button. Assertions tell Playwright to check something
 about the application's state, such as the value of a field or the current URL.
 
-If any expectation within an `it` block fails, the runner marks the `it` as "failed" and continues
-on to the next block.
-
-Test files may also have `beforeEach` and `afterEach` blocks, which will be run before or after
-each `it` block regardless of whether the block passes or fails.
-
-<img src="img/guide/scenario_runner.png">
-
-In addition to the above elements, tests may also contain helper functions to avoid duplicating
-code in the `it` blocks.
-
 Here is an example of a simple test:
+
 ```js
-describe('TODO list', function() {
-  it('should filter results', function() {
+const { test, expect } = require('@playwright/test');
 
-    // Find the element with ng-model="user" and type "jacksparrow" into it
-    element(by.model('user')).sendKeys('jacksparrow');
+test.describe('TODO list', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+  });
 
-    // Find the first (and only) button on the page and click it
-    element(by.css(':button')).click();
+  test('should filter results', async ({ page }) => {
+    const tasks = page.getByRole('listitem');
+
+    // Fill the field labeled "User", and click the "Load" button
+    await page.getByLabel('User').fill('jacksparrow');
+    await page.getByRole('button', { name: 'Load' }).click();
 
     // Verify that there are 10 tasks
-    expect(element.all(by.repeater('task in tasks')).count()).toEqual(10);
+    await expect(tasks).toHaveCount(10);
 
     // Enter 'groceries' into the element with ng-model="filterText"
-    element(by.model('filterText')).sendKeys('groceries');
+    await page.locator('[ng-model="filterText"]').fill('groceries');
 
     // Verify that now there is only one item in the task list
-    expect(element.all(by.repeater('task in tasks')).count()).toEqual(1);
+    await expect(tasks).toHaveCount(1);
+    await expect(tasks).toHaveText('Buy groceries');
   });
 });
 ```
@@ -68,12 +90,108 @@ describe('TODO list', function() {
 This test describes the requirements of a ToDo list, specifically, that it should be able to
 filter the list of items.
 
+Every `test` runs in a new, isolated browser context: cookies, local storage and pages are not shared.
+Test files may also have `test.beforeEach` and `test.afterEach` blocks, which run before or after each `test`
+block, regardless of whether it passes or fails.
+
+Prefer locators that reflect what the user sees, like `getByRole()`, `getByLabel()` and `getByText()`. When there
+is none, the attributes of the AngularJS directives make good CSS selectors, e.g. `[ng-model="user.name"]`.
+
+## Waiting for AngularJS
+
+Most of the time, there is nothing to do. Playwright performs an action once its target is visible, stable and
+enabled, and assertions that take a locator, such as `await expect(locator).toHaveText('…')`, retry until they
+pass or time out. They wait for the outcome of digests, `$http` requests, `$timeout`s, route changes and
+animations, as long as you state what the user is expected to see.
+
+Do not forget to `await` both actions and assertions. Also beware of the assertions on plain values, which do not
+retry:
+
+```js
+// Good: retries until the text is right
+await expect(page.locator('#status')).toHaveText('Saved');
+
+// Bad: reads the text only once, probably before the response of the server
+expect(await page.locator('#status').textContent()).toBe('Saved');
+```
+
+When there is nothing visible to wait for, for example to check that something did **not** happen, wait until
+AngularJS has settled with `angular.getTestability()`. The function passed to
+`whenStable()` is called when there are no more outstanding `$http` requests, `$timeout`s and route changes:
+
+```js
+async function whenStable(page) {
+  await page.evaluate(
+    () =>
+      new Promise(resolve => {
+        // The selector must match the root element of the application, or one of its descendants
+        const element = document.querySelector('[ng-app]');
+        angular.getTestability(element).whenStable(resolve);
+      })
+  );
+}
+
+test('should ignore a double click', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add' }).dblclick();
+  await whenStable(page);
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+});
+```
+
+Applications that are {@link guide/bootstrap manually bootstrapped} work too. As they have no `ng-app` attribute,
+pass the element that was given to {@link angular.bootstrap `angular.bootstrap()`} to `getTestability()`. If the
+bootstrap is asynchronous, first wait for something that your application renders.
+
+<div class="alert alert-warning">
+  **Note:** An application that polls with `$timeout` is never stable. Use {@link ng.$interval `$interval`} instead,
+  which `whenStable()` does not wait for.
+</div>
+
+## Mocking the backend
+
+Playwright can answer the requests of the application, so that tests neither depend on a server nor require
+{@link ngMock}:
+
+```js
+test('should report a failure', async ({ page }) => {
+  await page.route('**/api/tasks', route => route.fulfill({ status: 500 }));
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toHaveText('The tasks could not be loaded');
+});
+```
+
+## Migrating from Protractor
+
+| Protractor                                 | Playwright                                                     |
+| ------------------------------------------ | -------------------------------------------------------------- |
+| `browser.get(url)`                         | `await page.goto(url)`                                         |
+| `element(by.css('.name'))`                 | `page.locator('.name')`                                        |
+| `element(by.model('user.name'))`           | `page.locator('[ng-model="user.name"]')`                       |
+| `element.all(by.repeater('task in tasks'))` | `page.locator('[ng-repeat^="task in tasks"]')`                |
+| `element(by.binding('total'))`             | `page.getByText('Total:')`, or `page.locator('[ng-bind="total"]')` |
+| `element(by.buttonText('Save'))`           | `page.getByRole('button', { name: 'Save' })`                   |
+| `input.clear(); input.sendKeys('text')`    | `await input.fill('text')`                                     |
+| `expect(name.getText()).toBe('Joe')`       | `await expect(name).toHaveText('Joe')`                         |
+| `expect(input.getAttribute('value')).toBe('Joe')` | `await expect(input).toHaveValue('Joe')`                |
+| `expect(rows.count()).toBe(3)`             | `await expect(rows).toHaveCount(3)`                            |
+| `browser.waitForAngular()`                 | Rarely needed, see [Waiting for AngularJS](guide/e2e-testing#waiting-for-angularjs) |
+| `browser.addMockModule(name, fn)`          | `await page.route(url, handler)`, or `await page.addInitScript(fn)` |
+
+Playwright has no equivalent of `by.binding()` for text interpolated with `{{ }}`: locate the element that contains
+it with its text, its role, or a CSS selector.
+
+Another difference is that the actions and the assertions of Playwright fail if a locator matches more than one
+element, where Protractor used the first one. Make the locator more specific, or use `first()`.
+
 ## Example
-See the [angular-seed](https://github.com/angular/angular-seed) project for more examples, or look
-at the embedded examples in the AngularJS documentation (For example, {@link $http $http}
-has an end-to-end test in the example under the `protractor.js` tag).
 
-## Caveats
+The examples in the AngularJS documentation have embedded end-to-end tests. For instance, see the `e2e.spec.js` tab
+of the example of {@link $http $http}. These tests are preceded by the following code, which is not displayed:
 
-Protractor does not work out-of-the-box with apps that bootstrap manually using
-`angular.bootstrap`. You must use the `ng-app` directive.
+```js
+const { test, expect } = require('@playwright/test');
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/examples/example-http-service/index.html');
+});
+```
