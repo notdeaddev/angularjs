@@ -17,7 +17,7 @@ Save this as `index.html` and open it in your browser. No installation is requir
   <head>
     <meta charset="utf-8">
     <title>Hello AngularJS</title>
-    <script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.9.0/angular.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.9.1/angular.js"></script>
   </head>
   <body>
     <label>Name: <input type="text" ng-model="yourName"></label>

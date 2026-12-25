@@ -82,8 +82,8 @@ the following means that "angular" and "angular-animate" are always updated to t
 
 ```
 {
-  "angular": "npm:@notdeaddev/angular@~1.9.0",
-  "angular-animate": "npm:@notdeaddev/angular-animate@~1.9.0"
+  "angular": "npm:@notdeaddev/angular@~1.9.1",
+  "angular-animate": "npm:@notdeaddev/angular-animate@~1.9.1"
 }
 ```
 
@@ -91,8 +91,8 @@ If you define exact versions, make sure core and optional modules are the same:
 
 ```
 {
-  "angular": "npm:@notdeaddev/angular@1.9.0",
-  "angular-animate": "npm:@notdeaddev/angular-animate@1.9.0"
+  "angular": "npm:@notdeaddev/angular@1.9.1",
+  "angular-animate": "npm:@notdeaddev/angular-animate@1.9.1"
 }
 ```
 

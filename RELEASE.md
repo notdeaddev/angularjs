@@ -14,8 +14,8 @@ npm packages, and deploys the web site.
 
    ```shell
    git switch master && git pull
-   git tag v1.9.0
-   git push origin v1.9.0
+   git tag v<version>
+   git push origin v<version>
    ```
 
 5. Check the [GitHub release](https://github.com/notdeaddev/angularjs/releases), the
@@ -30,22 +30,18 @@ tag, and never reuse a version number. If the version is broken, publish the nex
 
 ## npm credentials
 
-The packages belong to the `notdeaddev` organization on npm. The workflow publishes them with either:
+The packages belong to the `notdeaddev` organization on npm. The workflow has no token: each package has a
+[trusted publisher](https://docs.npmjs.com/trusted-publishers), which allows `release.yml` of this repository to publish it.
 
-- a [trusted publisher](https://docs.npmjs.com/trusted-publishers), without any secret. This is the way to use for
-  packages that exist. Set it for each of the 13 packages, **less than 2 days before a release**: npm deletes the ones that
-  are not used in time. This needs npm 11.15 and an account with two-factor authentication:
+For a new package, publish the first version by hand. Then set its trusted publisher, **less than 2 days before the next
+release**, because npm deletes the ones that are not used in time. This needs npm 11.15 and an account with two-factor
+authentication:
 
-  ```shell
-  npm trust github @notdeaddev/angular --file release.yml --repo notdeaddev/angularjs --allow-publish
-  ```
+```shell
+npm trust github @notdeaddev/<package> --file release.yml --repo notdeaddev/angularjs --allow-publish
+```
 
-- the `NPM_TOKEN` secret of the repository, for the first version of a package: a granular access token with _Read and
-  write_ access to the `@notdeaddev` scope, and _Bypass two-factor authentication_ checked. npm plans to refuse such
-  tokens in early 2027. Delete the secret and the token once a release has published all the packages without them.
-
-Without credentials, the `npm` job fails, and the web site is not deployed. Re-run the failed jobs once they are there. The
-dry run only tells whether there are credentials, not whether they are allowed to publish.
+Without a trusted publisher, the `npm` job fails, and the web site is not deployed. Re-run the failed jobs once it is there.
 
 ## By hand
 

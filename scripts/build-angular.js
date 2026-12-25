@@ -9,7 +9,7 @@ const pkg = require('../package.json');
 const angularFiles = require('../angularFiles');
 const extractErrors = require('./extract-errors');
 
-const CODE_NAME = 'undead-resurrection';
+const CODE_NAME = 'tokenless-afterlife';
 
 const rootDir = path.resolve(__dirname, '..');
 const outDir = path.join(rootDir, 'build');
