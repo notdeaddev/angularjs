@@ -1,3 +1,13 @@
+<a name="1.9.1"></a>
+
+# 1.9.1 tokenless-afterlife (2026-12-25)
+
+The code is the same as in 1.9.0: there is no need to hurry to upgrade.
+
+## Tooling
+
+- **npm:** publish the packages with [trusted publishing](https://docs.npmjs.com/trusted-publishers), without a token.
+
 <a name="1.9.0"></a>
 
 # 1.9.0 undead-resurrection (2026-12-24)

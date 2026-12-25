@@ -46,7 +46,7 @@ import angular from '@notdeaddev/angular';
 Any CDN that serves npm packages works:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.9.0/angular.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.9.1/angular.min.js"></script>
 ```
 
 Each [GitHub release](https://github.com/notdeaddev/angularjs/releases) has the
