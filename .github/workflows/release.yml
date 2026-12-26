@@ -111,9 +111,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write # for the provenance, and for trusted publishing
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      id-token: write # for trusted publishing, and for the provenance
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -122,10 +120,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: release
-      - if: env.NPM_TOKEN
-        run: |
-          npm config set '//registry.npmjs.org/:_authToken=${NPM_TOKEN}'
-          npm whoami > /dev/null
       - run: node scripts/publish.js ${{ inputs.dry-run && '--dry-run' || '--provenance' }}
 
   # The site tells how to install the version from npm, so it has to be there
