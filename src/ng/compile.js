@@ -2678,7 +2678,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
             stableNodeList = nodeList;
           }
 
-          for (i = 0, ii = linkFns.length; i < ii; ) {
+          for (i = 0, ii = linkFns.length; i < ii;) {
             node = stableNodeList[linkFns[i++]];
             nodeLinkFn = linkFns[i++];
             childLinkFn = linkFns[i++];
@@ -3123,7 +3123,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           ) {
             var candidateDirective;
 
-            for (var scanningIndex = i + 1; (candidateDirective = directives[scanningIndex++]); ) {
+            for (var scanningIndex = i + 1; (candidateDirective = directives[scanningIndex++]);) {
               if (
                 (candidateDirective.transclude && !candidateDirective.$$tlb) ||
                 (candidateDirective.replace && (candidateDirective.templateUrl || candidateDirective.template))

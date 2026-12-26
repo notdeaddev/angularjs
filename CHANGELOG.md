@@ -8260,8 +8260,8 @@ angular.module('myApp', []).config(function ($sceDelegateProvider) {
 
 - **ngAnimate** - $animateCss: due to [d5683d21](https://github.com/angular/angular.js/commit/d5683d21165e725bc5a850e795f681b0a8a008f5),
   The $animateCss service will now always return an
-object even if the animation is not set to run. If your code is using
-$animateCss then please consider the following code change:
+  object even if the animation is not set to run. If your code is using
+  $animateCss then please consider the following code change:
 
 ```
 // before
