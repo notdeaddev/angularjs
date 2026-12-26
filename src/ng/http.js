@@ -1128,7 +1128,7 @@ function $HttpProvider() {
         return promise;
 
         function chainInterceptors(promise, interceptors) {
-          for (var i = 0, ii = interceptors.length; i < ii; ) {
+          for (var i = 0, ii = interceptors.length; i < ii;) {
             var thenFn = interceptors[i++];
             var rejectFn = interceptors[i++];
 
