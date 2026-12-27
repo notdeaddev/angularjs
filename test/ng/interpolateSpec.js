@@ -70,6 +70,10 @@ describe('$interpolate', function () {
     expect($interpolate("Hello {{'World'}}{{foo}}")({})).toBe('Hello World');
   }));
 
+  it('should support template literals, `??` and `?.`', inject(function ($interpolate) {
+    expect($interpolate('{{`${a?.b}`}}<{{ `${ {c: a}.c.b }` }}>{{a.c ?? "d"}}')({ a: { b: 1 } })).toBe('1<1>d');
+  }));
+
   it('should interpolate with undefined context', inject(function ($interpolate) {
     expect($interpolate('Hello, world!{{bloop}}')()).toBe('Hello, world!');
   }));

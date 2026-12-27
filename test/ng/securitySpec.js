@@ -519,6 +519,33 @@ describe('security', function () {
           expect(function () {
             scope.$eval('data.constructor[q].polluted = 1');
           }).toThrowMinErr('$parse', 'protokey');
+          forEach(
+            [
+              '(data?.[p]).polluted',
+              '(data?.__proto__).polluted',
+              '(data?.constructor)[q].polluted',
+              '(data?.[c]?.[q]).polluted',
+              '(undef ?? data[p]).polluted',
+              '(data[p] ?? data)[`polluted`]',
+              'data[`__proto__`].polluted',
+              'data[`__${"proto"}__`].polluted',
+              'data[`${c}`][`${q}`].polluted'
+            ],
+            function (left) {
+              expect(function () {
+                scope.$eval(left + ' = 1');
+              }).toThrowMinErr('$parse', 'protokey');
+              expect(function () {
+                $parse(left).assign(scope, 1);
+              }).toThrowMinErr('$parse', 'protokey');
+            }
+          );
+          forEach(['data?.[p].polluted', 'data?.__proto__.polluted', 'data?.constructor'], function (left) {
+            expect(function () {
+              scope.$eval(left + ' = 1');
+            }).toThrowMinErr('$parse', 'lval');
+            expect($parse(left).assign).toBeUndefined();
+          });
           expect({}.polluted).toBeUndefined();
 
           scope.$eval('data[c + "s"][q].x = 1');

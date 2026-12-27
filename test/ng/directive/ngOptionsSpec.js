@@ -263,6 +263,29 @@ describe('ngOptions', function () {
     expect(options[1].selected).toEqual(true);
   });
 
+  it('should support `??`, `?.` and template literals', function () {
+    createSelect({
+      'ng-model': 'selected',
+      'ng-options':
+        'v?.id as `${v.name} (${v?.id ?? 0})` group by `g${v.g}` disable when v?.off ?? false for v in data?.values ?? values track by `t${v.id}`'
+    });
+
+    scope.$apply(function () {
+      scope.values = [
+        { id: 1, name: 'A', g: 1 },
+        { name: 'B', g: 1, off: true }
+      ];
+    });
+
+    expect(element.find('optgroup').attr('label')).toBe('g1');
+    var options = element.find('option');
+    expect(options.length).toEqual(2);
+    expect(options.eq(0).text()).toBe('A (1)');
+    expect(options.eq(0).val()).toBe('t1');
+    expect(options.eq(1).text()).toBe('B (0)');
+    expect(options[1].disabled).toBe(true);
+  });
+
   it('should not include properties with non-numeric keys in array-like collections when using array syntax', function () {
     createSelect({
       'ng-model': 'selected',

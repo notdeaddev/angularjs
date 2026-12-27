@@ -28,6 +28,19 @@ describe('ngRepeat', function () {
     dealoc(element);
   });
 
+  it('should support `??`, `?.` and template literals', function () {
+    element = $compile(
+      '<ul><li ng-repeat="item in data?.items ?? others as list track by `id-${item?.id}`">{{item.id}};</li></ul>'
+    )(scope);
+    scope.others = [{ id: 1 }];
+    scope.$digest();
+    expect(element.text()).toBe('1;');
+    scope.data = { items: [{ id: 2 }, { id: 3 }] };
+    scope.$digest();
+    expect(element.text()).toBe('2;3;');
+    expect(scope.list).toBe(scope.data.items);
+  });
+
   it('should iterate over an array of objects', function () {
     element = $compile('<ul><li ng-repeat="item in items">{{item.name}};</li></ul>')(scope);
 

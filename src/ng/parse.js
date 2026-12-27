@@ -67,7 +67,7 @@ function assertAssignableKey(obj, name, isIntermediate, isComputed) {
 }
 
 var OPERATORS = createMap();
-forEach('+ - * / % === !== == != < > <= >= && || ! = |'.split(' '), function (operator) {
+forEach('+ - * / % === !== == != < > <= >= && || ?? ? ?. ! = |'.split(' '), function (operator) {
   OPERATORS[operator] = true;
 });
 var ESCAPE = { n: '\n', f: '\f', r: '\r', t: '\t', v: '\v', "'": "'", '"': '"' };
@@ -88,6 +88,8 @@ Lexer.prototype = {
     this.text = text;
     this.index = 0;
     this.tokens = [];
+    // The braces that are not closed yet. For the `${` of a template literal, the index of this template literal.
+    this.braces = [];
 
     while (this.index < this.text.length) {
       var ch = this.text.charAt(this.index);
@@ -97,16 +99,25 @@ Lexer.prototype = {
         this.readNumber();
       } else if (this.isIdentifierStart(this.peekMultichar())) {
         this.readIdent();
-      } else if (this.is(ch, '(){}[].,;:?')) {
+      } else if (ch === '`') {
+        this.readString(ch);
+      } else if (this.is(ch, '(){}[].,;:')) {
         this.tokens.push({ index: this.index, text: ch });
-        this.index++;
+        if (ch === '{') this.braces.push(undefined);
+        var templateStart = ch === '}' ? this.braces.pop() : undefined;
+        if (isDefined(templateStart)) {
+          this.readString('`', templateStart);
+        } else {
+          this.index++;
+        }
       } else if (this.isWhitespace(ch)) {
         this.index++;
       } else {
         var ch2 = ch + this.peek();
         var ch3 = ch2 + this.peek(2);
         var op1 = OPERATORS[ch];
-        var op2 = OPERATORS[ch2];
+        // `a?.5:1` is a conditional expression
+        var op2 = OPERATORS[ch2] && !(ch2 === '?.' && this.isNumber(this.peek(2)));
         var op3 = OPERATORS[ch3];
         if (op1 || op2 || op3) {
           var token = op3 ? ch3 : op2 ? ch2 : ch;
@@ -245,8 +256,11 @@ Lexer.prototype = {
     });
   },
 
-  readString: function (quote) {
-    var start = this.index;
+  // For a template literal, reads the text until the closing quote or the next `${`.
+  // `templateStart` is only for the text that follows the `}` of an interpolation.
+  readString: function (quote, templateStart) {
+    var isTemplate = quote === '`';
+    var start = isDefined(templateStart) ? templateStart : this.index;
     this.index++;
     var string = '';
     var rawString = quote;
@@ -262,28 +276,35 @@ Lexer.prototype = {
           }
           this.index += 4;
           string += String.fromCharCode(parseInt(hex, 16));
-        } else {
+        } else if (!isTemplate || ch !== '\n') {
+          // in a template literal, an escaped newline is a line continuation
           var rep = ESCAPE[ch];
           string = string + (rep || ch);
         }
         escape = false;
       } else if (ch === '\\') {
         escape = true;
-      } else if (ch === quote) {
+      } else if (ch === quote || (isTemplate && ch === '$' && this.peek() === '{')) {
         this.index++;
         this.tokens.push({
           index: start,
           text: rawString,
-          constant: true,
+          constant: !isTemplate,
+          template: isTemplate,
           value: string
         });
+        if (ch !== quote) {
+          this.tokens.push({ index: this.index - 1, text: '${' });
+          this.braces.push(start);
+          this.index++;
+        }
         return;
       } else {
         string += ch;
       }
       this.index++;
     }
-    this.throwError('Unterminated quote', start);
+    this.throwError(isTemplate ? 'Unterminated template literal' : 'Unterminated quote', start);
   }
 };
 
@@ -303,6 +324,7 @@ AST.CallExpression = 'CallExpression';
 AST.MemberExpression = 'MemberExpression';
 AST.Identifier = 'Identifier';
 AST.Literal = 'Literal';
+AST.TemplateLiteral = 'TemplateLiteral';
 AST.ArrayExpression = 'ArrayExpression';
 AST.Property = 'Property';
 AST.ObjectExpression = 'ObjectExpression';
@@ -379,15 +401,24 @@ AST.prototype = {
   },
 
   logicalOR: function () {
-    var left = this.logicalAND();
-    while (this.expect('||')) {
-      left = { type: AST.LogicalExpression, operator: '||', left: left, right: this.logicalAND() };
+    var left = this.equality();
+    if (this.peek('??')) {
+      while (this.expect('??')) {
+        left = { type: AST.LogicalExpression, operator: '??', left: left, right: this.equality() };
+      }
+    } else {
+      left = this.logicalAND(left);
+      while (this.expect('||')) {
+        left = { type: AST.LogicalExpression, operator: '||', left: left, right: this.logicalAND(this.equality()) };
+      }
+    }
+    if (this.peek('??', '||', '&&')) {
+      this.throwError("needs parentheses, '??' can't be mixed with '&&' or '||',", this.peek());
     }
     return left;
   },
 
-  logicalAND: function () {
-    var left = this.equality();
+  logicalAND: function (left) {
     while (this.expect('&&')) {
       left = { type: AST.LogicalExpression, operator: '&&', left: left, right: this.equality() };
     }
@@ -456,24 +487,31 @@ AST.prototype = {
       primary = this.identifier();
     } else if (this.peek().constant) {
       primary = this.constant();
+    } else if (this.peek().template) {
+      primary = this.template();
     } else {
       this.throwError('not a primary expression', this.peek());
     }
 
     var next;
-    while ((next = this.expect('(', '[', '.'))) {
+    var optionalChain = false;
+    while ((next = this.expect('(', '[', '.', '?.'))) {
+      if (next.text === '?.') {
+        // `.`, `[` and `(` already skip the rest of the chain when their left side is null or undefined
+        optionalChain = true;
+        next = this.expect('(', '[') || next;
+      }
       if (next.text === '(') {
         primary = { type: AST.CallExpression, callee: primary, arguments: this.parseArguments() };
         this.consume(')');
       } else if (next.text === '[') {
         primary = { type: AST.MemberExpression, object: primary, property: this.expression(), computed: true };
         this.consume(']');
-      } else if (next.text === '.') {
-        primary = { type: AST.MemberExpression, object: primary, property: this.identifier(), computed: false };
       } else {
-        this.throwError('IMPOSSIBLE');
+        primary = { type: AST.MemberExpression, object: primary, property: this.identifier(), computed: false };
       }
     }
+    if (optionalChain) primary.optionalChain = true;
     return primary;
   },
 
@@ -509,6 +547,16 @@ AST.prototype = {
   constant: function () {
     // TODO check that it is a constant
     return { type: AST.Literal, value: this.consume().value };
+  },
+
+  template: function () {
+    var elements = [this.constant()];
+    while (this.expect('${')) {
+      elements.push(this.filterChain());
+      this.consume('}');
+      elements.push(this.constant());
+    }
+    return { type: AST.TemplateLiteral, elements: elements };
   },
 
   arrayDeclaration: function () {
@@ -666,6 +714,10 @@ function isPure(node, parentIsPure) {
     case AST.BinaryExpression:
       return node.operator !== '+' ? PURITY_ABSOLUTE : false;
 
+    // Template literals can invoke a stateful toString().
+    case AST.TemplateLiteral:
+      return false;
+
     // Functions / filters probably read state from within objects
     case AST.CallExpression:
       return false;
@@ -748,6 +800,7 @@ function findConstantAndWatchExpressions(ast, $filter, parentIsPure) {
       ast.constant = ast.left.constant && ast.right.constant;
       ast.toWatch = [ast];
       break;
+    case AST.TemplateLiteral:
     case AST.ArrayExpression:
       allConstants = true;
       argsToWatch = [];
@@ -796,7 +849,7 @@ function getInputs(body) {
 }
 
 function isAssignable(ast) {
-  return ast.type === AST.Identifier || ast.type === AST.MemberExpression;
+  return ast.type === AST.Identifier || (ast.type === AST.MemberExpression && !ast.optionalChain);
 }
 
 function assignableAST(ast) {
@@ -1004,7 +1057,10 @@ ASTCompiler.prototype = {
       case AST.LogicalExpression:
         intoId = intoId || this.nextId();
         self.recurse(ast.left, intoId);
-        self.if_(ast.operator === '&&' ? intoId : self.not(intoId), self.lazyRecurse(ast.right, intoId));
+        self.if_(
+          ast.operator === '&&' ? intoId : ast.operator === '??' ? self.isNull(intoId) : self.not(intoId),
+          self.lazyRecurse(ast.right, intoId)
+        );
         recursionFn(intoId);
         break;
       case AST.ConditionalExpression:
@@ -1156,6 +1212,7 @@ ASTCompiler.prototype = {
           1
         );
         break;
+      case AST.TemplateLiteral:
       case AST.ArrayExpression:
         args = [];
         forEach(ast.elements, function (expr) {
@@ -1164,6 +1221,8 @@ ASTCompiler.prototype = {
           });
         });
         expression = '[' + args.join(',') + ']';
+        // `join()` converts null and undefined to an empty string
+        if (ast.type === AST.TemplateLiteral) expression += ".join('')";
         this.assign(intoId, expression);
         recursionFn(intoId || expression);
         break;
@@ -1477,6 +1536,7 @@ ASTInterpreter.prototype = {
           lhs.context[lhs.name] = rhs;
           return context ? { value: rhs } : rhs;
         };
+      case AST.TemplateLiteral:
       case AST.ArrayExpression:
         args = [];
         forEach(ast.elements, function (expr) {
@@ -1487,6 +1547,7 @@ ASTInterpreter.prototype = {
           for (var i = 0; i < args.length; ++i) {
             value.push(args[i](scope, locals, assign, inputs));
           }
+          if (ast.type === AST.TemplateLiteral) value = value.join('');
           return context ? { value: value } : value;
         };
       case AST.ObjectExpression:
@@ -1652,6 +1713,13 @@ ASTInterpreter.prototype = {
       return context ? { value: arg } : arg;
     };
   },
+  'binary??': function (left, right, context) {
+    return function (scope, locals, assign, inputs) {
+      var arg = left(scope, locals, assign, inputs);
+      if (arg == null) arg = right(scope, locals, assign, inputs);
+      return context ? { value: arg } : arg;
+    };
+  },
   'ternary?:': function (test, alternate, consequent, context) {
     return function (scope, locals, assign, inputs) {
       var arg = test(scope, locals, assign, inputs)
@@ -1805,7 +1873,8 @@ function getValueOf(value) {
  *      * `constant` – `{boolean}` – whether the expression is made entirely of JavaScript
  *        constant literals.
  *      * `assign` – `{?function(context, value)}` – if the expression is assignable, this will be
- *        set to a function to change its value on the given context.
+ *        set to a function to change its value on the given context. For example, `a.b` is
+ *        assignable, but `a?.b` and `a + b` are not.
  *
  */
 

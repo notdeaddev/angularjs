@@ -15,6 +15,8 @@ For example, these are valid expressions in AngularJS:
   * `a+b`
   * `user.name`
   * `items[index]`
+  * `user.nickname ?? user.name`
+  * `` `Hello ${user.name}!` ``
 
 
 ## AngularJS Expressions vs. JavaScript Expressions
@@ -25,7 +27,11 @@ AngularJS expressions are like JavaScript expressions with the following differe
     In AngularJS, expressions are evaluated against a {@link ng.$rootScope.Scope `scope`} object.
 
   * **Forgiving:** In JavaScript, trying to evaluate undefined properties generates `ReferenceError`
-    or `TypeError`. In AngularJS, expression evaluation is forgiving to `undefined` and `null`.
+    or `TypeError`. In AngularJS, expression evaluation is forgiving to `undefined` and `null`. This is why
+    {@link guide/expression#optional-chaining optional chaining} is allowed, but rarely needed.
+
+  * **Template Literals:** `undefined` and `null` are converted to an empty string, and tagged templates are not
+    supported. See {@link guide/expression#template-literals below}.
 
   * **Filters:** You can use {@link guide/filter filters} within expressions to format data before
     displaying it.
@@ -165,9 +171,42 @@ expression evaluations are primarily used for data binding, which often look lik
 
 It makes more sense to show nothing than to throw an exception if `a` is undefined (perhaps we are
 waiting for the server response, and it will become defined soon). If expression evaluation wasn't
-forgiving we'd have to write bindings that clutter the code, for example: `{{((a||{}).b||{}).c}}`
+forgiving we'd have to write bindings that clutter the code, for example: `{{a?.b?.c}}`
 
 Similarly, invoking a function `a.b.c()` on `undefined` or `null` simply returns `undefined`.
+
+### Optional chaining
+
+You can use `a?.b`, `a?.[key]` and `a?.(args)`, but they return the same value as `a.b`, `a[key]` and `a(args)`: when `a`
+is `undefined` or `null`, the result is `undefined`, and `key` and `args` are not evaluated.
+
+The only difference is that, as in JavaScript, you can't assign a value to an optional chain. Do not use it with
+directives that write to the expression: `ng-model="user.name"` works, `ng-model="user?.name"` throws an error.
+
+
+## Nullish coalescing
+
+`a ?? b` returns `b` when `a` is `undefined` or `null`, and `a` otherwise. Unlike `a || b`, it keeps the values `0`, `''`
+and `false`. As in JavaScript, you need parentheses to mix it with `&&` or `||`: `(a ?? b) || c`.
+
+
+## Template literals
+
+Template literals can contain any expression, including {@link guide/filter filters}:
+
+```html
+<user-card heading="`${user.name}, ${user.birthday | date}`"></user-card>
+```
+
+The values are converted to strings as in JavaScript, except `undefined` and `null`, which are converted to an empty
+string. Note that `{{ }}` displays objects and arrays as JSON, but template literals do not.
+
+A template literal always has a value, even if the values inside it are still `undefined`. A
+{@link guide/expression#one-time-binding one-time binding} like ``{{ ::`Hello ${name}` }}`` therefore never changes after the
+first digest.
+
+An expression inside `{{ }}` can't contain `}}`, whether it is in an object literal, a string or a template literal. Add a
+space between the braces: ``{{ `${ {a: {b: 1} }.a.b }` }}``.
 
 
 ## No Control Flow Statements
