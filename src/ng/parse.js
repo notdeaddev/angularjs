@@ -267,6 +267,11 @@ Lexer.prototype = {
     var escape = false;
     while (this.index < this.text.length) {
       var ch = this.text.charAt(this.index);
+      if (isTemplate && ch === '\r') {
+        // As in JavaScript, all line breaks are read as `\n`
+        if (this.peek() === '\n') this.index++;
+        ch = '\n';
+      }
       rawString += ch;
       if (escape) {
         if (ch === 'u') {
@@ -1213,6 +1218,19 @@ ASTCompiler.prototype = {
         );
         break;
       case AST.TemplateLiteral:
+        args = [];
+        forEach(ast.elements, function (expr) {
+          var id = self.nextId();
+          self.recurse(expr, id);
+          // As in JavaScript, convert each value before evaluating the next one.
+          // `join()` converts null and undefined to an empty string.
+          if (expr.type !== AST.Literal) self.assign(id, '[' + id + "].join('')");
+          args.push(id);
+        });
+        expression = '[' + args.join(',') + "].join('')";
+        this.assign(intoId, expression);
+        recursionFn(intoId || expression);
+        break;
       case AST.ArrayExpression:
         args = [];
         forEach(ast.elements, function (expr) {
@@ -1221,8 +1239,6 @@ ASTCompiler.prototype = {
           });
         });
         expression = '[' + args.join(',') + ']';
-        // `join()` converts null and undefined to an empty string
-        if (ast.type === AST.TemplateLiteral) expression += ".join('')";
         this.assign(intoId, expression);
         recursionFn(intoId || expression);
         break;
@@ -1422,7 +1438,8 @@ ASTInterpreter.prototype = {
     }
     var toWatch = getInputs(ast.body);
     var inputs;
-    if (toWatch) {
+    // Without inputs, e.g. for `'' + this`, the expression would never be evaluated again
+    if (toWatch && toWatch.length) {
       inputs = [];
       forEach(toWatch, function (watch, key) {
         var input = self.recurse(watch);
@@ -1545,7 +1562,8 @@ ASTInterpreter.prototype = {
         return function (scope, locals, assign, inputs) {
           var value = [];
           for (var i = 0; i < args.length; ++i) {
-            value.push(args[i](scope, locals, assign, inputs));
+            var element = args[i](scope, locals, assign, inputs);
+            value.push(ast.type === AST.TemplateLiteral ? [element].join('') : element);
           }
           if (ast.type === AST.TemplateLiteral) value = value.join('');
           return context ? { value: value } : value;

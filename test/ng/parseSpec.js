@@ -2637,6 +2637,21 @@ describe('parser', function () {
         expect(scope.$eval('`${ {} }`')).toBe('[object Object]');
       });
 
+      it('should convert each value of a template literal before evaluating the next one', function () {
+        scope.a = {
+          toString: function () {
+            return this.b;
+          }
+        };
+        expect(scope.$eval('a.b = 1; `${a}${a.b = 2}${a}`')).toBe('122');
+      });
+
+      it('should read all line breaks in template literals as `\\n`', function () {
+        expect(scope.$eval('`a\r\nb\rc\nd`')).toBe('a\nb\nc\nd');
+        expect(scope.$eval('`a\\\r\nb\\\rc\\\nd`')).toBe('abcd');
+        expect(scope.$eval("'a\r\nb'")).toBe('a\r\nb');
+      });
+
       it('should evaluate escape sequences in template literals', function () {
         expect(scope.$eval('`\\`\\${a}$\\{a}\\\\\\n\\u00A0`')).toBe('`${a}${a}\\\n\u00A0');
         expect(scope.$eval('`$ $$ $a {a} }`')).toBe('$ $$ $a {a} }');
@@ -2647,7 +2662,9 @@ describe('parser', function () {
       it('should not let the text of a template literal run code', function () {
         forEach(["'", '"', '\u2028', '\u2029', '\r', '\\\\', '*/', "\\\\'"], function (chars) {
           var text = chars + '+(window.evil=1)+' + chars + ']);window.evil=1;//';
-          expect(scope.$eval('`' + text + '${0}' + text + '`')).toBe((text + '0' + text).replace(/\\\\/g, '\\'));
+          expect(scope.$eval('`' + text + '${0}' + text + '`')).toBe(
+            (text + '0' + text).replace(/\\\\/g, '\\').replace(/\r/g, '\n')
+          );
         });
         expect(window.evil).toBeUndefined();
       });
@@ -3178,6 +3195,24 @@ describe('parser', function () {
           scope.$apply('a.c = 0');
           scope.$apply('a = null');
           expect(values).toEqual(['1!', '2!', '0!', '1!']);
+        });
+
+        it('should watch expressions that only contain `this`', function () {
+          scope.toString = function () {
+            return 'scope' + scope.n;
+          };
+          forEach(['`${this}`', "'' + this + ''"], function (expression) {
+            var value;
+            scope.n = 1;
+            scope.$watch(expression, function (newValue) {
+              value = newValue;
+            });
+            scope.$digest();
+            expect(value).toBe('scope1');
+            scope.n = 2;
+            scope.$digest();
+            expect(value).toBe('scope2');
+          });
         });
 
         it('should reevaluate template literals when `toString()` changes', inject(function ($parse) {
