@@ -62,7 +62,9 @@ describe('ngSanitize security', function () {
       'https://ok.test/a,,&#10;https://evil.test/b',
       'https://ok.test/a,https://evil.test/b',
       ', ,https://evil.test/b 1x',
-      'https://ok.test/a, javascript:alert(1)'
+      'https://ok.test/a, javascript:alert(1)',
+      // A relative URL for the browser
+      'https://ok.test/a 1x,&nbsp;https://ok.test/b 2x'
     ].forEach(function (srcset) {
       expect($sanitize('<img srcset="' + srcset + '">')).toBe('<img>');
       expect($sanitize('<picture><source srcset="' + srcset + '"></picture>')).toBe('<picture><source></picture>');

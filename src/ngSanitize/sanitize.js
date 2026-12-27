@@ -660,7 +660,8 @@ function $SanitizeProvider() {
             if (lkey === 'srcset') {
               // Write what was checked, so that the browser finds the same URLs
               value = mapSrcsetUrls(value, function (url) {
-                isSafe = isSafe && uriValidator(url, true);
+                // The check ignores whitespace that is a part of the URL for the browser, e.g. a non-breaking space
+                isSafe = isSafe && url === url.trim() && uriValidator(url, true);
                 return url;
               });
             }
