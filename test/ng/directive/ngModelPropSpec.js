@@ -176,6 +176,53 @@ describe('ngModelProp', function () {
       expect(errors()).toEqual([]);
     });
 
+    it('should accept the value that the element displays for an empty model', function () {
+      var elm = compile(
+        define(newName()),
+        'required ng-model-prop ng-model-options="{updateOn: \'default my-change blur\'}"'
+      );
+      Object.defineProperty(elm[0], 'value', {
+        get: function () {
+          return this._value || 0;
+        },
+        set: function (value) {
+          this._value = value;
+        }
+      });
+      $rootScope.$apply('value = "a"');
+
+      ['change', 'my-change'].forEach(function (event) {
+        $rootScope.$apply('value = undefined');
+        browserTrigger(elm, 'blur');
+        expect($rootScope.value).toBeUndefined();
+
+        // The user chooses 0
+        elm[0].dispatchEvent(new CustomEvent(event));
+        expect($rootScope.value).toBe(0);
+        expect(elm).toBeValid();
+      });
+    });
+
+    it('should accept a value that the element has converted later', function () {
+      var elm = compile(define(newName()), 'ng-model-prop');
+      var options = [];
+      // Like a `<select>` that gets its options after the model
+      Object.defineProperty(elm[0], 'value', {
+        get: function () {
+          return options.indexOf(this._value) === -1 ? '' : this._value;
+        },
+        set: function (value) {
+          this._value = value;
+        }
+      });
+      $rootScope.$apply('value = "a"');
+      options.push('a');
+      expect(elm[0].value).toBe('a');
+
+      userSets(elm, 'value', '');
+      expect($rootScope.value).toBe('');
+    });
+
     it('should render the value that `ng-change` assigns', function () {
       var elm = compile(define(newName()), 'ng-model-prop ng-change="value = \'b\'"');
       userSets(elm, 'value', 'a');
@@ -270,6 +317,17 @@ describe('ngModelProp', function () {
         browserTrigger(elm, 'blur');
         expect($rootScope.value).toBe('b');
       }));
+
+      it('should support a `debounce` for each event', function () {
+        var elm = compile(define(newName()), 'ng-model-prop ng-model-options="{debounce: {default: 100, change: 0}}"');
+        elm[0].value = 'a';
+        browserTrigger(elm, 'input');
+        expect($rootScope.value).toBeUndefined();
+
+        elm[0].value = 'b';
+        browserTrigger(elm, 'change');
+        expect($rootScope.value).toBe('b');
+      });
 
       it('should support `$rollbackViewValue`', function () {
         var elm = compile(define(newName()), 'ng-model-prop ng-model-options="{updateOn: \'blur\'}"');
@@ -416,6 +474,26 @@ describe('ngModelProp', function () {
       expect($rootScope.value).not.toBe(value);
       expect(value.length).toBe(2);
       expect($rootScope.value[0]).toBe(file2);
+    });
+
+    it('should update once if the application changes the array', function () {
+      $rootScope.queue = [];
+      $rootScope.changed = function () {
+        while ($rootScope.value.length) $rootScope.queue.push($rootScope.value.shift());
+      };
+      var elm = compileFile(
+        'multiple ng-model-prop ng-change="changed()" ng-model-options="{updateOn: \'default blur\'}"'
+      );
+      userSelects(elm, [file1, file2]);
+      browserTrigger(elm, 'blur');
+      expect($rootScope.queue).toEqual([file1, file2]);
+    });
+
+    it('should support an interpolated `type`', function () {
+      $rootScope.type = 'file';
+      helper.compileInput('<input type="{{type}}" name="alias" required ng-model="value" ng-model-prop>');
+      expect(errors()).toEqual([]);
+      expect($rootScope.form.alias.$error.required).toBe(true);
     });
 
     it('should clear the input when the model is empty, and accept the same file again', function () {

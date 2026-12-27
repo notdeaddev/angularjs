@@ -23,8 +23,8 @@
  *
  * - The property is read on the `input` and `change` events, and on the events of the `updateOn` option of
  *   {@link ng.directive:ngModelOptions `ngModelOptions`}. If your element has its own events, name
- *   them there, for example `ng-model-options="{updateOn: 'my-change'}"`. An event that leaves the property
- *   as it was (compared with `===`) does not update the model.
+ *   them there, for example `ng-model-options="{updateOn: 'my-change'}"`. An event does not update the model if
+ *   the property still has the value of the model (compared with `===`).
  * - The property is written when the model changes. For the property `value`, `null` and `undefined` are
  *   written as `''`.
  * - `required` treats `null`, `undefined`, `''` and `[]` as empty, and also `false`, unless the property
@@ -132,6 +132,15 @@ var ngModelPropDirective = [
   function ($compile) {
     // Excludes `__proto__` and interpolations
     var PROPERTY_NAME_REGEXP = /^[a-z]\w*$/i;
+    var FOCUS_EVENT_REGEXP = /^(focus|blur)/;
+
+    // The browser keeps this callback forever if the element is never defined. It must only reference `callback`,
+    // which can be emptied, and not the element or the scope.
+    function whenDefined(name, callback) {
+      window.customElements.whenDefined(name).then(function () {
+        if (callback.fn) callback.fn();
+      });
+    }
 
     return {
       restrict: 'A',
@@ -161,8 +170,11 @@ var ngModelPropDirective = [
             var isEmpty = ctrl.$isEmpty;
             var registry = node.localName.indexOf('-') !== -1 && window.customElements;
             var isReady = false;
-            // The value of the property after the last write or update
+            var isWriting = false;
+            // The last value that was written to the property, or taken from it
             var lastValue;
+            // What the property returned at that moment, as elements can convert the value, e.g. `''` to `0`
+            var lastRead;
 
             function setReady() {
               // An element that is not in the document may not be upgraded yet, even if it is defined.
@@ -174,25 +186,29 @@ var ngModelPropDirective = [
             function read() {
               if (!isFile) return node[propName];
               // The browser can change the `FileList` later
-              var files = sliceArgs(node.files);
+              var files = sliceArgs(node.files || []);
               return node.multiple ? files : files[0] || null;
             }
 
-            function isUnchanged(value) {
-              return isFile && isArray(value) && isArray(lastValue)
-                ? value.length === lastValue.length &&
+            function isSame(value, other) {
+              return isFile && isArray(value) && isArray(other)
+                ? value.length === other.length &&
                     value.every(function (file, index) {
-                      return file === lastValue[index];
+                      return file === other[index];
                     })
-                : simpleCompare(value, lastValue);
+                : simpleCompare(value, other);
             }
 
             function update(ev) {
-              if (!isReady) return;
+              // Some elements fire an event when the property is written
+              if (!isReady || isWriting) return;
               var value = read();
-              if (isUnchanged(value)) return;
-              lastValue = value;
-              ctrl.$setViewValue(value, ev && ev.type);
+              var type = ev && ev.type;
+              // Unlike other events, moving the focus does not mean that the user has chosen what is displayed
+              if (isSame(value, lastValue) || (FOCUS_EVENT_REGEXP.test(type) && isSame(value, lastRead))) return;
+              // The application can change the array of files that it gets
+              lastValue = lastRead = isFile && isArray(value) ? value.slice() : value;
+              ctrl.$setViewValue(value, type);
             }
 
             ctrl.$isEmpty = function (value) {
@@ -205,27 +221,38 @@ var ngModelPropDirective = [
               if (isFile) {
                 // This is the only change that browsers allow
                 if (ctrl.$isEmpty(value)) node.value = '';
+                lastValue = lastRead = read();
               } else {
-                // Set `lastValue` first, for the elements that fire an event when the property is written
                 lastValue = sanitizer(propName === 'value' && (isUndefined(value) || value === null) ? '' : value);
-                node[propName] = lastValue;
+                isWriting = true;
+                try {
+                  node[propName] = lastValue;
+                } finally {
+                  isWriting = false;
+                }
+                lastRead = read();
               }
-              lastValue = read();
             };
 
             element.on('input change', update);
             ctrl.$$readView = update;
 
             if (registry && !registry.get(node.localName)) {
-              registry
-                .whenDefined(node.localName)
-                .then(function () {
-                  if (scope.$$destroyed) return;
-                  setReady();
-                  // `$viewValue` is `NaN` until the first digest, which will render
-                  if (!isNumberNaN(ctrl.$viewValue)) ctrl.$render();
-                })
-                .catch(ctrl.$$exceptionHandler);
+              var callback = {
+                fn: function () {
+                  try {
+                    setReady();
+                    // `$viewValue` is `NaN` until the first digest, which will render
+                    if (!isNumberNaN(ctrl.$viewValue)) ctrl.$render();
+                  } catch (e) {
+                    ctrl.$$exceptionHandler(e);
+                  }
+                }
+              };
+              scope.$on('$destroy', function () {
+                callback.fn = null;
+              });
+              whenDefined(node.localName, callback);
             } else {
               setReady();
             }
