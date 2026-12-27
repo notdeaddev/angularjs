@@ -51,29 +51,25 @@ function $$TrustedTypesProvider() {
     var policy = trustedTypesPolicy;
     // jQuery gets the same strings as ever: before version 4, it mistakes a `TrustedHTML` object for a node
     var isJqLite = jqLite === JQLite;
+    var isEnforced;
 
     return {
-      html: function (value) {
-        return trust('html', value);
-      },
-
-      scriptUrl: function (value) {
-        return trust('resourceUrl', value);
-      },
+      html: trustHtml,
 
       /** For `jqLite(html)` and `$compile(html)` */
       elementHtml: function (value) {
-        return isJqLite ? trust('html', trim(value)) : value;
+        // jqLite refuses the strings that do not start with a tag
+        return isJqLite && /^\s*</.test(value) ? trustHtml(trim(value)) : value;
       },
 
       /** Same as `$element.html(value)` */
       setHtml: function ($element, value) {
-        return $element.html(isJqLite ? trust('html', value) : value);
+        return $element.html(isJqLite && !needsString($element[0], 'innerHTML') ? trust('html', value) : value);
       },
 
       /** The value for an attribute, after `$sce.getTrusted(context, value)` */
       attribute: function (node, name, context, value) {
-        if (!policy) return value;
+        if (!policy || needsString(node, 'setAttribute')) return value;
         var type = window.trustedTypes.getAttributeType(
           node.localName,
           name.replace(/^xlink:/, ''),
@@ -89,10 +85,49 @@ function $$TrustedTypesProvider() {
       property: function (node, name, context, value) {
         if (!policy) return value;
         var type = window.trustedTypes.getPropertyType(node.localName, name, node.namespaceURI);
-        // `innerHTML = null` empties the element
-        return type && type === TRUSTED_TYPES[context] ? trust(context, value === null ? '' : String(value)) : value;
+        if (!type || type !== TRUSTED_TYPES[context] || needsString(node, name)) return value;
+        // Same conversions as the browser: these values empty the element
+        if (
+          (value === null && /^(inner|outer|textContent)/.test(name)) ||
+          (isUndefined(value) && name === 'textContent')
+        ) {
+          value = '';
+        }
+        return trust(context, String(value));
       }
     };
+
+    function trustHtml(value) {
+      return needsString(window.Element.prototype, 'innerHTML') ? value : trust('html', value);
+    }
+
+    /**
+     * Custom elements, and libraries that replace the setters of the browser, can expect strings. They only get
+     * objects if the page needs them.
+     */
+    function needsString(object, name) {
+      if (!policy) return true;
+
+      var descriptor;
+      while (object && !(descriptor = Object.getOwnPropertyDescriptor(object, name))) {
+        object = Object.getPrototypeOf(object);
+      }
+      if (!descriptor) return false;
+
+      var setter = descriptor.set || descriptor.value;
+      if (isFunction(setter) && /\[native code\]/.test(Function.prototype.toString.call(setter))) return false;
+
+      if (isUndefined(isEnforced)) {
+        // The browser reports a violation if it is enforced, so only try it when it matters
+        try {
+          window.document.createElement('div').innerHTML = ' ';
+          isEnforced = false;
+        } catch (e) {
+          isEnforced = true;
+        }
+      }
+      return !isEnforced;
+    }
 
     function trust(context, value) {
       // e.g. from `TrustedHTML` to `createHTML`

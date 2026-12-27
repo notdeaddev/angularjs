@@ -66,7 +66,7 @@ function $HttpBackendProvider() {
         toTrustedScriptUrl
       );
 
-      function toTrustedScriptUrl(url, originalUrl) {
+      function toTrustedScriptUrl(url, originalUrl, script) {
         if (!$sce.isEnabled()) return url;
         // Any code can call `$httpBackend`, so check the URL if `$http` has not just done it
         if (originalUrl !== $$trustedTypes.checkedScriptUrl) {
@@ -76,7 +76,7 @@ function $HttpBackendProvider() {
             return url;
           }
         }
-        return $$trustedTypes.scriptUrl(url);
+        return $$trustedTypes.property(script, 'src', 'resourceUrl', url);
       }
     }
   ];
@@ -235,7 +235,7 @@ function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDoc
     var script = rawDocument.createElement('script'),
       callback = null;
     script.type = 'text/javascript';
-    script.src = toTrustedScriptUrl(url.replace('JSON_CALLBACK', callbackPath), url);
+    script.src = toTrustedScriptUrl(url.replace('JSON_CALLBACK', callbackPath), url, script);
     script.async = true;
 
     callback = function (event) {

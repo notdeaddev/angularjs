@@ -90,6 +90,26 @@ test.describe('Trusted Types', () => {
     expect(await page.evaluate(() => window.violations)).toEqual([]);
   });
 
+  test('should support setters that replace those of the browser', async ({ page }) => {
+    const text = await page.evaluate(() => {
+      const { get, set } = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+      const node = document.createElement('div');
+      Object.defineProperty(node, 'innerHTML', {
+        get,
+        set(value) {
+          set.call(this, value);
+        }
+      });
+      node.setAttribute('ng-bind-html', '$ctrl.trustedHtml');
+      const { element } = window.angular;
+      const scope = element(document.body).scope();
+      element(document.body).injector().get('$compile')(node)(scope);
+      scope.$digest();
+      return node.textContent;
+    });
+    expect(text).toBe('trusted');
+  });
+
   test('should accept the TrustedHTML objects of the application', async ({ page }) => {
     const texts = await page.evaluate(() => {
       const { element } = window.angular;

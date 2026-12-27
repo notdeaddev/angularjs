@@ -203,6 +203,20 @@ describe('ngModelProp', function () {
       });
     });
 
+    it('should support models without a prototype', function () {
+      var elm = compile(define(newName()), 'ng-model-prop');
+      Object.defineProperty(elm[0], 'value', {
+        get: valueFn('text'),
+        set: function (value) {
+          this.written = value;
+        }
+      });
+      $rootScope.value = Object.create(null);
+      $rootScope.$apply();
+      expect(elm[0].written).toBe($rootScope.value);
+      expect(errors()).toEqual([]);
+    });
+
     it('should accept a value that the element has converted later', function () {
       var elm = compile(define(newName()), 'ng-model-prop');
       var options = [];

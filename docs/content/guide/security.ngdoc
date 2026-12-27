@@ -178,7 +178,7 @@ Content-Security-Policy: require-trusted-types-for 'script'; trusted-types angul
 ```
 
 AngularJS creates one Trusted Types policy, named `angularjs`. If you use the `trusted-types` directive, it must
-list that name, and the names of the policies of your application.
+list that name, and the names of the policies of your application and its libraries, e.g. `dompurify`.
 
 As this also forbids `eval()`, put {@link directive:ngCsp `ng-csp="no-unsafe-eval"`} on the root element (or just
 `ng-csp`, if you load `angular-csp.css`). Otherwise AngularJS detects it by itself, but the browser reports a
