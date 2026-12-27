@@ -46,7 +46,7 @@ import angular from '@notdeaddev/angular';
 Any CDN that serves npm packages works:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.9.1/angular.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@notdeaddev/angular@1.10.0/angular.min.js"></script>
 ```
 
 Each [GitHub release](https://github.com/notdeaddev/angularjs/releases) has the
@@ -61,10 +61,10 @@ hashes of the files, and a zip file with all of them.
 
 ## Supported versions
 
-| Version         | Status                                                                         |
-| --------------- | ------------------------------------------------------------------------------ |
-| 1.9.x           | Supported                                                                      |
-| 1.8.x and older | Not supported: [upgrade to 1.9](https://angularjs.notdead.dev/guide/migration) |
+| Version         | Status                                                                          |
+| --------------- | ------------------------------------------------------------------------------- |
+| 1.10.x          | Supported                                                                       |
+| 1.9.x and older | Not supported: [upgrade to 1.10](https://angularjs.notdead.dev/guide/migration) |
 
 AngularJS supports the current versions of Chrome, Edge, Firefox and Safari, and jQuery 2.1 to 3.x, which is
 optional.

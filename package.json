@@ -1,6 +1,6 @@
 {
   "name": "@notdeaddev/angularjs",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "private": true,
   "description": "AngularJS, not dead: a maintained community fork of AngularJS 1.x",
   "license": "MIT",

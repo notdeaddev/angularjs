@@ -15,6 +15,24 @@ which drives many of these changes.
 * Several new features, especially animations, would not be possible without a few changes.
 * Finally, some outstanding bugs were best fixed by changing an existing API.
 
+## Migrating from 1.9 to 1.10
+
+AngularJS 1.10 adds support for modern browser features. Most applications have nothing to change. Update all the
+AngularJS packages together: `angular-messages`, `angular-route` and `angular-sanitize` 1.10 do not work with an older
+`angular`.
+
+If you come from 1.8 or older, read {@link guide/migration#migrating-from-1-8-x-to-1-9 the next section} too.
+
+- **`<form method="dialog">` closes its `<dialog>`**, as in plain HTML. Before, AngularJS prevented it. If the dialog
+  has to stay open, e.g. because the form is invalid, call `$event.preventDefault()` in `ng-submit`.
+- **{@link ngSanitize.$sanitize `$sanitize`} keeps more HTML**, including `<video>`, `<audio>`, `<picture>` and
+  `<details>`. If you do not want to display the videos and audio files of untrusted HTML, see the example in the
+  documentation of `$sanitize`.
+- **The URLs of `<video>` and `<audio>` in `$sanitize`** are checked like the URLs of images. If you already allowed these
+  elements with `addValidElements()`, and use custom URL schemes, add them to
+  {@link ng.$compileProvider#imgSrcSanitizationTrustedUrlList `imgSrcSanitizationTrustedUrlList`} instead of
+  `aHrefSanitizationTrustedUrlList`.
+
 ## Migrating from 1.8.x to 1.9
 
 AngularJS 1.9 is the first release of the independent, community-maintained continuation of AngularJS (see
