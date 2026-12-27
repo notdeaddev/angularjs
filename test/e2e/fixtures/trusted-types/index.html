@@ -1,0 +1,47 @@
+<!doctype html>
+<html ng-app="test" ng-csp="no-unsafe-eval">
+  <head>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="require-trusted-types-for 'script'; trusted-types angularjs app"
+    />
+    <script>
+      window.violations = [];
+      document.addEventListener('securitypolicyviolation', event => window.violations.push(event.sample));
+    </script>
+  </head>
+  <body ng-controller="TestController as $ctrl">
+    <my-inline></my-inline>
+    <my-url></my-url>
+    <my-replace></my-replace>
+    <my-replace-url></my-replace-url>
+    <svg>
+      <my-circle></my-circle>
+      <my-group><rect></rect></my-group>
+      <g id="svg-include" ng-include="'circle.html'"></g>
+    </svg>
+    <ul>
+      <li ng-repeat="item in $ctrl.items"><my-item text="item"></my-item></li>
+    </ul>
+    <div id="include" ng-include="'include.html'"></div>
+    <div id="sanitized" ng-bind-html="$ctrl.dirtyHtml"></div>
+    <div id="trusted" ng-bind-html="$ctrl.trustedHtml"></div>
+    <div id="prop" ng-prop-inner_h_t_m_l="$ctrl.trustedHtml"></div>
+    <div id="prop-null" ng-prop-inner_h_t_m_l="$ctrl.nullHtml">old</div>
+    <div ng-view></div>
+    <div ng-messages="{ required: true }">
+      <div ng-messages-include="messages.html"></div>
+    </div>
+    <iframe ng-attr-srcdoc="{{ $ctrl.trustedHtml }}" my-observer></iframe>
+    <div id="special" (click)="{{ 1 + 1 }}"></div>
+    <script ng-src="{{ $ctrl.scriptUrl }}"></script>
+    <my-scripts></my-scripts>
+    <div id="jsonp">{{ $ctrl.jsonp }}</div>
+
+    <script src="angular.js"></script>
+    <script src="angular-messages.js"></script>
+    <script src="angular-route.js"></script>
+    <script src="angular-sanitize.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

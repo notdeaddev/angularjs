@@ -15,7 +15,8 @@ There are a few things you might consider when running your AngularJS applicatio
 - [Disable debug data](guide/production#disabling-debug-data) and
   [comment and css class directives](guide/production#disable-comment-and-css-class-directives).
 - Turn on [strict DI mode](guide/production#strict-di-mode).
-- Send a Content Security Policy, and follow the rest of the {@link guide/security security guide}.
+- Send a Content Security Policy, if possible with [Trusted Types](guide/security#trusted-types), and follow the rest
+  of the {@link guide/security security guide}.
 - Watch the [releases](https://github.com/notdeaddev/angularjs/releases), and update when a security fix is
   published.
 

@@ -113,7 +113,8 @@
  * @knownIssue You cannot spy on `angular.element` if you are using Jasmine version 1.x. See
  * https://github.com/angular/angular.js/issues/14251 for more information.
  *
- * @param {string|DOMElement} element HTML string or DOMElement to be wrapped into jQuery.
+ * @param {string|TrustedHTML|DOMElement} element HTML string, `TrustedHTML` object (see
+ *   {@link guide/security#trusted-types Trusted Types}) or DOMElement to be wrapped into jQuery.
  * @returns {Object} jQuery object.
  */
 
@@ -524,6 +525,8 @@ function jqLiteAddNodes(root, elements) {
             root[root.length++] = elements[i];
           }
         }
+      } else if (window.TrustedHTML && elements instanceof window.TrustedHTML) {
+        jqLiteAddNodes(root, jqLiteParseHTML(elements));
       } else {
         root[root.length++] = elements;
       }

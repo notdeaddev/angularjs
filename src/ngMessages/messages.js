@@ -607,7 +607,8 @@ angular
     '$templateRequest',
     '$document',
     '$compile',
-    function ($templateRequest, $document, $compile) {
+    '$$trustedTypes',
+    function ($templateRequest, $document, $compile, $$trustedTypes) {
       return {
         restrict: 'AE',
         require: '^^ngMessages', // we only require this for validation sake
@@ -621,7 +622,7 @@ angular
               replaceElementWithMarker(element, src);
             } else {
               // Non-empty template - compile and link
-              $compile(html)($scope, function (contents) {
+              $compile($$trustedTypes.elementHtml(html))($scope, function (contents) {
                 element.after(contents);
                 replaceElementWithMarker(element, src);
               });

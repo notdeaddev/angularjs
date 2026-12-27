@@ -252,8 +252,8 @@ function ngViewFactory($route, $anchorScroll, $animate) {
 // We need this directive so that the element content is already filled when
 // the link function of another directive on the same element as ngView
 // is called.
-ngViewFillContentFactory.$inject = ['$compile', '$controller', '$route'];
-function ngViewFillContentFactory($compile, $controller, $route) {
+ngViewFillContentFactory.$inject = ['$compile', '$controller', '$route', '$$trustedTypes'];
+function ngViewFillContentFactory($compile, $controller, $route, $$trustedTypes) {
   return {
     restrict: 'ECA',
     priority: -400,
@@ -261,7 +261,7 @@ function ngViewFillContentFactory($compile, $controller, $route) {
       var current = $route.current,
         locals = current.locals;
 
-      $element.html(locals.$template);
+      $$trustedTypes.setHtml($element, locals.$template);
 
       var link = $compile($element.contents());
 

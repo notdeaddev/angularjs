@@ -63,6 +63,8 @@ AngularJS protects you by default, provided that you do not work against it. In 
    A policy that allows scripts from a whole public CDN is of little use, because these CDNs serve
    every library that was ever published, including the vulnerable ones.
 
+   If your application and its libraries allow it, enforce [Trusted Types](guide/security#trusted-types) too.
+
 6. **Turn on {@link di#using-strict-dependency-injection `ng-strict-di`}.** It does not stop attacks, but it
    ensures that your application works the same way once minified, so that you can deploy an update quickly and
    without surprises.
@@ -164,6 +166,52 @@ user provided content and mark the content as safe.
 dangerous and will lead to Cross Site Scripting exploits.**
 
 For more information please visit {@link $sce} and {@link ngSanitize.$sanitize}.
+
+## Trusted Types
+
+With [Trusted Types](https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API), the browser refuses plain
+strings wherever they could run code, e.g. in `innerHTML` or in the `src` of a script. AngularJS supports it. Send
+this header, in addition to the rest of your policy:
+
+```
+Content-Security-Policy: require-trusted-types-for 'script'; trusted-types angularjs
+```
+
+AngularJS creates one Trusted Types policy, named `angularjs`. If you use the `trusted-types` directive, it must
+list that name, and the names of the policies of your application.
+
+As this also forbids `eval()`, put {@link directive:ngCsp `ng-csp="no-unsafe-eval"`} on the root element (or just
+`ng-csp`, if you load `angular-csp.css`). Otherwise AngularJS detects it by itself, but the browser reports a
+violation.
+
+AngularJS uses its policy for what it already trusts:
+
+* the templates of directives, components, routes, {@link ngInclude} and {@link ngMessagesInclude}
+* the values that {@link $sce} has checked: in {@link ngBindHtml}, {@link ngProp `ng-prop-*`}, and interpolated
+  attributes such as `ng-attr-srcdoc`, and the URLs of `$http.jsonp()`. This does not apply if you have disabled `$sce`.
+
+It does not use it for the strings that your code writes to the DOM. These calls throw an error:
+
+* `angular.element('<b>a</b> <i>b</i>')`, `element.html('<b>a</b>')`, `element.append('<b>a</b> <i>b</i>')`
+* `$compile('<b>a</b> <i>b</i>')`
+* `attrs.$set('srcdoc', '<b>a</b>')`
+
+Pass a `TrustedHTML` object instead, from a policy of your application. This works with jqLite and with jQuery 4
+(which requires, for `angular.element()` and `$compile()`, that the HTML starts and ends with a tag):
+
+```js
+var policy = window.trustedTypes.createPolicy('my-app', {
+  createHTML: function(html) { return DOMPurify.sanitize(html); }
+});
+element.html(policy.createHTML(html));
+```
+
+Third-party directives and libraries that write strings to the DOM, and jQuery before version 4, only work if your
+application defines a policy named `default`, which the browser calls for each string. If it accepts every string,
+there is no protection anymore.
+
+**A template that an attacker controls remains dangerous**, as it can contain expressions.
+See [above](guide/security#angularjs-templates-and-expressions).
 
 ## Using Local Caches
 

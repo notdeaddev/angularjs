@@ -45,6 +45,7 @@ const angularFiles = {
     'src/ng/templateRequest.js',
     'src/ng/testability.js',
     'src/ng/timeout.js',
+    'src/ng/trustedTypes.js',
     'src/ng/urlUtils.js',
     'src/ng/window.js',
     'src/ng/cookieReader.js',

@@ -54,13 +54,23 @@ function $HttpBackendProvider() {
     '$jsonpCallbacks',
     '$document',
     '$xhrFactory',
-    function ($browser, $jsonpCallbacks, $document, $xhrFactory) {
-      return createHttpBackend($browser, $xhrFactory, $browser.defer, $jsonpCallbacks, $document[0]);
+    '$sce',
+    '$$trustedTypes',
+    function ($browser, $jsonpCallbacks, $document, $xhrFactory, $sce, $$trustedTypes) {
+      return createHttpBackend(
+        $browser,
+        $xhrFactory,
+        $browser.defer,
+        $jsonpCallbacks,
+        $document[0],
+        // `$http` has passed the URL to `$sce`
+        $sce.isEnabled() ? $$trustedTypes.scriptUrl : identity
+      );
     }
   ];
 }
 
-function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDocument) {
+function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDocument, toTrustedScriptUrl) {
   // TODO(vojta): fix the signature
   return function (
     method,
@@ -214,7 +224,7 @@ function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDoc
     var script = rawDocument.createElement('script'),
       callback = null;
     script.type = 'text/javascript';
-    script.src = url;
+    script.src = toTrustedScriptUrl(url);
     script.async = true;
 
     callback = function (event) {

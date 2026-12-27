@@ -190,7 +190,8 @@ var ngBindHtmlDirective = [
   '$sce',
   '$parse',
   '$compile',
-  function ($sce, $parse, $compile) {
+  '$$trustedTypes',
+  function ($sce, $parse, $compile, $$trustedTypes) {
     return {
       restrict: 'A',
       compile: function ngBindHtmlCompile(tElement, tAttrs) {
@@ -207,7 +208,12 @@ var ngBindHtmlDirective = [
           scope.$watch(ngBindHtmlWatch, function ngBindHtmlWatchAction() {
             // The watched value is the unwrapped value. To avoid re-escaping, use the direct getter.
             var value = ngBindHtmlGetter(scope);
-            element.html($sce.getTrustedHtml(value) || '');
+            var html = $sce.getTrustedHtml(value) || '';
+            if ($sce.isEnabled()) {
+              $$trustedTypes.setHtml(element, html);
+            } else {
+              element.html(html);
+            }
           });
         };
       }
