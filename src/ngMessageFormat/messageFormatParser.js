@@ -72,6 +72,7 @@ function MessageFormatParser(
   this.stringQuote = null;
   this.stringInterestsRe = null;
   this.angularOperatorStack = null;
+  this.templateStartIndexes = null;
   this.textPart = null;
 }
 
@@ -249,6 +250,7 @@ MessageFormatParser.prototype.ruleInsideTemplate = function ruleInsideTemplate()
   }
   if (match[0] === '${') {
     this.angularOperatorStack.unshift('${');
+    this.templateStartIndexes.unshift(this.stringStartIndex);
     this.rule = this.ruleInAngularExpression;
   } else if (match[0] === '`') {
     this.rule = this.ruleInAngularExpression;
@@ -511,6 +513,7 @@ MessageFormatParser.prototype.ruleEndMustache = function ruleEndMustache() {
 
 MessageFormatParser.prototype.ruleAngularExpression = function ruleAngularExpression() {
   this.angularOperatorStack = [];
+  this.templateStartIndexes = [];
   this.expressionStartIndex = this.index;
   this.rule = this.ruleInAngularExpression;
 };
@@ -578,10 +581,15 @@ MessageFormatParser.prototype.ruleInAngularExpression = function ruleInAngularEx
     this.startStringAtMatch(match);
     return;
   }
-  if (operator === '`' || (operator === '}' && this.angularOperatorStack[0] === '${')) {
-    // the start of a template literal, or the end of one of its interpolations
-    if (operator === '}') this.angularOperatorStack.shift();
+  if (operator === '`') {
     this.stringStartIndex = match.index;
+    this.rule = this.ruleInsideTemplate;
+    return;
+  }
+  if (operator === '}' && this.angularOperatorStack[0] === '${') {
+    // back to the text of the template literal
+    this.angularOperatorStack.shift();
+    this.stringStartIndex = this.templateStartIndexes.shift();
     this.rule = this.ruleInsideTemplate;
     return;
   }

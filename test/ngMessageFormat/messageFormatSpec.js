@@ -372,6 +372,9 @@ describe('$$ngMessageFormat', function () {
         $interpolate('a {{`b}}');
       }).toThrowMinErr('$interpolate', 'untermstr', 'The string beginning at line 1, column 5 is unterminated');
       expect(function () {
+        $interpolate('a {{`${`b${c}`}d}}');
+      }).toThrowMinErr('$interpolate', 'untermstr', 'The string beginning at line 1, column 5 is unterminated');
+      expect(function () {
         $interpolate('{{`${a');
       }).toThrowMinErr('$interpolate', 'badexpr', 'Expecting operator “}” at the end of the text “{{`${a”');
     }));

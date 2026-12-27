@@ -201,6 +201,9 @@ Template literals can contain any expression, including {@link guide/filter filt
 The values are converted to strings as in JavaScript, except `undefined` and `null`, which are converted to an empty
 string. Note that `{{ }}` displays objects and arrays as JSON, but template literals do not.
 
+If the `valueOf()` of an object returns a primitive, AngularJS only detects a change of that primitive. If only the
+result of `toString()` changes, e.g. the currency of an amount, call it in the expression: `` `${price.toString()}` ``.
+
 A template literal always has a value, even if the values inside it are still `undefined`. A
 {@link guide/expression#one-time-binding one-time binding} like ``{{ ::`Hello ${name}` }}`` therefore never changes after the
 first digest.
