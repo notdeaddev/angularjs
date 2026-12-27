@@ -132,7 +132,7 @@ var ngModelPropDirective = [
   function ($compile) {
     // Excludes `__proto__` and interpolations
     var PROPERTY_NAME_REGEXP = /^[a-z]\w*$/i;
-    var FOCUS_EVENT_REGEXP = /^(focus|blur)/;
+    var FOCUS_EVENT_REGEXP = /^(focus(in|out)?|blur)$/;
 
     // The browser keeps this callback forever if the element is never defined. It must only reference `callback`,
     // which can be emptied, and not the element or the scope.

@@ -179,7 +179,7 @@ describe('ngModelProp', function () {
     it('should accept the value that the element displays for an empty model', function () {
       var elm = compile(
         define(newName()),
-        'required ng-model-prop ng-model-options="{updateOn: \'default my-change blur\'}"'
+        'required ng-model-prop ng-model-options="{updateOn: \'default blur-change blur\'}"'
       );
       Object.defineProperty(elm[0], 'value', {
         get: function () {
@@ -191,7 +191,7 @@ describe('ngModelProp', function () {
       });
       $rootScope.$apply('value = "a"');
 
-      ['change', 'my-change'].forEach(function (event) {
+      ['change', 'blur-change'].forEach(function (event) {
         $rootScope.$apply('value = undefined');
         browserTrigger(elm, 'blur');
         expect($rootScope.value).toBeUndefined();
