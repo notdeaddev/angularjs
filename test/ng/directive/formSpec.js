@@ -413,6 +413,61 @@ describe('form', function () {
       job.start();
     });
 
+    describe('with the method "dialog"', function () {
+      function submit(html) {
+        doc = jqLite(html);
+        window.document.body.appendChild(doc[0]);
+        $compile(doc)(scope);
+        scope.$digest();
+        doc[0].showModal();
+        doc.find('button')[0].click();
+      }
+
+      it('should close the dialog and call `ngSubmit`', function () {
+        submit(
+          '<dialog><form name="f" method="dialog" ng-submit="submitted = true"><button value="yes"></button></form></dialog>'
+        );
+        expect(doc[0].open).toBe(false);
+        expect(doc[0].returnValue).toBe('yes');
+        expect(scope.submitted).toBe(true);
+        expect(scope.f.$submitted).toBe(true);
+      });
+
+      it('should keep the dialog open if `ngSubmit` prevents the default', function () {
+        submit('<dialog><form method="dialog" ng-submit="$event.preventDefault()"><button></button></form></dialog>');
+        expect(doc[0].open).toBe(true);
+      });
+
+      it('should close the dialog if the form is inside an `ngForm`', function () {
+        submit('<dialog><div ng-form><form method="DIALOG"><button></button></form></div></dialog>');
+        expect(doc[0].open).toBe(false);
+      });
+
+      it('should close the dialog if a field of the form is named "method"', function () {
+        submit('<dialog><form method="dialog"><input name="method"><button></button></form></dialog>');
+        expect(doc[0].open).toBe(false);
+      });
+
+      it('should use the `formmethod` of the button', function () {
+        submit('<dialog><form><button formmethod="dialog"></button></form></dialog>');
+        expect(doc[0].open).toBe(false);
+      });
+
+      it('should prevent the submission if the `formmethod` of the button is not "dialog"', function () {
+        var prevented;
+        function listener(event) {
+          prevented = event.defaultPrevented;
+          // never load a page in the tests
+          event.preventDefault();
+        }
+        window.addEventListener('submit', listener);
+        submit('<dialog><form method="dialog"><button formmethod="get"></button></form></dialog>');
+        window.removeEventListener('submit', listener);
+        expect(prevented).toBe(true);
+        expect(doc[0].open).toBe(true);
+      });
+    });
+
     it('should prevent the default when the form is destroyed by a submission via a click event', function (done) {
       inject(function ($timeout) {
         doc = jqLite(
