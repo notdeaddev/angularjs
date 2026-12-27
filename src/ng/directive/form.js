@@ -453,6 +453,10 @@ addSetValidityMethod({
  * For this reason, AngularJS prevents the default action (form submission to the server) unless the
  * `<form>` element has an `action` attribute specified.
  *
+ * A submission with the method `dialog` (`<form method="dialog">` or `<button formmethod="dialog">`)
+ * never reloads the page, so it is not prevented: it closes the enclosing `<dialog>`. To keep the dialog
+ * open, e.g. because the form is invalid, call `$event.preventDefault()` in `ngSubmit`.
+ *
  * You can use one of the following two ways to specify what javascript method should be called when
  * a form is submitted:
  *
@@ -587,7 +591,11 @@ var formDirectiveFactory = function (isNgForm) {
                     controller.$setSubmitted();
                   });
 
-                  event.preventDefault();
+                  // Such a submission only closes the enclosing `<dialog>`, it never loads a page
+                  var submitter = event.submitter;
+                  if (((submitter && submitter.formMethod) || formElement[0].method) !== 'dialog') {
+                    event.preventDefault();
+                  }
                 };
 
                 formElement[0].addEventListener('submit', handleFormSubmission);
