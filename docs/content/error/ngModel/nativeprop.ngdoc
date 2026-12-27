@@ -1,0 +1,9 @@
+@ngdoc error
+@name ngModel:nativeprop
+@fullName Element Already Bound by ngModel
+@description
+
+This error occurs when {@link ng.directive:ngModelProp `ng-model-prop`} is used on a `textarea`, a `select`, or an
+`input` of another type than `file`. `ng-model` already binds these elements, and two bindings would conflict.
+
+To resolve this error, remove the `ng-model-prop` attribute.
