@@ -11,3 +11,10 @@ or property. E.g. In the following snippet `1+2` is not assignable.
 ```
 (1+2) = 'hello';
 ```
+
+As in JavaScript, optional chaining is not assignable either. In AngularJS expressions, you can simply use `user.name`
+instead of `user?.name`, because missing objects are created by the assignment.
+
+```
+user?.name = 'hello';
+```

@@ -212,7 +212,8 @@ function $InterpolateProvider() {
        * @knownIssue
        * It is currently not possible for an interpolated expression to contain the interpolation end
        * symbol. For example, `{{ '}}' }}` will be incorrectly interpreted as `{{ ' }}` + `' }}`, i.e.
-       * an interpolated expression consisting of a single-quote (`'`) and the `' }}` string.
+       * an interpolated expression consisting of a single-quote (`'`) and the `' }}` string. In object literals and
+       * template literals, separate the braces with a space, e.g. ``{{ `${ {a: {b: 1} }.a.b }` }}``.
        *
        * @knownIssue
        * All directives and components must use the standard `{{` `}}` interpolation symbols
