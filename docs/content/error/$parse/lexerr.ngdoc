@@ -5,6 +5,9 @@
 
 Occurs when an expression has a lexical error, for example a malformed number (0.5e-) or an invalid unicode escape.
 
+An "Unterminated template literal" error means that the closing backtick is missing, or the `}` of an interpolation
+like `${name}`.
+
 The error message contains a more precise error.
 
 To resolve, learn more about {@link guide/expression AngularJS expressions}, identify the error and fix the expression's syntax.

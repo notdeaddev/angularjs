@@ -28,6 +28,8 @@
     <div id="trusted" ng-bind-html="$ctrl.trustedHtml"></div>
     <div id="prop" ng-prop-inner_h_t_m_l="$ctrl.trustedHtml"></div>
     <div id="prop-null" ng-prop-inner_h_t_m_l="$ctrl.nullHtml">old</div>
+    <div id="model-prop" ng-model="$ctrl.trustedHtml" ng-model-prop="innerHTML"></div>
+    <div id="expression">{{ `a ${$ctrl.nullHtml ?? 1}` }}</div>
     <div ng-view></div>
     <div ng-messages="{ required: true }">
       <div ng-messages-include="messages.html"></div>

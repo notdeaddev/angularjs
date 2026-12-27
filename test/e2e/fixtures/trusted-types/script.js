@@ -37,7 +37,7 @@ angular
   .controller('TestController', function ($http, $sce) {
     var vm = this;
     vm.items = ['a', 'b'];
-    vm.dirtyHtml = '<b>sanitized</b><img src="x" onerror="window.hacked = true">';
+    vm.dirtyHtml = '<details open><b>sanitized</b></details><img src="x" onerror="window.hacked = true">';
     vm.trustedHtml = $sce.trustAsHtml('<b title="x">trusted</b>');
     vm.nullHtml = null;
     vm.scriptUrl = 'ng-src.js';

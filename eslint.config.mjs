@@ -233,6 +233,7 @@ export default defineConfig([
         angularInit: false,
         bootstrap: false,
         getTestability: false,
+        mapSrcsetUrls: false,
         snake_case: false,
         bindJQuery: false,
         assertArg: false,

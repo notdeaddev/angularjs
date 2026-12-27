@@ -72,6 +72,7 @@ function MessageFormatParser(
   this.stringQuote = null;
   this.stringInterestsRe = null;
   this.angularOperatorStack = null;
+  this.templateStartIndexes = null;
   this.textPart = null;
 }
 
@@ -231,6 +232,28 @@ MessageFormatParser.prototype.ruleInsideString = function ruleInsideString() {
   }
   if (match[0] === this.stringQuote) {
     this.rule = null;
+  }
+};
+
+var TEMPLATE_INTEREST_RE = /\\[\s\S]|\$\{|`/g;
+MessageFormatParser.prototype.ruleInsideTemplate = function ruleInsideTemplate() {
+  var match = this.searchRe(TEMPLATE_INTEREST_RE);
+  if (match == null) {
+    var position = indexToLineAndColumn(this.text, this.stringStartIndex);
+    throw $interpolateMinErr(
+      'untermstr',
+      'The string beginning at line {0}, column {1} is unterminated in text “{2}”',
+      position.line,
+      position.column,
+      this.text
+    );
+  }
+  if (match[0] === '${') {
+    this.angularOperatorStack.unshift('${');
+    this.templateStartIndexes.unshift(this.stringStartIndex);
+    this.rule = this.ruleInAngularExpression;
+  } else if (match[0] === '`') {
+    this.rule = this.ruleInAngularExpression;
   }
 };
 
@@ -490,6 +513,7 @@ MessageFormatParser.prototype.ruleEndMustache = function ruleEndMustache() {
 
 MessageFormatParser.prototype.ruleAngularExpression = function ruleAngularExpression() {
   this.angularOperatorStack = [];
+  this.templateStartIndexes = [];
   this.expressionStartIndex = this.index;
   this.rule = this.ruleInAngularExpression;
 };
@@ -497,6 +521,7 @@ MessageFormatParser.prototype.ruleAngularExpression = function ruleAngularExpres
 function getEndOperator(opBegin) {
   switch (opBegin) {
     case '{':
+    case '${':
       return '}';
     case '[':
       return ']';
@@ -523,7 +548,7 @@ function getBeginOperator(opEnd) {
 // TODO(chirayu): The interpolation endSymbol must also be accounted for. It
 // just so happens that "}" is an operator so it's in the list below.  But we
 // should support any other type of start/end interpolation symbol.
-var INTERESTING_OPERATORS_RE = /[[\]{}()'",]/g;
+var INTERESTING_OPERATORS_RE = /[[\]{}()'"`,]/g;
 MessageFormatParser.prototype.ruleInAngularExpression = function ruleInAngularExpression() {
   var match = this.searchRe(INTERESTING_OPERATORS_RE);
   var position;
@@ -546,7 +571,7 @@ MessageFormatParser.prototype.ruleInAngularExpression = function ruleInAngularEx
     throw $interpolateMinErr(
       'badexpr',
       'Unexpected end of AngularJS expression.  Expecting operator “{0}” at the end of the text “{1}”',
-      this.getEndOperator(innermostOperator),
+      getEndOperator(innermostOperator),
       this.text
     );
   }
@@ -554,6 +579,18 @@ MessageFormatParser.prototype.ruleInAngularExpression = function ruleInAngularEx
   if (operator === "'" || operator === '"') {
     this.ruleStack.push(this.ruleInAngularExpression);
     this.startStringAtMatch(match);
+    return;
+  }
+  if (operator === '`') {
+    this.stringStartIndex = match.index;
+    this.rule = this.ruleInsideTemplate;
+    return;
+  }
+  if (operator === '}' && this.angularOperatorStack[0] === '${') {
+    // back to the text of the template literal
+    this.angularOperatorStack.shift();
+    this.stringStartIndex = this.templateStartIndexes.shift();
+    this.rule = this.ruleInsideTemplate;
     return;
   }
   if (operator === ',') {

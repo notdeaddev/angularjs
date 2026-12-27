@@ -49,6 +49,7 @@
   maxlengthDirective,
   ngValueDirective,
   ngModelOptionsDirective,
+  ngModelPropDirective,
   ngAttributeAliasDirectives,
   ngEventDirectives,
 
@@ -159,6 +160,7 @@ function publishExternalAPI(angular) {
     $$encodeUriSegment: encodeUriSegment,
     $$encodeUriQuery: encodeUriQuery,
     $$lowercase: lowercase,
+    $$mapSrcsetUrls: mapSrcsetUrls,
     $$stringify: stringify,
     $$uppercase: uppercase
   });
@@ -221,7 +223,8 @@ function publishExternalAPI(angular) {
             maxlength: maxlengthDirective,
             ngMaxlength: maxlengthDirective,
             ngValue: ngValueDirective,
-            ngModelOptions: ngModelOptionsDirective
+            ngModelOptions: ngModelOptionsDirective,
+            ngModelProp: ngModelPropDirective
           })
           .directive({
             ngInclude: ngIncludeFillContentDirective,

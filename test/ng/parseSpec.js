@@ -266,6 +266,47 @@ describe('parser', function () {
       expect(tokens[0].value).toEqual(0.5);
     });
 
+    it('should tokenize `??` and `?.`', function () {
+      function getText(expression) {
+        return lex(expression).map(function (token) {
+          return token.text;
+        });
+      }
+      expect(getText('a??b')).toEqual(['a', '??', 'b']);
+      expect(getText('a?.b?.[c]?.(d)')).toEqual(['a', '?.', 'b', '?.', '[', 'c', ']', '?.', '(', 'd', ')']);
+      expect(getText('a?.5:1')).toEqual(['a', '?', '.5', ':', '1']);
+      expect(getText('a??.5')).toEqual(['a', '??', '.5']);
+      expect(getText('a?b:c')).toEqual(['a', '?', 'b', ':', 'c']);
+    });
+
+    it('should tokenize template literals', function () {
+      var tokens = lex('x+`a${ {b: `c`} }d${e}`');
+      expect(
+        tokens.map(function (token) {
+          return token.template ? token.value : token.text;
+        })
+      ).toEqual(['x', '+', 'a', '${', '{', 'b', ':', 'c', '}', '}', 'd', '${', 'e', '}', '']);
+      expect(tokens[2].index).toBe(2);
+      expect(tokens[3].index).toBe(4);
+    });
+
+    it('should throw an error on unterminated template literals', function () {
+      expect(function () {
+        lex('a + `b');
+      }).toThrowMinErr(
+        '$parse',
+        'lexerr',
+        'Lexer Error: Unterminated template literal at columns 4-6 [`b] in expression [a + `b].'
+      );
+      expect(function () {
+        lex('a + `b${c}d');
+      }).toThrowMinErr(
+        '$parse',
+        'lexerr',
+        'Lexer Error: Unterminated template literal at columns 4-11 [`b${c}d] in expression [a + `b${c}d].'
+      );
+    });
+
     it('should throw error on invalid unicode', function () {
       expect(function () {
         lex("'\\u1''bla'");
@@ -878,7 +919,7 @@ describe('parser', function () {
     });
 
     it('should associate logical operators left-to-right', function () {
-      forEach(['||', '&&'], function (op) {
+      forEach(['||', '&&', '??'], function (op) {
         expect(createAst('foo' + op + 'bar' + op + 'baz')).toEqual({
           type: 'Program',
           body: [
@@ -899,6 +940,87 @@ describe('parser', function () {
           ]
         });
       });
+    });
+
+    it('should not allow to mix `??` with `&&` and `||` without parentheses', function () {
+      forEach(
+        {
+          'a ?? b || c': '||',
+          'a ?? b && c': '&&',
+          'a || b ?? c': '??',
+          'a && b ?? c': '??',
+          'a || b && c ?? d': '??'
+        },
+        function (operator, expression) {
+          expect(function () {
+            createAst(expression);
+          }).toThrowMinErr(
+            '$parse',
+            'syntax',
+            "Syntax Error: Token '" +
+              operator +
+              "' needs parentheses, '??' can't be mixed with '&&' or '||', at column " +
+              (expression.lastIndexOf(operator) + 1) +
+              ' of the expression [' +
+              expression +
+              ']'
+          );
+        }
+      );
+      forEach(['(a ?? b) || c', 'a ?? (b && c)', '(a || b) ?? c', 'a && (b ?? c)'], function (expression) {
+        expect(createAst(expression).body[0].expression.type).toBe('LogicalExpression');
+      });
+    });
+
+    it('should use the same nodes for optional chaining as for `.`, `[` and `(`', function () {
+      forEach(
+        { 'a?.b': 'a.b', 'a?.[b]': 'a[b]', 'a?.(b)': 'a(b)', 'a.b?.(c)': 'a.b(c)', 'a?.b.c[d](e)': 'a.b.c[d](e)' },
+        function (expression, optionalExpression) {
+          var ast = createAst(expression);
+          ast.body[0].expression.optionalChain = true;
+          expect(createAst(optionalExpression)).toEqual(ast);
+        }
+      );
+    });
+
+    it('should understand template literals', function () {
+      expect(createAst('`a${b}`')).toEqual({
+        type: 'Program',
+        body: [
+          {
+            type: 'ExpressionStatement',
+            expression: {
+              type: 'TemplateLiteral',
+              elements: [
+                { type: 'Literal', value: 'a' },
+                { type: 'Identifier', name: 'b' },
+                { type: 'Literal', value: '' }
+              ]
+            }
+          }
+        ]
+      });
+    });
+
+    it('should throw on invalid template literals', function () {
+      forEach(
+        {
+          'a`b`': "Token '`b`' is an unexpected token at column 2 of",
+          'a.b`c${d}`': "Token '`c$' is an unexpected token at column 4 of",
+          '`${}`': "Token '}' not a primary expression at column 4 of",
+          '`a${b c}`': "Token 'c' is unexpected, expecting [}] at column 7 of",
+          '`a${b;c}`': "Token ';' is unexpected, expecting [}] at column 6 of",
+          '{`a`: 1}': "Token '`a`' invalid key at column 2 of"
+        },
+        function (message, expression) {
+          expect(function () {
+            createAst(expression);
+          }).toThrowMinErr('$parse', 'syntax', message);
+        }
+      );
+      expect(function () {
+        createAst('`a${b');
+      }).toThrowMinErr('$parse', 'ueoe', 'Unexpected end of expression: `a${b');
     });
 
     it('should understand ternary operators', function () {
@@ -1898,6 +2020,33 @@ describe('parser', function () {
         );
       });
 
+      it('should parse the ternary operator without spaces', function () {
+        extend(scope, { a: 1, b: 2, c: 3, f: valueFn(4) });
+        expect(scope.$eval('a?.5:1')).toBe(0.5);
+        expect(scope.$eval('a ?.5 : 1')).toBe(0.5);
+        expect(scope.$eval('a ? .5 : 1')).toBe(0.5);
+        expect(scope.$eval('a?b:c')).toBe(2);
+        expect(scope.$eval('a?[1]:[2]')).toEqual([1]);
+        expect(scope.$eval('a?(b):c')).toBe(2);
+        expect(scope.$eval('a??b?b:c')).toBe(2);
+        expect(scope.$eval('a?f?.():c')).toBe(4);
+      });
+
+      it('should parse nullish coalescing', function () {
+        extend(scope, { nil: null, zero: 0, empty: '', no: false, f: valueFn('f') });
+        expect(scope.$eval('nil ?? 1')).toBe(1);
+        expect(scope.$eval('undef ?? 1')).toBe(1);
+        expect(scope.$eval('undef ?? nil')).toBe(null);
+        expect(scope.$eval('nil ?? undef')).toBe(undefined);
+        expect(scope.$eval('nil ?? undef ?? 1')).toBe(1);
+        expect(scope.$eval('zero ?? 1')).toBe(0);
+        expect(scope.$eval('empty ?? 1')).toBe('');
+        expect(scope.$eval('no ?? 1')).toBe(false);
+        expect(scope.$eval('undef ?? 1 + 1 === 2')).toBe(true);
+        expect(scope.$eval('(undef ?? f)()')).toBe('f');
+        expect(scope.$eval('undef ?? "a" | uppercase')).toBe('A');
+      });
+
       it('should parse string', function () {
         expect(scope.$eval("'a' + 'b c'")).toEqual('ab c');
       });
@@ -2085,7 +2234,33 @@ describe('parser', function () {
         expect(function () {
           scope.$eval('(1?v1:v2) = 1');
         }).toThrowMinErr('$parse', 'lval');
+        forEach(
+          ['a?.b', 'a?.b.c', 'a?.[b]', 'a?.b[c]', '(a?.b)', 'a?.b().c', 'a ?? b', '`a`', '`${a}`'],
+          function (left) {
+            expect(function () {
+              scope.$eval(left + ' = 1');
+            }).toThrowMinErr('$parse', 'lval');
+            inject(function ($parse) {
+              expect($parse(left).assign).toBeUndefined();
+            });
+          }
+        );
+        expect(scope.a).toBeUndefined();
       });
+
+      it('should assign to a property of an optional chain in parentheses', inject(function ($parse) {
+        scope.a = { b: {} };
+        scope.$eval('(a?.b).c = 1');
+        expect(scope.a).toEqual({ b: { c: 1 } });
+        $parse('(a?.b).c').assign(scope, 2);
+        expect(scope.a).toEqual({ b: { c: 2 } });
+        // missing objects are created, as for `(d.b).c = 1`
+        scope.$eval('(d?.b).c = 1');
+        expect(scope.d).toEqual({ b: { c: 1 } });
+        scope.$eval('d[e?.f] = 1');
+        expect(scope.d[undefined]).toBe(1);
+        expect(scope.e).toBeUndefined();
+      }));
 
       it('should evaluate assignments in ternary operator', function () {
         scope.$eval('a = 1 ? 2 : 3');
@@ -2367,6 +2542,131 @@ describe('parser', function () {
         };
         expect(scope.$eval('true || run()')).toBe(true);
         expect(scope.$eval('true || false || run()')).toBe(true);
+      });
+
+      it('should short-circuit `??` operator', function () {
+        scope.run = function () {
+          throw new Error('IT SHOULD NOT HAVE RUN');
+        };
+        expect(scope.$eval('0 ?? run()')).toBe(0);
+        expect(scope.$eval('undefined ?? 1 ?? run()')).toBe(1);
+      });
+
+      it('should evaluate optional chaining', function () {
+        scope.a = {
+          b: { c: 1 },
+          nil: null,
+          getThis: function () {
+            return this;
+          }
+        };
+        scope.f = function (x) {
+          return x;
+        };
+        scope.k = 'b';
+        expect(scope.$eval('a?.b')).toBe(scope.a.b);
+        expect(scope.$eval('a?.b?.c')).toBe(1);
+        expect(scope.$eval('a?.[k]?.["c"]')).toBe(1);
+        expect(scope.$eval('f?.(2)')).toBe(2);
+        expect(scope.$eval('a?.getThis()')).toBe(scope.a);
+        expect(scope.$eval('a.getThis?.()')).toBe(scope.a);
+        expect(scope.$eval('a?.["getThis"]?.()')).toBe(scope.a);
+        expect(scope.$eval('"abc"?.length')).toBe(3);
+        expect(scope.$eval('a?.nil')).toBe(null);
+        expect(scope.$eval('a?.nil?.x')).toBe(undefined);
+        expect(scope.$eval('a?.f?.b | uppercase')).toBe(undefined);
+        expect(scope.$eval('a?.b.c', { a: { b: { c: 3 } } })).toBe(3);
+        expect(function () {
+          scope.$eval('a.b?.()');
+        }).toThrow();
+      });
+
+      it('should short-circuit optional chaining', function () {
+        scope.run = function () {
+          throw new Error('IT SHOULD NOT HAVE RUN');
+        };
+        scope.a = { nil: null };
+        forEach(
+          [
+            'undef?.b',
+            'undef?.b.c.d',
+            'undef?.[run()]',
+            'undef?.(run())',
+            'undef?.b(run())',
+            'undef?.b.c(run())[run()].d',
+            'a.b?.(run())',
+            'a?.nil?.[run()]',
+            'a.nil?.(run()).c'
+          ],
+          function (expression) {
+            expect(scope.$eval(expression)).toBe(undefined);
+          }
+        );
+      });
+
+      it('should evaluate template literals', function () {
+        extend(scope, { a: 'A', n: 1, f: valueFn('f'), nil: null });
+        expect(scope.$eval('``')).toBe('');
+        expect(scope.$eval('`text`')).toBe('text');
+        expect(scope.$eval('`a ${a} b`')).toBe('a A b');
+        expect(scope.$eval('`${n}${n}`')).toBe('11');
+        expect(scope.$eval('`${n + 1}` + n')).toBe('21');
+        expect(scope.$eval('`${`<${a}>`}`')).toBe('<A>');
+        expect(scope.$eval('`${ {a: {b: n}}.a.b }}`')).toBe('1}');
+        expect(scope.$eval('`${f()}`.length')).toBe(1);
+        expect(scope.$eval('`${"}`"}`')).toBe('}`');
+        expect(scope.$eval('`${n | number:2}`')).toBe('1.00');
+        expect(scope.$eval('`a` | uppercase')).toBe('A');
+        expect(scope.$eval('-`${n}`')).toBe(-1);
+        expect(scope.$eval('[`${n}`, `b`]')).toEqual(['1', 'b']);
+        expect(scope.$eval('`${n = 2}`')).toBe('2');
+        expect(scope.n).toBe(2);
+        expect(scope.$eval('`${a}`', { a: 'local' })).toBe('local');
+      });
+
+      it('should convert the values in template literals to strings', function () {
+        extend(scope, {
+          nil: null,
+          object: { toString: valueFn('to string'), valueOf: valueFn(1) },
+          array: [1, null, [2]]
+        });
+        expect(scope.$eval('`<${undef}${nil}${undefined}${null}>`')).toBe('<>');
+        expect(scope.$eval('`${0} ${false} ${NaN} ${1.5}`', { NaN: NaN })).toBe('0 false NaN 1.5');
+        expect(scope.$eval('`${object}`')).toBe('to string');
+        expect(scope.$eval('`${array}`')).toBe('1,,2');
+        expect(scope.$eval('`${ {} }`')).toBe('[object Object]');
+      });
+
+      it('should convert each value of a template literal before evaluating the next one', function () {
+        scope.a = {
+          toString: function () {
+            return this.b;
+          }
+        };
+        expect(scope.$eval('a.b = 1; `${a}${a.b = 2}${a}`')).toBe('122');
+      });
+
+      it('should read all line breaks in template literals as `\\n`', function () {
+        expect(scope.$eval('`a\r\nb\rc\nd`')).toBe('a\nb\nc\nd');
+        expect(scope.$eval('`a\\\r\nb\\\rc\\\nd`')).toBe('abcd');
+        expect(scope.$eval("'a\r\nb'")).toBe('a\r\nb');
+      });
+
+      it('should evaluate escape sequences in template literals', function () {
+        expect(scope.$eval('`\\`\\${a}$\\{a}\\\\\\n\\u00A0`')).toBe('`${a}${a}\\\n\u00A0');
+        expect(scope.$eval('`$ $$ $a {a} }`')).toBe('$ $$ $a {a} }');
+        expect(scope.$eval('`a\n\'b"`')).toBe('a\n\'b"');
+        expect(scope.$eval('`a\\\nb`')).toBe('ab');
+      });
+
+      it('should not let the text of a template literal run code', function () {
+        forEach(["'", '"', '\u2028', '\u2029', '\r', '\\\\', '*/', "\\\\'"], function (chars) {
+          var text = chars + '+(window.evil=1)+' + chars + ']);window.evil=1;//';
+          expect(scope.$eval('`' + text + '${0}' + text + '`')).toBe(
+            (text + '0' + text).replace(/\\\\/g, '\\').replace(/\r/g, '\n')
+          );
+        });
+        expect(window.evil).toBeUndefined();
       });
 
       it("should throw TypeError on using a 'broken' object as a key to access a property", function () {
@@ -2869,6 +3169,86 @@ describe('parser', function () {
           scope.a = true;
           scope.$digest();
           expect(bCalled).toBe(false);
+        });
+
+        it('should respect short-circuiting `??` if it could have side effects', function () {
+          scope.b = jasmine.createSpy('b');
+
+          scope.$watch('a ?? b()');
+          scope.$digest();
+          expect(scope.b).toHaveBeenCalled();
+
+          scope.b.calls.reset();
+          scope.a = 0;
+          scope.$digest();
+          expect(scope.b).not.toHaveBeenCalled();
+        });
+
+        it('should watch `??`, optional chaining and template literals', function () {
+          var values = [];
+          scope.$watch('`${a?.[k] ?? b}!`', function (value) {
+            values.push(value);
+          });
+          scope.$apply('b = 1');
+          scope.$apply('a = {c: 2}');
+          scope.$apply('k = "c"');
+          scope.$apply('a.c = 0');
+          scope.$apply('a = null');
+          expect(values).toEqual(['1!', '2!', '0!', '1!']);
+        });
+
+        it('should watch expressions that only contain `this`', function () {
+          scope.toString = function () {
+            return 'scope' + scope.n;
+          };
+          forEach(['`${this}`', "'' + this + ''"], function (expression) {
+            var value;
+            scope.n = 1;
+            scope.$watch(expression, function (newValue) {
+              value = newValue;
+            });
+            scope.$digest();
+            expect(value).toBe('scope1');
+            scope.n = 2;
+            scope.$digest();
+            expect(value).toBe('scope2');
+          });
+        });
+
+        it('should reevaluate template literals when `toString()` changes', inject(function ($parse) {
+          var text = 'a';
+          var values = [];
+          scope.obj = {
+            toString: function () {
+              return text;
+            }
+          };
+          forEach(['`${obj}`', '`${obj}` | uppercase', '[`${obj}`]'], function (expression) {
+            scope.$watch(
+              expression,
+              function (value) {
+                values.push(value + '');
+              },
+              true
+            );
+          });
+          scope.$digest();
+          text = 'b';
+          scope.$digest();
+          expect(values).toEqual(['a', 'A', 'a', 'b', 'B', 'b']);
+        }));
+
+        it('should not call the filters of a template literal unless their input changes', function () {
+          var filter = jasmine.createSpy('filter').and.callFake(identity);
+          $filterProvider.register('foo', valueFn(filter));
+          scope.a = 1;
+          scope.$watch('`${a | foo} ${b}`');
+          scope.$digest();
+          filter.calls.reset();
+          scope.$digest();
+          expect(filter).not.toHaveBeenCalled();
+          scope.$apply('a = 2');
+          expect(filter).toHaveBeenCalledOnceWith(2);
         });
 
         it('should respect the branching ternary operator if it could have side effects', function () {
@@ -4325,6 +4705,9 @@ describe('parser', function () {
           expect($parse('-42').constant).toBe(true);
           expect($parse('1 - 1').constant).toBe(true);
           expect($parse('"foo" + "bar"').constant).toBe(true);
+          expect($parse('null ?? 1').constant).toBe(true);
+          expect($parse('`a`').constant).toBe(true);
+          expect($parse('`a${1 + 1}b`').constant).toBe(true);
           expect($parse('5 != null').constant).toBe(true);
           expect($parse('{standard: 4/3, wide: 16/9}').constant).toBe(true);
           expect($parse('{[standard]: 4/3, wide: 16/9}').constant).toBe(false);
@@ -4341,6 +4724,8 @@ describe('parser', function () {
           expect($parse('true.toString()').constant).toBe(false);
           expect($parse('foo(1, 2, 3)').constant).toBe(false);
           expect($parse('"name" + id').constant).toBe(false);
+          expect($parse('`name${id}`').constant).toBe(false);
+          expect($parse('null ?? id').constant).toBe(false);
         }));
       });
 
@@ -4503,6 +4888,20 @@ describe('parser', function () {
         expect(function () {
           scope.$eval('x.--');
         }).toThrow();
+      });
+
+      it('should support custom identifiers next to `??`, `?.` and template literals', function () {
+        scope['#a'] = { '#b-': 1 };
+        expect(scope.$eval('#a?.#b-??2')).toBe(1);
+        expect(scope.$eval('#c?.#b-??2')).toBe(2);
+        expect(scope.$eval('#a?.5:1')).toBe(0.5);
+        expect(scope.$eval('`${#a.#b-}`')).toBe('1');
+      });
+
+      it('should keep the custom identifiers that contain a backtick', function () {
+        isIdentifierStartFn.and.returnValue(true);
+        scope['`a'] = 1;
+        expect(scope.$eval('`a')).toBe(1);
       });
 
       it('should pass the character and codepoint to the custom functions', function () {

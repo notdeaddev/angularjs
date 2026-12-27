@@ -2084,7 +2084,7 @@ function checkboxInputType(scope, element, attr, ctrl, $sniffer, $browser, $filt
  *
  * <div class="alert alert-warning">
  * **Note:** Not every feature offered is available for all input types.
- * Specifically, data binding and event handling via `ng-model` is unsupported for `input[file]`.
+ * Specifically, `ng-model` needs {@link ng.directive:ngModelProp `ng-model-prop`} to bind an `input[file]`.
  * </div>
  *
  * @param {string} ngModel Assignable AngularJS expression to data-bind to.

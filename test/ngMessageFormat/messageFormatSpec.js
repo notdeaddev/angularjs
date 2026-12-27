@@ -356,6 +356,29 @@ describe('$$ngMessageFormat', function () {
       expect($interpolate("Hello {{'World'}}{{foo}}")({})).toBe('Hello World');
     }));
 
+    it('should support template literals, `??` and `?.`', inject(function ($interpolate) {
+      function evaluate(text) {
+        return $interpolate(text)({ a: { b: 1 }, g: 'female', n: 2 });
+      }
+      expect(evaluate('{{`x`}}')).toBe('x');
+      expect(evaluate('<{{ `}} , \' " ) \\` ${ {c: `${a.b},`}["c"] }` ?? 0 }}>')).toBe('<}} , \' " ) ` 1,>');
+      expect(evaluate('{{`${{c: {d: 1}}.c.d}`}}{{a?.[`b`]}}{{c?.d ?? "e"}}')).toBe('11e');
+      expect(evaluate('{{`${g}`, select, female {{{`{${a?.b}`}} her} other {their}}}')).toBe('{1 her');
+      expect(evaluate('{{a?.c ?? n, plural, =2 {two} other {#}}}')).toBe('two');
+    }));
+
+    it('should throw on unterminated template literals', inject(function ($interpolate) {
+      expect(function () {
+        $interpolate('a {{`b}}');
+      }).toThrowMinErr('$interpolate', 'untermstr', 'The string beginning at line 1, column 5 is unterminated');
+      expect(function () {
+        $interpolate('a {{`${`b${c}`}d}}');
+      }).toThrowMinErr('$interpolate', 'untermstr', 'The string beginning at line 1, column 5 is unterminated');
+      expect(function () {
+        $interpolate('{{`${a');
+      }).toThrowMinErr('$interpolate', 'badexpr', 'Expecting operator “}” at the end of the text “{{`${a”');
+    }));
+
     it('should interpolate with undefined context', inject(function ($interpolate) {
       expect($interpolate('Hello, world!{{bloop}}')()).toBe('Hello, world!');
     }));

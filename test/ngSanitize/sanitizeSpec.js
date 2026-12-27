@@ -166,6 +166,51 @@ describe('HTML', function () {
     expectHTML('<img src="foo.gif" usemap="#foomap">').toEqual('<img src="foo.gif">');
   });
 
+  it('should accept modern elements and attributes', function () {
+    forEach(
+      [
+        '<main><search>a</search></main>',
+        '<details open=""><summary>a</summary>b</details>',
+        '<picture><source srcset="a.webp 1x,b.webp 2x" sizes="50vw" media="(width > 9px)" type="image/webp">' +
+          '<img src="a.png" loading="lazy" decoding="async"></picture>',
+        '<video src="a.mp4" poster="a.png" controls="" loop="" muted="" playsinline="" preload="none">' +
+          '<track src="a.vtt" kind="captions" srclang="en" label="English" default="">fallback</video>',
+        '<audio controls=""><source src="a.mp3" type="audio/mpeg"></audio>',
+        '<ol reversed=""><li><time datetime="2020-01-01">a</time></li></ol>'
+      ],
+      function (html) {
+        expectHTML(html).toBe(html.replace('width >', 'width &gt;'));
+      }
+    );
+    expectHTML('<video controls muted></video>').toBe('<video controls="" muted=""></video>');
+  });
+
+  it('should still remove other modern elements and attributes', function () {
+    expectHTML('<dialog open>a</dialog><button command="show-modal" commandfor="b">b</button>').toBe('ab');
+    expectHTML(
+      '<video autoplay autofocus name="a" id="a" crossorigin slot="a" part="a" is="a" onplay="a()"></video>'
+    ).toBe('<video></video>');
+    expectHTML('<details name="a" ontoggle="a()" popover contenteditable></details>').toBe('<details></details>');
+    expectHTML('<img usemap="#a" fetchpriority="high" referrerpolicy="unsafe-url">').toBe('<img>');
+  });
+
+  it('should be possible to remove videos with a decorator', function () {
+    module(function ($provide) {
+      // This is the example of the docs
+      $provide.decorator('$sanitize', [
+        '$delegate',
+        function ($delegate) {
+          return function (html) {
+            return $delegate(html).replace(/<\/?(video|audio)( [^>]*)?>/g, '');
+          };
+        }
+      ]);
+    });
+    expectHTML('a<video poster="b>"><b title="<video>">c</b></video><audio></audio>&lt;video>').toBe(
+      'a<b title="&lt;video&gt;">c</b>&lt;video&gt;'
+    );
+  });
+
   it('should handle self closed elements', function () {
     expectHTML('a<hr/>c').toEqual('a<hr>c');
   });
@@ -600,6 +645,32 @@ describe('HTML', function () {
         $$sanitizeUri.and.returnValue('unsafe:someUri');
         expectHTML('<img src="someUri"/>').toEqual('<img>');
       });
+    });
+
+    it('should use $$sanitizeUri for the URLs of media elements', function () {
+      var $$sanitizeUri = jasmine.createSpy('$$sanitizeUri').and.callFake(function (uri) {
+        return uri === 'bad' ? 'unsafe:bad' : uri;
+      });
+      module(function ($provide) {
+        $provide.value('$$sanitizeUri', $$sanitizeUri);
+      });
+      forEach(
+        {
+          '<video src="?"></video>': '<video></video>',
+          '<video poster="?"></video>': '<video></video>',
+          '<audio src="?"></audio>': '<audio></audio>',
+          '<source src="?">': '<source>',
+          '<track src="?">': '<track>',
+          '<img srcset="a 1x,? 2x">': '<img>',
+          '<source srcset="?,a 2x">': '<source srcset="?,a 2x">',
+          '<source srcset="? 1x,a 2x">': '<source>'
+        },
+        function (rejected, html) {
+          expectHTML(html.replace('?', 'ok')).toBe(html.replace('?', 'ok'));
+          expect($$sanitizeUri.calls.mostRecent().args[1]).toBe(true);
+          expectHTML(html.replace('?', 'bad')).toBe(rejected.replace('?', 'bad'));
+        }
+      );
     });
 
     it('should be URI', function () {

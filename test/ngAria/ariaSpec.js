@@ -338,6 +338,16 @@ describe('$aria', function () {
       expect(element.attr('aria-checked')).toBeUndefined();
     });
 
+    it('should follow the property of ng-model-prop', function () {
+      compileElement('<my-switch role="checkbox" ng-model="val" ng-model-prop="checked"></my-switch>');
+
+      scope.$apply('val = true');
+      expect(element.attr('aria-checked')).toBe('true');
+
+      scope.$apply('val = false');
+      expect(element.attr('aria-checked')).toBe('false');
+    });
+
     it('should attach itself to custom checkbox', function () {
       compileElement('<div role="checkbox" ng-model="val"></div>');
 

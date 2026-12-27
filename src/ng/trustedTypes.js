@@ -80,6 +80,8 @@ function $$TrustedTypesProvider() {
           node.namespaceURI,
           /^xlink:/.test(name) ? 'http://www.w3.org/1999/xlink' : ''
         );
+        // Chrome 131 requires a type for the URL of SVG scripts, but does not report it
+        if (!type && context === 'resourceUrl' && node.localName === 'script') type = TRUSTED_TYPES[context];
         return type && type === TRUSTED_TYPES[context] ? trust(context, value) : value;
       },
 

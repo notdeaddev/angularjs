@@ -18,11 +18,13 @@ test.describe('Trusted Types', () => {
     await expect(page.locator('#svg-include circle')).toHaveAttribute('r', '1');
     await expect(page.locator('li')).toHaveText(['a', 'b']);
     await expect(page.locator('#include')).toHaveText('include 2');
-    await expect(page.locator('#sanitized b')).toHaveText('sanitized');
+    await expect(page.locator('#sanitized details > b')).toHaveText('sanitized');
     await expect(page.locator('#sanitized [onerror]')).toHaveCount(0);
     await expect(page.locator('#trusted b')).toHaveAttribute('title', 'x');
     await expect(page.locator('#prop b')).toHaveAttribute('title', 'x');
     await expect(page.locator('#prop-null')).toBeEmpty();
+    await expect(page.locator('#model-prop b')).toHaveAttribute('title', 'x');
+    await expect(page.locator('#expression')).toHaveText('a 1');
     await expect(page.locator('[ng-view]')).toHaveText('view 2');
     await expect(page.locator('[ng-message]')).toHaveText('required 2');
     await expect(page.frameLocator('iframe').locator('b')).toHaveText('trusted');

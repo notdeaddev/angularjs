@@ -1960,7 +1960,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
    * @name $compileProvider#addPropertySecurityContext
    * @description
    *
-   * Defines the security context for DOM properties bound by ng-prop-*.
+   * Defines the security context for DOM properties bound by `ng-prop-*` and
+   * {@link ng.directive:ngModelProp `ng-model-prop`}.
    *
    * @param {string} elementName The element name or '*' to match any element.
    * @param {string} propertyName The DOM property name.
@@ -2120,73 +2121,9 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         // `$sce.trustAsHtml` on the whole `img` tag and inject it into the DOM using the
         // `ng-bind-html` directive.
 
-        // The result is always serialized from the parsed candidates, so that the browser can not come to
-        // a different conclusion than us about what is a URL and what is a descriptor.
-        var candidates = parseSrcset(value);
-        var result = '';
-
-        for (var i = 0; i < candidates.length; i++) {
-          var descriptor = candidates[i].descriptor;
-
-          // The URL must not end with a comma, or the browser would read the descriptor as the next URL
-          result += $sce.getTrustedMediaUrl(candidates[i].url).replace(/,$/, '%2C');
-          if (descriptor) result += ' ' + descriptor;
-          // Without a descriptor, the whitespace prevents the comma from becoming a part of the URL
-          if (i < candidates.length - 1) result += descriptor ? ',' : ' ,';
-        }
-        return result;
-      }
-
-      /**
-       * Split a `srcset` value in a single pass, in the same way that browsers do:
-       * https://html.spec.whatwg.org/multipage/images.html#parsing-a-srcset-attribute
-       */
-      function parseSrcset(value) {
-        var candidates = [];
-        value = trim(value);
-        var hasWhitespace = /[ \t\n\f\r]/.test(value);
-
-        // Skip whitespace and commas, then read until the next whitespace
-        var urlRegexp = /[^ \t\n\f\r,][^ \t\n\f\r]*/g;
-        var match;
-
-        while ((match = urlRegexp.exec(value))) {
-          var url = stripTrailingCommas(match[0]);
-
-          if (!hasWhitespace) {
-            // Browsers see a single URL here, but AngularJS has always seen a list of absolute URLs.
-            // All other commas are a part of the URL, e.g. of a `data:` URL.
-            forEach(url.split(/,(?=[a-z][a-z\d+.-]*:)/i), function (url) {
-              candidates.push({ url: stripTrailingCommas(url) });
-            });
-            break;
-          } else if (url !== match[0]) {
-            // The candidate ends with the comma, there is no descriptor
-            candidates.push({ url: url });
-          } else {
-            // The descriptor ends at the next comma that is not inside of parentheses
-            var start = urlRegexp.lastIndex;
-            var end = start;
-            var inParens = false;
-            for (; end < value.length; end++) {
-              var char = value.charAt(end);
-              if (char === ',' && !inParens) break;
-              if (char === '(') inParens = true;
-              if (char === ')') inParens = false;
-            }
-            var descriptor = trim(value.slice(start, end));
-            // There are no valid descriptors with parentheses
-            candidates.push({ url: url, descriptor: /[()]/.test(descriptor) ? '' : descriptor });
-            urlRegexp.lastIndex = end;
-          }
-        }
-        return candidates;
-      }
-
-      function stripTrailingCommas(url) {
-        var end = url.length;
-        while (url.charAt(end - 1) === ',') end--;
-        return url.slice(0, end);
+        return mapSrcsetUrls(value, function (url) {
+          return $sce.getTrustedMediaUrl(url);
+        });
       }
 
       function Attributes(element, attributesToCopy) {
@@ -2485,6 +2422,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           if (comment) content += comment + ' ';
         }
         return window.document.createComment(content);
+      };
+
+      // Used by `ngModelProp`, to write properties with the rules of `ng-prop-*`
+      compile.$$getPropSanitizer = function (node, propName) {
+        assertNoEventProp(propName);
+        return getPropSanitizer(node, propName);
       };
 
       return compile;
@@ -4150,10 +4093,14 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         };
       }
 
-      function addPropertyDirective(directives, attrName, propName) {
+      function assertNoEventProp(propName) {
         if (EVENT_HANDLER_ATTR_REGEXP.test(propName)) {
           throw $compileMinErr('nodomevents', 'Property bindings for HTML DOM event properties are disallowed');
         }
+      }
+
+      function addPropertyDirective(directives, attrName, propName) {
+        assertNoEventProp(propName);
 
         directives.push({
           priority: 100,
