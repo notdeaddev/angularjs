@@ -63,9 +63,21 @@ function $HttpBackendProvider() {
         $browser.defer,
         $jsonpCallbacks,
         $document[0],
-        // The URL must have passed `$sce`, which is what `$http` does
-        $sce.isEnabled() ? $$trustedTypes.scriptUrl : identity
+        toTrustedScriptUrl
       );
+
+      function toTrustedScriptUrl(url, originalUrl) {
+        if (!$sce.isEnabled()) return url;
+        // Any code can call `$httpBackend`, so check the URL if `$http` has not just done it
+        if (originalUrl !== $$trustedTypes.checkedScriptUrl) {
+          try {
+            $sce.getTrustedResourceUrl(url);
+          } catch (e) {
+            return url;
+          }
+        }
+        return $$trustedTypes.scriptUrl(url);
+      }
     }
   ];
 }
@@ -217,14 +229,13 @@ function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDoc
   };
 
   function jsonpReq(url, callbackPath, done) {
-    url = url.replace('JSON_CALLBACK', callbackPath);
     // we can't use jQuery/jqLite here because jQuery does crazy stuff with script elements, e.g.:
     // - fetches local scripts via XHR and evals them
     // - adds and immediately removes script elements from the document
     var script = rawDocument.createElement('script'),
       callback = null;
     script.type = 'text/javascript';
-    script.src = toTrustedScriptUrl(url);
+    script.src = toTrustedScriptUrl(url.replace('JSON_CALLBACK', callbackPath), url);
     script.async = true;
 
     callback = function (event) {

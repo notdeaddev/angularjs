@@ -12,6 +12,11 @@ describe('HTML', function () {
     };
   });
 
+  it('should work when another injector is created', inject(function ($sanitize) {
+    angular.injector(['ng', 'ngSanitize']);
+    expect($sanitize('<b>a</b>')).toBe('<b>a</b>');
+  }));
+
   describe('htmlParser', function () {
     /* global htmlParser */
 

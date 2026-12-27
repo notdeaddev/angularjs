@@ -2281,7 +2281,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                 if (booleanKey && value === false) {
                   this.$$element.removeAttr(attrName);
                 } else {
-                  // Any code can call `$set()`, so only convert the string that `$interpolate` has just checked
+                  // Any code can call `$set()`, so only convert the string that `$interpolate` has checked during this call
                   var checked = this.$$checkedValue;
                   this.$$element.attr(
                     attrName,
@@ -4214,7 +4214,11 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                       if (trustedContext && $sce.isEnabled()) {
                         attr.$$checkedValue = { context: trustedContext, value: newValue };
                       }
-                      attr.$set(name, newValue);
+                      try {
+                        attr.$set(name, newValue);
+                      } finally {
+                        attr.$$checkedValue = undefined;
+                      }
                     }
                   }
                 );

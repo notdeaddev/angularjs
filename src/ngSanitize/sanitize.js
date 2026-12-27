@@ -184,9 +184,10 @@ function $SanitizeProvider() {
       }
       return function (html) {
         var buf = [];
-        htmlParser(
+        // Another injector can replace the global functions
+        htmlParserImpl(
           html,
-          htmlSanitizeWriter(buf, function (uri, isImage) {
+          htmlSanitizeWriterImpl(buf, function (uri, isImage) {
             return !/^unsafe:/.test($$sanitizeUri(uri, isImage));
           })
         );

@@ -164,8 +164,10 @@ describe('$$trustedTypes', function () {
 
     it('should not convert the values of `$set()`', inject(function ($compile, $rootScope, $sce) {
       compileIframe($compile, $rootScope, $sce);
-      attrs.$set('srcdoc', '<b>c</b>');
-      expect(setAttribute.calls.mostRecent().args).toEqual(['srcdoc', '<b>c</b>']);
+      ['<b>c</b>', '<b>a</b>'].forEach(function (value) {
+        attrs.$set('srcdoc', value);
+        expect(setAttribute.calls.mostRecent().args).toEqual(['srcdoc', value]);
+      });
     }));
 
     it('should only trust special attribute names that are valid', inject(function (

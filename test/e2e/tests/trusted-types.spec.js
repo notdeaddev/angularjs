@@ -47,7 +47,10 @@ test.describe('Trusted Types', () => {
   test('should refuse the strings of the application', async ({ page }) => {
     const errors = await page.evaluate(() => {
       const { element } = window.angular;
-      const $compile = element(document.documentElement).injector().get('$compile');
+      const injector = element(document.documentElement).injector();
+      const $compile = injector.get('$compile');
+      const $httpBackend = injector.get('$httpBackend');
+      const { iframeAttrs } = window;
       const html = '<b>x</b><i>y</i>';
       const getError = fn => {
         try {
@@ -61,12 +64,30 @@ test.describe('Trusted Types', () => {
         html: getError(() => element(document.body).html(html)),
         append: getError(() => element(document.body).append(html)),
         compile: getError(() => $compile(html)),
-        attr: getError(() => window.iframeAttrs.$set('srcdoc', html)),
-        attrName: getError(() => window.iframeAttrs.$set('x', '', true, '(x)><img src=x onerror=alert(1)'))
+        attr: getError(() => iframeAttrs.$set('srcdoc', html)),
+        attrCopy: getError(() => iframeAttrs.$set('srcdoc', iframeAttrs.srcdoc)),
+        jsonp: getError(() => $httpBackend('JSONP', 'https://other.test/?callback=JSON_CALLBACK')),
+        attrName: getError(() => iframeAttrs.$set('x', '', true, '(x)><img src=x onerror=alert(1)'))
       };
     });
     expect(new Set(Object.values(errors))).toEqual(new Set(['TypeError']));
-    expect(Object.keys(errors)).toHaveLength(6);
+    expect(Object.keys(errors)).toHaveLength(8);
+  });
+
+  test('should accept JSONP URLs of other sites if $sce trusts them', async ({ page }) => {
+    await page.route('https://other.test/**', route => {
+      const callback = new URL(route.request().url()).searchParams.get('callback');
+      return route.fulfill({ contentType: 'text/javascript', body: callback + '("other")' });
+    });
+    const data = await page.evaluate(() => {
+      const injector = window.angular.element(document.documentElement).injector();
+      const url = injector.get('$sce').trustAsResourceUrl('https://other.test/');
+      const promise = injector.get('$http').jsonp(url);
+      injector.get('$rootScope').$digest();
+      return promise.then(response => response.data);
+    });
+    expect(data).toBe('other');
+    expect(await page.evaluate(() => window.violations)).toEqual([]);
   });
 
   test('should accept the TrustedHTML objects of the application', async ({ page }) => {
