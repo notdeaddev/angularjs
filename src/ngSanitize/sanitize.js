@@ -18,6 +18,7 @@ var forEach;
 var isArray;
 var isDefined;
 var lowercase;
+var mapSrcsetUrls;
 var noop;
 var nodeContains;
 var htmlParser;
@@ -47,8 +48,21 @@ var htmlSanitizeWriter;
  *
  *   The trusted URIs for URL sanitization of attribute values is configured using the functions
  *   `aHrefSanitizationTrustedUrlList` and `imgSrcSanitizationTrustedUrlList` of {@link $compileProvider}.
+ *   The latter is used for the URLs of images, videos and audio files.
  *
  *   The input may also contain SVG markup if this is enabled via {@link $sanitizeProvider}.
+ *
+ *   Since AngularJS 1.10, `<video>` and `<audio>` are accepted, but not their `autoplay` attribute. If you do
+ *   not want to display them, remove their tags from the result. This is safe, because `<` and `>` are always
+ *   escaped in texts and attributes:
+ *
+ *   ```js
+ *   myModule.decorator('$sanitize', ['$delegate', function($delegate) {
+ *     return function(html) {
+ *       return $delegate(html).replace(/<\/?(video|audio)( [^>]*)?>/g, '');
+ *     };
+ *   }]);
+ *   ```
  *
  * @param {string} html HTML input.
  * @returns {string} Sanitized HTML.
@@ -324,6 +338,7 @@ function $SanitizeProvider() {
   isArray = angular.isArray;
   isDefined = angular.isDefined;
   lowercase = angular.$$lowercase;
+  mapSrcsetUrls = angular.$$mapSrcsetUrls;
   noop = angular.noop;
 
   htmlParser = htmlParserImpl;
@@ -347,7 +362,7 @@ function $SanitizeProvider() {
 
   // Safe Void Elements - HTML5
   // http://dev.w3.org/html5/spec/Overview.html#void-elements
-  var voidElements = stringToMap('area,br,col,hr,img,wbr');
+  var voidElements = stringToMap('area,br,col,hr,img,source,track,wbr');
 
   // Elements that you can, intentionally, leave open (and which close themselves)
   // http://dev.w3.org/html5/spec/Overview.html#optional-tags
@@ -361,8 +376,8 @@ function $SanitizeProvider() {
     optionalEndTagBlockElements,
     stringToMap(
       'address,article,' +
-        'aside,blockquote,caption,center,del,dir,div,dl,figure,figcaption,footer,h1,h2,h3,h4,h5,' +
-        'h6,header,hgroup,hr,ins,map,menu,nav,ol,pre,section,table,ul'
+        'aside,blockquote,caption,center,del,details,dir,div,dl,figure,figcaption,footer,h1,h2,h3,h4,h5,' +
+        'h6,header,hgroup,hr,ins,main,map,menu,nav,ol,pre,search,section,summary,table,ul'
     )
   );
 
@@ -371,9 +386,9 @@ function $SanitizeProvider() {
     {},
     optionalEndTagInlineElements,
     stringToMap(
-      'a,abbr,acronym,b,' +
-        'bdi,bdo,big,br,cite,code,del,dfn,em,font,i,img,ins,kbd,label,map,mark,q,ruby,rp,rt,s,' +
-        'samp,small,span,strike,strong,sub,sup,time,tt,u,var'
+      'a,abbr,acronym,audio,b,' +
+        'bdi,bdo,big,br,cite,code,del,dfn,em,font,i,img,ins,kbd,label,map,mark,picture,q,ruby,rp,rt,s,' +
+        'samp,small,span,strike,strong,sub,sup,time,tt,u,var,video'
     )
   );
 
@@ -393,13 +408,18 @@ function $SanitizeProvider() {
   var validElements = extend({}, voidElements, blockElements, inlineElements, optionalEndTagElements);
 
   //Attributes that have href and hence need to be sanitized
-  var uriAttrs = stringToMap('background,cite,href,longdesc,src,xlink:href,xml:base');
+  var uriAttrs = stringToMap('background,cite,href,longdesc,poster,src,xlink:href,xml:base');
+
+  // The elements whose `src` is checked as an image, like in $compile.
+  // Outside of <svg>, <image src> is parsed as <img src>.
+  var mediaSrcElements = stringToMap('audio,image,img,source,track,video');
 
   var htmlAttrs = stringToMap(
     'abbr,align,alt,axis,bgcolor,border,cellpadding,cellspacing,class,clear,' +
-      'color,cols,colspan,compact,coords,dir,face,headers,height,hreflang,hspace,' +
-      'ismap,lang,language,nohref,nowrap,rel,rev,rows,rowspan,rules,' +
-      'scope,scrolling,shape,size,span,start,summary,tabindex,target,title,type,' +
+      'color,cols,colspan,compact,controls,coords,datetime,decoding,default,dir,face,headers,height,' +
+      'hreflang,hspace,ismap,kind,label,lang,language,loading,loop,media,muted,nohref,nowrap,open,' +
+      'playsinline,preload,rel,rev,reversed,rows,rowspan,rules,scope,scrolling,shape,size,sizes,span,' +
+      'srclang,srcset,start,summary,tabindex,target,title,type,' +
       'valign,value,vspace,width'
   );
 
@@ -632,12 +652,22 @@ function $SanitizeProvider() {
           forEach(attrs, function (value, key) {
             var lkey = lowercase(key);
             var isImage =
-              (tag === 'img' && lkey === 'src') ||
-              // outside of <svg>, <image src> is parsed as <img src>
-              (tag === 'image' && (lkey === 'src' || lkey === 'href' || lkey === 'xlink:href')) ||
-              lkey === 'background';
+              (mediaSrcElements[tag] === true && lkey === 'src') ||
+              (tag === 'image' && (lkey === 'href' || lkey === 'xlink:href')) ||
+              lkey === 'background' ||
+              lkey === 'poster';
+            var isSafe = true;
+            if (lkey === 'srcset') {
+              // Write what was checked, so that the browser finds the same URLs
+              value = mapSrcsetUrls(value, function (url) {
+                // The check ignores whitespace that is a part of the URL for the browser, e.g. a non-breaking space
+                isSafe = isSafe && url === url.trim() && uriValidator(url, true);
+                return url;
+              });
+            }
             if (
               validAttrs[lkey] === true &&
+              isSafe &&
               (uriAttrs[lkey] !== true || uriValidator(value, isImage)) &&
               (svgReferenceAttrs[lkey] !== true ||
                 !EXTERNAL_REFERENCE_REGEXP.test(value.replace(LOCAL_REFERENCE_REGEXP, '')))
