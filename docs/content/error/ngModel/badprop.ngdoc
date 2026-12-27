@@ -1,0 +1,17 @@
+@ngdoc error
+@name ngModel:badprop
+@fullName Invalid Property Name
+@description
+
+This error occurs when the value of the {@link ng.directive:ngModelProp `ng-model-prop`} attribute is not the
+name of a property: a letter, followed by letters, digits or underscores.
+
+The attribute is a plain string. It is not an expression, and it cannot be interpolated:
+
+```
+<!-- wrong -->
+<my-switch ng-model="on" ng-model-prop="{{name}}"></my-switch>
+
+<!-- right -->
+<my-switch ng-model="on" ng-model-prop="checked"></my-switch>
+```

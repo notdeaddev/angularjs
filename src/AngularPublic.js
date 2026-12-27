@@ -49,6 +49,7 @@
   maxlengthDirective,
   ngValueDirective,
   ngModelOptionsDirective,
+  ngModelPropDirective,
   ngAttributeAliasDirectives,
   ngEventDirectives,
 
@@ -221,7 +222,8 @@ function publishExternalAPI(angular) {
             maxlength: maxlengthDirective,
             ngMaxlength: maxlengthDirective,
             ngValue: ngValueDirective,
-            ngModelOptions: ngModelOptionsDirective
+            ngModelOptions: ngModelOptionsDirective,
+            ngModelProp: ngModelPropDirective
           })
           .directive({
             ngInclude: ngIncludeFillContentDirective,

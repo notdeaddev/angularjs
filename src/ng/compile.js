@@ -1960,7 +1960,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
    * @name $compileProvider#addPropertySecurityContext
    * @description
    *
-   * Defines the security context for DOM properties bound by ng-prop-*.
+   * Defines the security context for DOM properties bound by `ng-prop-*` and
+   * {@link ng.directive:ngModelProp `ng-model-prop`}.
    *
    * @param {string} elementName The element name or '*' to match any element.
    * @param {string} propertyName The DOM property name.
@@ -2410,6 +2411,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           if (comment) content += comment + ' ';
         }
         return window.document.createComment(content);
+      };
+
+      // Used by `ngModelProp`, to write properties with the rules of `ng-prop-*`
+      compile.$$getPropSanitizer = function (node, propName) {
+        assertNoEventProp(propName);
+        return getPropSanitizer(getLocalNodeName(node), propName);
       };
 
       return compile;
@@ -4069,10 +4076,14 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         return trustedContext ? $sce.getTrusted.bind($sce, trustedContext) : identity;
       }
 
-      function addPropertyDirective(directives, attrName, propName) {
+      function assertNoEventProp(propName) {
         if (EVENT_HANDLER_ATTR_REGEXP.test(propName)) {
           throw $compileMinErr('nodomevents', 'Property bindings for HTML DOM event properties are disallowed');
         }
+      }
+
+      function addPropertyDirective(directives, attrName, propName) {
+        assertNoEventProp(propName);
 
         directives.push({
           priority: 100,

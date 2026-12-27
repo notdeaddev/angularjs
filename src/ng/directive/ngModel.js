@@ -1074,7 +1074,11 @@ NgModelController.prototype = {
     }
   },
 
+  // Overridden by `ngModelProp`, to update `$viewValue` before it is committed
+  $$readView: noop,
+
   $$updateEventHandler: function (ev) {
+    this.$$readView(ev);
     this.$$debounceViewValueCommit(ev && ev.type);
   }
 };
@@ -1185,6 +1189,7 @@ addSetValidityMethod({
  *    - {@link input[week] week}
  *  - {@link ng.directive:select select}
  *  - {@link ng.directive:textarea textarea}
+ *  - {@link ng.directive:ngModelProp file inputs and custom elements}, with `ng-model-prop`
  *
  * ## Complex Models (objects or collections)
  *
