@@ -52,6 +52,82 @@ describe('ngSanitize security', function () {
     expect($sanitize('<math><image src="https://evil.test/x"></image></math>')).not.toContain('evil');
   }));
 
+  it('should find the same URLs in a `srcset` as the browser', inject(function ($sanitize) {
+    [
+      'https://evil.test/b',
+      'https://ok.test/a 1x, https://evil.test/b 2x',
+      'https://ok.test/a xyz,https://evil.test/b',
+      'https://ok.test/a (,https://ok.test/ ),https://evil.test/b',
+      'https://ok.test/a\f,https://evil.test/b',
+      'https://ok.test/a,,&#10;https://evil.test/b',
+      'https://ok.test/a,https://evil.test/b',
+      ', ,https://evil.test/b 1x',
+      'https://ok.test/a, javascript:alert(1)'
+    ].forEach(function (srcset) {
+      expect($sanitize('<img srcset="' + srcset + '">')).toBe('<img>');
+      expect($sanitize('<picture><source srcset="' + srcset + '"></picture>')).toBe('<picture><source></picture>');
+      // This is parsed as an <img>, because <math> is removed
+      expect($sanitize('<math><image srcset="' + srcset + '"></image></math>')).toBe('<image></image>');
+    });
+    expect($sanitize('<img srcset="https://ok.test/a (, https://evil.test/b">')).toBe(
+      '<img srcset="https://ok.test/a">'
+    );
+    expect($sanitize('<img srcset=" https://ok.test/a?b,c , https://ok.test/d  2x,">')).toBe(
+      '<img srcset="https://ok.test/a?b,c ,https://ok.test/d 2x">'
+    );
+  }));
+
+  it('should parse a `srcset` in linear time', inject(function ($sanitize) {
+    [' ', ',', '('].forEach(function (char) {
+      var start = Date.now();
+      $sanitize('<img srcset="https://ok.test/a ' + new Array(100001).join(char) + ' b">');
+      expect(Date.now() - start).toBeLessThan(1000);
+    });
+  }));
+
+  it('should not run scripts that are hidden in modern elements', function (done) {
+    var IMG = '<img src=x onerror=xss()>';
+    var container = window.document.createElement('div');
+    window.xss = jasmine.createSpy('xss');
+    window.document.body.appendChild(container);
+
+    module(function ($compileProvider) {
+      $compileProvider.imgSrcSanitizationTrustedUrlList(/^http/);
+    });
+    inject(function ($sanitize) {
+      container.innerHTML = [
+        '<details open ontoggle=xss()><summary onclick=xss()>' + IMG + '</summary></details>',
+        '<video onloadstart=xss() src=x><source onerror=xss() src=x><track default onerror=xss() src=x></video>',
+        '<video src="javascript:xss()" poster="javascript:xss()"></video><audio src=x onerror=xss()></audio>',
+        '<table><picture><source><td><summary>' + IMG + '</table>',
+        '<table><video><tr><td><style><!--</style>' + IMG + '--></video></table>',
+        '<svg><title><video><style><a title="</style>' + IMG + '"></video></title></svg>',
+        '<svg><source><style><a title="</style>' + IMG + '"></source></svg>',
+        '<svg><desc><details><svg><source><title><a title="</title>' + IMG + '"></svg></details></desc></svg>',
+        '<svg><switch><picture><track><title><a title="</title>' + IMG + '"></switch></svg>',
+        '<math><mtext><table><mglyph><style><track><!--</style><img title="--&gt;' + IMG + '"></math>',
+        '<math><title><summary title="</title>' + IMG + '"></summary></title></math>',
+        '<noscript><video title="</noscript>' + IMG + '"></video></noscript>',
+        '<picture title="</noscript></title></style></textarea>' + IMG + '">' + IMG + '</picture>'
+      ]
+        .map($sanitize)
+        .join('');
+    });
+
+    var allowed =
+      /^(a|audio|desc|details|img|picture|source|summary|svg|switch|table|tbody|td|title|tr|track|video)( (default|open|src|title))*$/;
+    forEach(container.querySelectorAll('*'), function (element) {
+      expect([element.localName].concat(element.getAttributeNames()).join(' ')).toMatch(allowed);
+    });
+
+    window.setTimeout(function () {
+      expect(window.xss).not.toHaveBeenCalled();
+      container.remove();
+      delete window.xss;
+      done();
+    }, 200);
+  });
+
   it('should not be fooled by the fields of a form', inject(function ($sanitize) {
     forEach(['getAttribute', 'getAttributeNames'], function (name) {
       expect($sanitize('<form title="a"><input name="' + name + '">x</form>ok')).toBe('xok');

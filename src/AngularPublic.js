@@ -158,6 +158,7 @@ function publishExternalAPI(angular) {
     $$encodeUriSegment: encodeUriSegment,
     $$encodeUriQuery: encodeUriQuery,
     $$lowercase: lowercase,
+    $$mapSrcsetUrls: mapSrcsetUrls,
     $$stringify: stringify,
     $$uppercase: uppercase
   });
