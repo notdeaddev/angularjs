@@ -231,6 +231,9 @@ var ngModelPropDirective = [
                   isWriting = false;
                 }
                 lastRead = read();
+                // The property can return the string that it was given as another type, e.g. `TrustedHTML`
+                if (/^\[object Trusted/.test(toString.call(lastValue)) && lastRead === String(lastValue))
+                  lastValue = lastRead;
               }
             };
 

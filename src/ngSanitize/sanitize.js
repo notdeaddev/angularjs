@@ -171,19 +171,23 @@ var htmlSanitizeWriter;
 function $SanitizeProvider() {
   var hasBeenInstantiated = false;
   var svgEnabled = false;
+  var getInertBodyElement;
 
   this.$get = [
     '$$sanitizeUri',
-    function ($$sanitizeUri) {
+    '$$trustedTypes',
+    function ($$sanitizeUri, $$trustedTypes) {
       hasBeenInstantiated = true;
+      getInertBodyElement = createGetInertBodyElement(window, window.document, $$trustedTypes.html);
       if (svgEnabled) {
         extend(validElements, svgElements);
       }
       return function (html) {
         var buf = [];
-        htmlParser(
+        // Another injector can replace the global functions
+        htmlParserImpl(
           html,
-          htmlSanitizeWriter(buf, function (uri, isImage) {
+          htmlSanitizeWriterImpl(buf, function (uri, isImage) {
             return !/^unsafe:/.test($$sanitizeUri(uri, isImage));
           })
         );
@@ -475,8 +479,11 @@ function $SanitizeProvider() {
    * Create an inert document that contains the dirty HTML that needs sanitizing.
    * We use the DOMParser API by default and fall back to createHTMLDocument if DOMParser is not
    * available.
+   *
+   * @param {function(string)} toTrustedHtml Converts the dirty HTML into what the browser requires for parsing it.
+   * @returns {function(string): HTMLBodyElement}
    */
-  var getInertBodyElement /* function(html: string): HTMLBodyElement */ = (function (window, document) {
+  function createGetInertBodyElement(window, document, toTrustedHtml) {
     if (isDOMParserAvailable()) {
       return getInertBodyElement_DOMParser;
     }
@@ -501,7 +508,7 @@ function $SanitizeProvider() {
       // e.g. leading whitespace is maintained and tags like `<meta>` do not get hoisted to the `<head>` tag.
       html = '<remove></remove>' + html;
       try {
-        var body = new window.DOMParser().parseFromString(html, 'text/html').body;
+        var body = new window.DOMParser().parseFromString(toTrustedHtml(html), 'text/html').body;
         body.firstChild.remove();
         return body;
       } catch (e) {
@@ -510,7 +517,7 @@ function $SanitizeProvider() {
     }
 
     function getInertBodyElement_InertDocument(html) {
-      inertBodyElement.innerHTML = html;
+      inertBodyElement.innerHTML = toTrustedHtml(html);
 
       // Support: IE 9-11 only
       // strip custom-namespaced attributes on IE<=11
@@ -520,7 +527,7 @@ function $SanitizeProvider() {
 
       return inertBodyElement;
     }
-  })(window, window.document);
+  }
 
   /**
    * @example

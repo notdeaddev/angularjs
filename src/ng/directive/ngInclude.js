@@ -279,7 +279,8 @@ var ngIncludeDirective = [
 // is called.
 var ngIncludeFillContentDirective = [
   '$compile',
-  function ($compile) {
+  '$$trustedTypes',
+  function ($compile, $$trustedTypes) {
     return {
       restrict: 'ECA',
       priority: -400,
@@ -290,7 +291,7 @@ var ngIncludeFillContentDirective = [
           // support innerHTML, so detect this here and try to generate the contents
           // specially.
           $element.empty();
-          $compile(jqLiteBuildFragment(ctrl.template, window.document).childNodes)(
+          $compile(jqLiteBuildFragment($$trustedTypes.html(ctrl.template), window.document).childNodes)(
             scope,
             function namespaceAdaptedClone(clone) {
               $element.append(clone);
@@ -300,7 +301,7 @@ var ngIncludeFillContentDirective = [
           return;
         }
 
-        $element.html(ctrl.template);
+        $$trustedTypes.setHtml($element, ctrl.template);
         $compile($element.contents())(scope);
       }
     };

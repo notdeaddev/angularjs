@@ -54,13 +54,35 @@ function $HttpBackendProvider() {
     '$jsonpCallbacks',
     '$document',
     '$xhrFactory',
-    function ($browser, $jsonpCallbacks, $document, $xhrFactory) {
-      return createHttpBackend($browser, $xhrFactory, $browser.defer, $jsonpCallbacks, $document[0]);
+    '$sce',
+    '$$trustedTypes',
+    function ($browser, $jsonpCallbacks, $document, $xhrFactory, $sce, $$trustedTypes) {
+      return createHttpBackend(
+        $browser,
+        $xhrFactory,
+        $browser.defer,
+        $jsonpCallbacks,
+        $document[0],
+        toTrustedScriptUrl
+      );
+
+      function toTrustedScriptUrl(url, originalUrl, script) {
+        if (!$sce.isEnabled()) return url;
+        // Any code can call `$httpBackend`, so check the URL if `$http` has not just done it
+        if (originalUrl !== $$trustedTypes.checkedScriptUrl) {
+          try {
+            $sce.getTrustedResourceUrl(url);
+          } catch (e) {
+            return url;
+          }
+        }
+        return $$trustedTypes.property(script, 'src', 'resourceUrl', url);
+      }
     }
   ];
 }
 
-function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDocument) {
+function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDocument, toTrustedScriptUrl) {
   // TODO(vojta): fix the signature
   return function (
     method,
@@ -207,14 +229,13 @@ function createHttpBackend($browser, createXhr, $browserDefer, callbacks, rawDoc
   };
 
   function jsonpReq(url, callbackPath, done) {
-    url = url.replace('JSON_CALLBACK', callbackPath);
     // we can't use jQuery/jqLite here because jQuery does crazy stuff with script elements, e.g.:
     // - fetches local scripts via XHR and evals them
     // - adds and immediately removes script elements from the document
     var script = rawDocument.createElement('script'),
       callback = null;
     script.type = 'text/javascript';
-    script.src = url;
+    script.src = toTrustedScriptUrl(url.replace('JSON_CALLBACK', callbackPath), url, script);
     script.async = true;
 
     callback = function (event) {

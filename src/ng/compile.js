@@ -903,7 +903,7 @@
 
  *
  *
- * @param {string|DOMElement} element Element or HTML string to compile into a template function.
+ * @param {string|TrustedHTML|DOMElement} element Element or HTML to compile into a template function.
  * @param {function(angular.Scope, cloneAttachFn=)} transclude function available to directives - DEPRECATED.
  *
  * <div class="alert alert-danger">
@@ -2056,6 +2056,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
     '$rootScope',
     '$sce',
     '$animate',
+    '$$trustedTypes',
     function (
       $injector,
       $interpolate,
@@ -2065,7 +2066,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       $controller,
       $rootScope,
       $sce,
-      $animate
+      $animate,
+      $$trustedTypes
     ) {
       var SIMPLE_ATTR_NAME = /^\w/;
       var specialAttrHolder = window.document.createElement('div');
@@ -2279,7 +2281,14 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                 if (booleanKey && value === false) {
                   this.$$element.removeAttr(attrName);
                 } else {
-                  this.$$element.attr(attrName, value);
+                  // Any code can call `$set()`, so only convert the string that `$interpolate` has checked during this call
+                  var checked = this.$$checkedValue;
+                  this.$$element.attr(
+                    attrName,
+                    checked && checked.value === value
+                      ? $$trustedTypes.attribute(node, attrName, checked.context, value)
+                      : value
+                  );
                 }
               } else {
                 setSpecialAttr(this.$$element[0], attrName, value);
@@ -2342,7 +2351,9 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         // Attributes names that do not start with letters (such as `(click)`) cannot be set using `setAttribute`
         // so we have to jump through some hoops to get such an attribute
         // https://github.com/angular/angular.js/pull/13318
-        specialAttrHolder.innerHTML = '<span ' + attrName + '>';
+        var html = '<span ' + attrName + '>';
+        // Only trust it if there can be nothing else than an attribute name
+        specialAttrHolder.innerHTML = /^[^\s"'<>/=]+$/.test(attrName) ? $$trustedTypes.html(html) : html;
         var attributes = specialAttrHolder.firstChild.attributes;
         var attribute = attributes[0];
         // We have to remove the attribute from its container element before we can add it to the destination element
@@ -2416,7 +2427,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       // Used by `ngModelProp`, to write properties with the rules of `ng-prop-*`
       compile.$$getPropSanitizer = function (node, propName) {
         assertNoEventProp(propName);
-        return getPropSanitizer(getLocalNodeName(node), propName);
+        return getPropSanitizer(node, propName);
       };
 
       return compile;
@@ -3260,7 +3271,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
 
               ii = directives.length;
             } else {
-              $compileNode.html(directiveValue);
+              $$trustedTypes.setHtml($compileNode, directiveValue);
             }
           }
 
@@ -3835,7 +3846,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
               mergeTemplateAttributes(tAttrs, tempTemplateAttrs);
             } else {
               compileNode = beforeTemplateCompileNode;
-              $compileNode.html(content);
+              $$trustedTypes.setHtml($compileNode, content);
             }
 
             directives.unshift(derivedSyncDirective);
@@ -3977,10 +3988,10 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           case 'svg':
           case 'math':
             var wrapper = window.document.createElement('div');
-            wrapper.innerHTML = '<' + type + '>' + template + '</' + type + '>';
+            wrapper.innerHTML = $$trustedTypes.html('<' + type + '>' + template + '</' + type + '>');
             return wrapper.childNodes[0].childNodes;
           default:
-            return template;
+            return $$trustedTypes.elementHtml(template);
         }
       }
 
@@ -4064,7 +4075,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       function sanitizeSrcsetPropertyValue(value) {
         return sanitizeSrcset($sce.valueOf(value), 'ng-prop-srcset');
       }
-      function getPropSanitizer(nodeName, propName) {
+      function getPropSanitizer(node, propName) {
+        var nodeName = getLocalNodeName(node);
         // Sanitize img[srcset] + source[srcset] + link[imageSrcset] values.
         if (
           (propName === 'srcset' && (nodeName === 'img' || nodeName === 'source')) ||
@@ -4073,7 +4085,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           return sanitizeSrcsetPropertyValue;
         }
         var trustedContext = getTrustedPropContext(nodeName, propName);
-        return trustedContext ? $sce.getTrusted.bind($sce, trustedContext) : identity;
+        if (!trustedContext) return identity;
+
+        return function (value) {
+          value = $sce.getTrusted(trustedContext, value);
+          return $sce.isEnabled() ? $$trustedTypes.property(node, propName, trustedContext, value) : value;
+        };
       }
 
       function assertNoEventProp(propName) {
@@ -4097,7 +4114,7 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
             return {
               pre: function ngPropPreLinkFn(scope, $element) {
                 // A directive with `replace: true` can have changed the element since it was collected
-                var sanitizer = getPropSanitizer(getLocalNodeName($element[0]), propName);
+                var sanitizer = getPropSanitizer($element[0], propName);
 
                 function applyPropValue() {
                   var propValue = ngPropGetter(scope);
@@ -4194,7 +4211,14 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                     if (name === 'class' && newValue !== oldValue) {
                       attr.$updateClass(newValue, oldValue);
                     } else {
-                      attr.$set(name, newValue);
+                      if (trustedContext && $sce.isEnabled()) {
+                        attr.$$checkedValue = { context: trustedContext, value: newValue };
+                      }
+                      try {
+                        attr.$set(name, newValue);
+                      } finally {
+                        attr.$$checkedValue = undefined;
+                      }
                     }
                   }
                 );

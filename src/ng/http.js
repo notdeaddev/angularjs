@@ -457,7 +457,8 @@ function $HttpProvider() {
     '$q',
     '$injector',
     '$sce',
-    function ($browser, $httpBackend, $$cookieReader, $cacheFactory, $rootScope, $q, $injector, $sce) {
+    '$$trustedTypes',
+    function ($browser, $httpBackend, $$cookieReader, $cacheFactory, $rootScope, $q, $injector, $sce, $$trustedTypes) {
       var defaultCache = $cacheFactory('$http');
 
       /**
@@ -1464,6 +1465,9 @@ function $HttpProvider() {
           if (xsrfValue) {
             reqHeaders[config.xsrfHeaderName || defaults.xsrfHeaderName] = xsrfValue;
           }
+
+          // For `$httpBackend`, which only gets a string
+          if (isJsonp) $$trustedTypes.checkedScriptUrl = url;
 
           $httpBackend(
             config.method,
