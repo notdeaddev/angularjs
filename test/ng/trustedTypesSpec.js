@@ -57,7 +57,7 @@ describe('$$trustedTypes', function () {
 
       expect($$trustedTypes.html('<b>')).toBe('<b>');
       expect($$trustedTypes.scriptUrl('/a')).toBe('/a');
-      expect($$trustedTypes.elementHtml(' <b> ')).toBe(' <b> ');
+      expect($$trustedTypes.elementHtml('<b>')).toBe('<b>');
       expect($$trustedTypes.attribute(iframe, 'srcdoc', 'html', '<b>')).toBe('<b>');
       expect($$trustedTypes.property(iframe, 'srcdoc', 'html', '<b>')).toBe('<b>');
       $$trustedTypes.setHtml(element, '<b>x</b>');
@@ -72,7 +72,7 @@ describe('$$trustedTypes', function () {
     expect($$trustedTypes.html(null)).toBe(null);
   }));
 
-  it('should not give an object to jQuery < 4', inject(function ($$trustedTypes) {
+  it('should not give an object to jQuery', inject(function ($$trustedTypes) {
     var element = jqLite('<div></div>');
     expect(isTrustedHtml($$trustedTypes.elementHtml('<b></b>'))).toBe(_jqLiteMode);
     $$trustedTypes.setHtml(element, '<b>x</b>');

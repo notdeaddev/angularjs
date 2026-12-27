@@ -275,8 +275,6 @@ export default defineConfig([
         jqLiteController: false,
         jqLiteInheritedData: false,
         jqLiteBuildFragment: false,
-        TAG_NAME_REGEXP: false,
-        wrapMap: false,
         jqLiteParseHTML: false,
         jqLiteWrapNode: false,
         getBooleanAttrName: false,

@@ -63,7 +63,7 @@ function $HttpBackendProvider() {
         $browser.defer,
         $jsonpCallbacks,
         $document[0],
-        // `$http` has passed the URL to `$sce`
+        // The URL must have passed `$sce`, which is what `$http` does
         $sce.isEnabled() ? $$trustedTypes.scriptUrl : identity
       );
     }

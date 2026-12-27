@@ -196,8 +196,7 @@ It does not use it for the strings that your code writes to the DOM. These calls
 * `$compile('<b>a</b> <i>b</i>')`
 * `attrs.$set('srcdoc', '<b>a</b>')`
 
-Pass a `TrustedHTML` object instead, from a policy of your application. This works with jqLite and with jQuery 4
-(which requires, for `angular.element()` and `$compile()`, that the HTML starts and ends with a tag):
+Pass a `TrustedHTML` object instead, from a policy of your application:
 
 ```js
 var policy = window.trustedTypes.createPolicy('my-app', {
@@ -206,9 +205,18 @@ var policy = window.trustedTypes.createPolicy('my-app', {
 element.html(policy.createHTML(html));
 ```
 
-Third-party directives and libraries that write strings to the DOM, and jQuery before version 4, only work if your
-application defines a policy named `default`, which the browser calls for each string. If it accepts every string,
-there is no protection anymore.
+There are two more limits, for values that are written directly in a template:
+
+* a `<script>` needs `src` instead of `ng-src` if its URL is constant
+* an element with a `replace: true` directive cannot have the attributes `srcdoc` or `onclick` (or another event
+  handler), nor the `src` of a script, because AngularJS copies its attributes to the element of the template
+
+Third-party directives and libraries that write strings to the DOM only work if your application defines a policy
+named `default`, which the browser calls for each string. If it accepts every string, there is no protection anymore.
+
+**If you load jQuery before AngularJS**, AngularJS gives it the templates as strings, so this needs a `default` policy
+too. With jQuery 4, you can avoid it by adding an empty {@link ng.directive:ngJq `ng-jq`} attribute, with which
+AngularJS uses its own jqLite. jQuery 3 needs a `default` policy in any case.
 
 **A template that an attacker controls remains dangerous**, as it can contain expressions.
 See [above](guide/security#angularjs-templates-and-expressions).

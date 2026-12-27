@@ -49,8 +49,8 @@ function $$TrustedTypesProvider() {
     if (isUndefined(trustedTypesPolicy)) trustedTypesPolicy = createTrustedTypesPolicy(window);
 
     var policy = trustedTypesPolicy;
-    // Before version 4, jQuery mistakes a `TrustedHTML` object for a node
-    var jqTakesTrustedHtml = policy && (jqLite === JQLite || parseInt(jqLite.fn.jquery, 10) >= 4);
+    // jQuery gets the same strings as ever: before version 4, it mistakes a `TrustedHTML` object for a node
+    var isJqLite = jqLite === JQLite;
 
     return {
       html: function (value) {
@@ -63,21 +63,12 @@ function $$TrustedTypesProvider() {
 
       /** For `jqLite(html)` and `$compile(html)` */
       elementHtml: function (value) {
-        if (!jqTakesTrustedHtml || !isString(value)) return value;
-        value = trim(value);
-        // jQuery only takes a `TrustedHTML` object that starts and ends with a tag
-        return jqLite === JQLite || /^<[\s\S]*>$/.test(value) ? trust('html', value) : value;
+        return isJqLite ? trust('html', trim(value)) : value;
       },
 
       /** Same as `$element.html(value)` */
       setHtml: function ($element, value) {
-        if (!jqTakesTrustedHtml || !isString(value)) return $element.html(value);
-
-        // jQuery parses a `TrustedHTML` object outside of the element, which is wrong for e.g. SVG elements.
-        // It only does that for a string in these cases, otherwise it sets `innerHTML` like jqLite.
-        var tag = (TAG_NAME_REGEXP.exec(value) || ['', ''])[1].toLowerCase();
-        var jq = /<script|<style|<link/i.test(value) || wrapMap[tag] ? $element : JQLitePrototype;
-        return jq.html.call($element, trust('html', value));
+        return $element.html(isJqLite ? trust('html', value) : value);
       },
 
       /** The value for an attribute, after `$sce.getTrusted(context, value)` */
