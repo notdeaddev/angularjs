@@ -14,12 +14,13 @@ in January 2022, and the `angular` packages on npm have not received security fi
 
 | Version          | npm package             | Status                                                        |
 | ---------------- | ----------------------- | ------------------------------------------------------------- |
-| 1.9.x            | `@notdeaddev/angular`   | Maintained here: security fixes and bug fixes                 |
-| 1.8.x and older  | `angular`               | Not maintained. {@link guide/migration Upgrade to 1.9}        |
+| 1.10.x           | `@notdeaddev/angular`   | Maintained here: security fixes and bug fixes                 |
+| 1.9.x            | `@notdeaddev/angular`   | Not maintained. {@link guide/migration Upgrade to 1.10}       |
+| 1.8.x and older  | `angular`               | Not maintained. {@link guide/migration Upgrade to 1.10}       |
 
 ## What you can expect
 
-- **Security fixes** are released for the latest 1.9.x version only. There are no backports to older
+- **Security fixes** are released for the latest 1.10.x version only. There are no backports to older
   versions, so staying up to date is the way to stay secure.
 - **Compatibility comes first.** Existing applications are the reason this project exists. Behavior
   only changes when security or browser evolution requires it, and every such change is listed in the

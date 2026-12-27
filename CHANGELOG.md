@@ -1,3 +1,47 @@
+<a name="1.10.0"></a>
+
+# 1.10.0 modern-mummy (2026-12-28)
+
+This version closes gaps with modern browsers. Update all the AngularJS packages together: `angular-messages`,
+`angular-route` and `angular-sanitize` 1.10.0 do not work with an older `angular`.
+
+## Features
+
+- **Trusted Types:** AngularJS works on pages with the Content Security Policy
+  `require-trusted-types-for 'script'; trusted-types angularjs`. The
+  [security guide](https://angularjs.notdead.dev/guide/security#trusted-types) explains what is trusted, and the limits,
+  in particular with jQuery. Nothing changes on other pages.
+  ([#49](https://github.com/notdeaddev/angularjs/pull/49))
+- **ngModel:** bind file inputs and custom elements (web components) with the new attribute
+  [`ng-model-prop`](https://angularjs.notdead.dev/api/ng/directive/ngModelProp), for example
+  `<input type="file" ng-model="file" ng-model-prop>`. Nothing changes without the attribute.
+  ([#48](https://github.com/notdeaddev/angularjs/pull/48))
+- **$parse:** support `??`, `?.` and template literals in
+  [expressions](https://angularjs.notdead.dev/guide/expression). An expression with `?.` cannot be assigned: write
+  `ng-model="user.name"`, not `ng-model="user?.name"`.
+  ([#47](https://github.com/notdeaddev/angularjs/pull/47))
+- **$sanitize:** accept `main`, `search`, `details`, `summary`, `picture`, `source`, `video`, `audio` and `track`, and
+  attributes such as `srcset`, `sizes`, `loading` and `datetime`.
+  ([#46](https://github.com/notdeaddev/angularjs/pull/46))
+
+## Bug Fixes
+
+- **form:** let `<form method="dialog">` close its `<dialog>`
+  ([#45](https://github.com/notdeaddev/angularjs/pull/45))
+- **ngMessageFormat:** throw `$interpolate:badexpr` instead of a `TypeError` for an expression that ends too early
+  ([#47](https://github.com/notdeaddev/angularjs/pull/47))
+
+## Breaking Changes
+
+- **form:** a form with `method="dialog"` now closes its dialog. To keep the dialog open, call
+  `$event.preventDefault()` in `ng-submit`.
+- **$sanitize:** videos and audio files in untrusted HTML are now displayed, without `autoplay`. The documentation of
+  [`$sanitize`](https://angularjs.notdead.dev/api/ngSanitize/service/$sanitize) shows how to remove them.
+- **$sanitize:** if you already allowed `video` or `audio` with `addValidElements()`, their URLs are now checked with
+  `imgSrcSanitizationTrustedUrlList` instead of `aHrefSanitizationTrustedUrlList`.
+
+See the [migration guide](https://angularjs.notdead.dev/guide/migration).
+
 <a name="1.9.1"></a>
 
 # 1.9.1 tokenless-afterlife (2026-12-25)

@@ -2,10 +2,10 @@
 
 ## Supported versions
 
-| Version         | Supported                                                           |
-| --------------- | ------------------------------------------------------------------- |
-| 1.9.x           | Yes: the fixes are in the latest 1.9.x version                      |
-| 1.8.x and older | No: [upgrade to 1.9](https://angularjs.notdead.dev/guide/migration) |
+| Version         | Supported                                                            |
+| --------------- | -------------------------------------------------------------------- |
+| 1.10.x          | Yes: the fixes are in the latest 1.10.x version                      |
+| 1.9.x and older | No: [upgrade to 1.10](https://angularjs.notdead.dev/guide/migration) |
 
 This is an independent community fork. The `angular` packages of the original project, on npm and on the Google
 CDN, stop at version 1.8.3 and do not have these fixes.
