@@ -592,9 +592,12 @@ var formDirectiveFactory = function (isNgForm) {
                   });
 
                   // Such a submission only closes the enclosing `<dialog>`, it never loads a page
-                  // The target can be a form inside this one, and one of its fields can be named "method"
+                  // The target can be a form inside this one, and its fields can hide its properties, e.g.
+                  // <input name="method"> or <input name="getAttribute">
                   var submitter = event.submitter;
-                  var method = (submitter && submitter.formMethod) || event.target.getAttribute('method');
+                  var method =
+                    (submitter && submitter.formMethod) ||
+                    window.Element.prototype.getAttribute.call(event.target, 'method');
                   if (lowercase(method) !== 'dialog') {
                     event.preventDefault();
                   }
