@@ -438,6 +438,16 @@ describe('form', function () {
         expect(doc[0].open).toBe(true);
       });
 
+      it('should close the dialog if the form is inside an `ngForm`', function () {
+        submit('<dialog><div ng-form><form method="DIALOG"><button></button></form></div></dialog>');
+        expect(doc[0].open).toBe(false);
+      });
+
+      it('should close the dialog if a field of the form is named "method"', function () {
+        submit('<dialog><form method="dialog"><input name="method"><button></button></form></dialog>');
+        expect(doc[0].open).toBe(false);
+      });
+
       it('should use the `formmethod` of the button', function () {
         submit('<dialog><form><button formmethod="dialog"></button></form></dialog>');
         expect(doc[0].open).toBe(false);
