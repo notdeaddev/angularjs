@@ -13,8 +13,8 @@ function MockWindow(options) {
   var committedHref = window.document.createElement('a');
   locationHref.href = committedHref.href = 'http://server/';
   var mockWindow = this;
-  var msie = options.msie;
-  var ieState;
+  var copyState = options.copyState;
+  var currentState;
 
   historyEntriesLength = 1;
 
@@ -98,18 +98,17 @@ function MockWindow(options) {
       committedHref.href = locationHref.href;
     }
   };
-  // IE 10-11 deserialize history.state on each read making subsequent reads
-  // different object.
-  if (!msie) {
+  // Simulate a browser in which every read of `history.state` returns a new object
+  if (!copyState) {
     this.history.state = null;
   } else {
-    ieState = null;
+    currentState = null;
     Object.defineProperty(this.history, 'state', {
       get: function () {
-        return copy(ieState);
+        return copy(currentState);
       },
       set: function (value) {
-        ieState = value;
+        currentState = value;
       },
       configurable: true,
       enumerable: true
@@ -199,20 +198,20 @@ describe('browser', function () {
       });
     });
 
-    describe('in IE', runTests({ msie: true }));
-    describe('not in IE', runTests({ msie: false }));
+    describe('when `history.state` returns a new object on every read', runTests({ copyState: true }));
+    describe('when `history.state` returns the same object on every read', runTests({ copyState: false }));
 
     function runTests(options) {
       return function () {
         it('should return the same state object on every read', function () {
-          var msie = options.msie;
+          var copyState = options.copyState;
 
-          fakeWindow = new MockWindow({ msie: msie });
+          fakeWindow = new MockWindow({ copyState: copyState });
           fakeWindow.location.state = { prop: 'val' };
           browser = new Browser(fakeWindow, fakeDocument, fakeLog, sniffer, taskTrackerFactory);
 
           browser.url(fakeWindow.location.href, false, { prop: 'val' });
-          if (msie) {
+          if (copyState) {
             expect(fakeWindow.history.state).not.toBe(fakeWindow.history.state);
             expect(fakeWindow.history.state).toEqual(fakeWindow.history.state);
           } else {
@@ -444,7 +443,7 @@ describe('browser', function () {
       expect(locationReplace).not.toHaveBeenCalled();
     });
 
-    it('should set location.href and not use pushState when the url only changed in the hash fragment to please IE10/11', function () {
+    it('should set location.href and not use pushState when the url only changed in the hash fragment', function () {
       sniffer.history = true;
       browser.url('http://server/#123');
 
@@ -476,7 +475,7 @@ describe('browser', function () {
       expect(fakeWindow.location.href).toEqual('http://server/');
     });
 
-    it('should use location.replace and not use replaceState when the url only changed in the hash fragment to please IE10/11', function () {
+    it('should use location.replace and not use replaceState when the url only changed in the hash fragment', function () {
       sniffer.history = true;
       browser.url('http://server/#123', true);
 
@@ -559,8 +558,8 @@ describe('browser', function () {
     });
   });
 
-  describe('url (with ie 11 weirdnesses)', function () {
-    it('url() should actually set the url, even if IE 11 is weird and replaces HTML entities in the URL', function () {
+  describe('url (when the browser changes it)', function () {
+    it('url() should actually set the url, even if the browser replaces HTML entities in the URL', function () {
       // this test can not be expressed with the Jasmine spies in the previous describe block, because $browser.url()
       // needs to observe the change to location.href during its invocation to enter the failing code path, but the spies
       // are not callThrough
@@ -569,8 +568,6 @@ describe('browser', function () {
       var originalReplace = fakeWindow.location.replace;
       fakeWindow.location.replace = function (url) {
         url = url.replace('&not', '¬');
-        // I really don't know why IE 11 (sometimes) does this, but I am not the only one to notice:
-        // https://connect.microsoft.com/IE/feedback/details/1040980/bug-in-ie-which-interprets-document-location-href-as-html
         originalReplace.call(this, url);
       };
 
@@ -596,15 +593,15 @@ describe('browser', function () {
 
     beforeEach(function () {});
 
-    describe('in IE', runTests({ msie: true }));
-    describe('not in IE', runTests({ msie: false }));
+    describe('when `history.state` returns a new object on every read', runTests({ copyState: true }));
+    describe('when `history.state` returns the same object on every read', runTests({ copyState: false }));
 
     function runTests(options) {
       return function () {
         beforeEach(function () {
           sniffer = { history: true };
 
-          fakeWindow = new MockWindow({ msie: options.msie });
+          fakeWindow = new MockWindow({ copyState: options.copyState });
           currentHref = fakeWindow.location.href;
           pushState = spyOn(fakeWindow.history, 'pushState').and.callThrough();
           replaceState = spyOn(fakeWindow.history, 'replaceState').and.callThrough();
@@ -781,13 +778,13 @@ describe('browser', function () {
       expect(historyStateAccessed).toBe(false);
     });
 
-    describe('in IE', runTests({ msie: true }));
-    describe('not in IE', runTests({ msie: false }));
+    describe('when `history.state` returns a new object on every read', runTests({ copyState: true }));
+    describe('when `history.state` returns the same object on every read', runTests({ copyState: false }));
 
     function runTests(options) {
       return function () {
         beforeEach(function () {
-          fakeWindow = new MockWindow({ msie: options.msie });
+          fakeWindow = new MockWindow({ copyState: options.copyState });
           browser = new Browser(fakeWindow, fakeDocument, fakeLog, sniffer, taskTrackerFactory);
         });
 
@@ -805,7 +802,7 @@ describe('browser', function () {
           expect(browser.state()).toBe(null);
         });
 
-        it('should return the same state object in subsequent invocations in IE', function () {
+        it('should return the same state object in subsequent invocations', function () {
           browser.url(currentHref, false, { prop: 'val' });
           expect(browser.state()).toBe(browser.state());
         });
@@ -884,13 +881,13 @@ describe('browser', function () {
         currentHref = fakeWindow.location.href;
       });
 
-      describe('in IE', runTests({ msie: true }));
-      describe('not in IE', runTests({ msie: false }));
+      describe('when `history.state` returns a new object on every read', runTests({ copyState: true }));
+      describe('when `history.state` returns the same object on every read', runTests({ copyState: false }));
 
       function runTests(options) {
         return function () {
           beforeEach(function () {
-            fakeWindow = new MockWindow({ msie: options.msie });
+            fakeWindow = new MockWindow({ copyState: options.copyState });
             browser = new Browser(fakeWindow, fakeDocument, fakeLog, sniffer, taskTrackerFactory);
           });
 

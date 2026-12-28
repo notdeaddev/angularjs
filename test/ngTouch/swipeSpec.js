@@ -83,7 +83,7 @@ describe('$swipe', function () {
   // Wrapper to abstract over using touch events or mouse events.
   function swipeTests(description, restrictBrowsers, startEvent, moveEvent, endEvent) {
     // TODO(braden): Once we have other touch-friendly browsers on CI, allow them here.
-    // Currently Firefox and IE refuse to fire touch events.
+    // Currently Firefox refuses to fire touch events.
     // Enable iPhone for manual testing.
     if (restrictBrowsers && !/chrome|iphone/i.test(window.navigator.userAgent)) return;
 

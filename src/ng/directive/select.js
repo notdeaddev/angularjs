@@ -164,10 +164,6 @@ var SelectController = [
     // The "unknown" option is one that is prepended to the list if the viewValue
     // does not match any of the options. When it is rendered the value of the unknown
     // option is '? XXX ?' where XXX is the hashKey of the value that is not known.
-    //
-    // Support: IE 9 only
-    // We can't just jqLite('<option>') since jqLite is not smart enough
-    // to create it in <select> and IE barfs otherwise.
     self.unknownOption = jqLite(window.document.createElement('option'));
 
     // The empty option is an option with the value '' that the application developer can
@@ -529,7 +525,7 @@ var SelectController = [
  * - increased render speed by creating the options in a documentFragment instead of individually
  *
  * Specifically, select with repeated options slows down significantly starting at 2000 options in
- * Chrome and Internet Explorer / Edge.
+ * Chrome and Edge.
  *
  *
  * @param {string} ngModel Assignable AngularJS expression to data-bind to.
@@ -792,13 +788,6 @@ var selectDirective = function () {
             !!value && (includes(value, option.value) || includes(value, selectCtrl.selectValueMap[option.value]));
           var currentlySelected = option.selected;
 
-          // Support: IE 9-11 only, Edge 12-15+
-          // In IE and Edge adding options to the selection via shift+click/UP/DOWN
-          // will de-select already selected options if "selected" on those options was set
-          // more than once (i.e. when the options were already selected)
-          // So we only modify the selected property if necessary.
-          // Note: this behavior cannot be replicated via unit tests because it only shows in the
-          // actual user interface.
           if (shouldBeSelected !== currentlySelected) {
             setOptionSelectedStatus(jqLite(option), shouldBeSelected);
           }

@@ -7,9 +7,6 @@ describe('input', function () {
     $browser,
     $sniffer;
 
-  // UA sniffing to exclude Edge from some date input tests
-  var isEdge = /\bEdge\//.test(window.navigator.userAgent);
-
   generateInputCompilerHelper(helper);
 
   beforeEach(inject(function (_$compile_, _$rootScope_, _$browser_, _$sniffer_) {
@@ -27,7 +24,7 @@ describe('input', function () {
     expect(inputElm.val()).toBe('misko');
   });
 
-  it('should not set readonly or disabled property on ie7', function () {
+  it('should not set readonly or disabled property', function () {
     jasmine.addMatchers({
       toBeOff: function () {
         return {
@@ -137,9 +134,6 @@ describe('input', function () {
     });
 
     it('should end composition on "compositionupdate" when event.data is ""', function () {
-      // This tests a bug workaround for IE9-11
-      // During composition, when an input is de-focussed by clicking away from it,
-      // the compositionupdate event is called with '', followed by a change event.
       var inputElm = helper.compileInput('<input type="text" ng-model="name" name="alias" />');
       browserTrigger(inputElm, 'compositionstart');
       helper.changeInputValueTo('caitp');
@@ -147,216 +141,6 @@ describe('input', function () {
       browserTrigger(inputElm, 'compositionupdate', { data: '' });
       browserTrigger(inputElm, 'change');
       expect($rootScope.name).toEqual('caitp');
-    });
-  });
-
-  describe('IE placeholder input events', function () {
-    // Support: IE 9-11 only
-    //IE fires an input event whenever a placeholder visually changes, essentially treating it as a value
-    //Events:
-    //  placeholder attribute change: *input*
-    //  focus (which visually removes the placeholder value): focusin focus *input*
-    //  blur (which visually creates the placeholder value):  focusout *input* blur
-    //However none of these occur if the placeholder is not visible at the time of the event.
-    //These tests try simulate various scenarios which do/do-not fire the extra input event
-
-    it('should not dirty the model on an input event in response to a placeholder change', function () {
-      var inputElm = helper.compileInput(
-        '<input type="text" placeholder="Test" attr-capture ng-model="unsetValue" name="name" />'
-      );
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('Test');
-      expect(inputElm).toBePristine();
-
-      helper.attrs.$set('placeholder', '');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('');
-      expect(inputElm).toBePristine();
-
-      helper.attrs.$set('placeholder', 'Test Again');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('Test Again');
-      expect(inputElm).toBePristine();
-
-      helper.attrs.$set('placeholder', undefined);
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBeUndefined();
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('foo');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should not dirty the model on an input event in response to a interpolated placeholder change', function () {
-      var inputElm = helper.compileInput(
-        '<input type="text" placeholder="{{ph}}" ng-model="unsetValue" name="name" />'
-      );
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm).toBePristine();
-
-      $rootScope.ph = 1;
-      $rootScope.$digest();
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm).toBePristine();
-
-      $rootScope.ph = '';
-      $rootScope.$digest();
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('foo');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should dirty the model on an input event while in focus even if the placeholder changes', function () {
-      $rootScope.ph = 'Test';
-      var inputElm = helper.compileInput(
-        '<input type="text" ng-attr-placeholder="{{ph}}" ng-model="unsetValue" name="name" />'
-      );
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusin');
-      browserTrigger(inputElm, 'focus');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('Test');
-      expect(inputElm).toBePristine();
-
-      $rootScope.ph = 'Test Again';
-      $rootScope.$digest();
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('foo');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should not dirty the model on an input event in response to a ng-attr-placeholder change', function () {
-      var inputElm = helper.compileInput(
-        '<input type="text" ng-attr-placeholder="{{ph}}" ng-model="unsetValue" name="name" />'
-      );
-      expect(inputElm).toBePristine();
-
-      $rootScope.ph = 1;
-      $rootScope.$digest();
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm).toBePristine();
-
-      $rootScope.ph = '';
-      $rootScope.$digest();
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('foo');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should not dirty the model on an input event in response to a focus', function () {
-      var inputElm = helper.compileInput('<input type="text" placeholder="Test" ng-model="unsetValue" name="name" />');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('Test');
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusin');
-      browserTrigger(inputElm, 'focus');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('Test');
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('foo');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should not dirty the model on an input event in response to a blur', function () {
-      var inputElm = helper.compileInput('<input type="text" placeholder="Test" ng-model="unsetValue" name="name" />');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm.attr('placeholder')).toBe('Test');
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusin');
-      browserTrigger(inputElm, 'focus');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusout');
-      if (msie) {
-        browserTrigger(inputElm, 'input');
-      }
-      browserTrigger(inputElm, 'blur');
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('foo');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should dirty the model on an input event if there is a placeholder and value', function () {
-      $rootScope.name = 'foo';
-      var inputElm = helper.compileInput(
-        '<input type="text" placeholder="Test" ng-model="name" value="init" name="name" />'
-      );
-      expect(inputElm.val()).toBe($rootScope.name);
-      expect(inputElm).toBePristine();
-
-      helper.changeInputValueTo('bar');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should dirty the model on an input event if there is a placeholder and value after focusing', function () {
-      $rootScope.name = 'foo';
-      var inputElm = helper.compileInput(
-        '<input type="text" placeholder="Test" ng-model="name" value="init" name="name" />'
-      );
-      expect(inputElm.val()).toBe($rootScope.name);
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusin');
-      browserTrigger(inputElm, 'focus');
-      helper.changeInputValueTo('bar');
-      expect(inputElm).toBeDirty();
-    });
-
-    it('should dirty the model on an input event if there is a placeholder and value after bluring', function () {
-      $rootScope.name = 'foo';
-      var inputElm = helper.compileInput(
-        '<input type="text" placeholder="Test" ng-model="name" value="init" name="name" />'
-      );
-      expect(inputElm.val()).toBe($rootScope.name);
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusin');
-      browserTrigger(inputElm, 'focus');
-      expect(inputElm).toBePristine();
-
-      browserTrigger(inputElm, 'focusout');
-      browserTrigger(inputElm, 'blur');
-      helper.changeInputValueTo('bar');
-      expect(inputElm).toBeDirty();
     });
   });
 
@@ -394,28 +178,12 @@ describe('input', function () {
   });
 
   describe('"change" event', function () {
-    var assertBrowserSupportsChangeEvent;
+    it('should update the model so that form auto complete works', function () {
+      var inputElm = helper.compileInput('<input type="text" ng-model="name" name="alias" />');
 
-    beforeEach(function () {
-      assertBrowserSupportsChangeEvent = function (inputEventSupported) {
-        // Force browser to report a lack of an 'input' event
-        $sniffer.hasEvent = function (eventName) {
-          return !(eventName === 'input' && !inputEventSupported);
-        };
-        var inputElm = helper.compileInput('<input type="text" ng-model="name" name="alias" />');
-
-        inputElm.val('mark');
-        browserTrigger(inputElm, 'change');
-        expect($rootScope.name).toEqual('mark');
-      };
-    });
-
-    it('should update the model event if the browser does not support the "input" event', function () {
-      assertBrowserSupportsChangeEvent(false);
-    });
-
-    it('should update the model event if the browser supports the "input" event so that form auto complete works', function () {
-      assertBrowserSupportsChangeEvent(true);
+      inputElm.val('mark');
+      browserTrigger(inputElm, 'change');
+      expect($rootScope.name).toEqual('mark');
     });
 
     if (!_jqLiteMode) {
@@ -424,10 +192,6 @@ describe('input', function () {
 
         beforeEach(function () {
           run = function (scope) {
-            $sniffer.hasEvent = function (eventName) {
-              return eventName !== 'input';
-            };
-
             scope = scope || $rootScope;
 
             var inputElm = helper.compileInput(
@@ -453,66 +217,6 @@ describe('input', function () {
         });
       });
     }
-  });
-
-  describe('"keydown", "paste", "cut" and "drop" events', function () {
-    beforeEach(function () {
-      // Force browser to report a lack of an 'input' event
-      $sniffer.hasEvent = function (eventName) {
-        return eventName !== 'input';
-      };
-    });
-
-    it('should update the model on "paste" event if the input value changes', function () {
-      var inputElm = helper.compileInput('<input type="text" ng-model="name" name="alias" ng-change="change()" />');
-
-      browserTrigger(inputElm, 'keydown');
-      $browser.defer.flush();
-      expect(inputElm).toBePristine();
-
-      inputElm.val('mark');
-      browserTrigger(inputElm, 'paste');
-      $browser.defer.flush();
-      expect($rootScope.name).toEqual('mark');
-    });
-
-    it('should update the model on "drop" event if the input value changes', function () {
-      var inputElm = helper.compileInput('<input type="text" ng-model="name" name="alias" ng-change="change()" />');
-
-      browserTrigger(inputElm, 'keydown');
-      $browser.defer.flush();
-      expect(inputElm).toBePristine();
-
-      inputElm.val('mark');
-      browserTrigger(inputElm, 'drop');
-      $browser.defer.flush();
-      expect($rootScope.name).toEqual('mark');
-    });
-
-    it('should update the model on "cut" event', function () {
-      var inputElm = helper.compileInput('<input type="text" ng-model="name" name="alias" ng-change="change()" />');
-
-      inputElm.val('john');
-      browserTrigger(inputElm, 'cut');
-      $browser.defer.flush();
-      expect($rootScope.name).toEqual('john');
-    });
-
-    it('should cancel the delayed dirty if a change occurs', function () {
-      var inputElm = helper.compileInput('<input type="text" ng-model="name" />');
-      var ctrl = inputElm.controller('ngModel');
-
-      browserTrigger(inputElm, 'keydown', { target: inputElm[0] });
-      inputElm.val('f');
-      browserTrigger(inputElm, 'change');
-      expect(inputElm).toBeDirty();
-
-      ctrl.$setPristine();
-      $rootScope.$apply();
-
-      $browser.defer.flush();
-      expect(inputElm).toBePristine();
-    });
   });
 
   describe('ngTrim', function () {
@@ -751,23 +455,19 @@ describe('input', function () {
       expect($rootScope.form.alias.$error.month).toBeTruthy();
     });
 
-    // Support: Edge 16
-    // Edge does not support years with any number of digits other than 4.
-    if (!isEdge) {
-      it('should allow four or more digits in year', function () {
-        var inputElm = helper.compileInput(
-          '<input type="month" ng-model="value"  ng-model-options="{timezone: \'UTC\'}"/>'
-        );
+    it('should allow four or more digits in year', function () {
+      var inputElm = helper.compileInput(
+        '<input type="month" ng-model="value"  ng-model-options="{timezone: \'UTC\'}"/>'
+      );
 
-        helper.changeInputValueTo('10123-03');
-        expect(+$rootScope.value).toBe(Date.UTC(10123, 2, 1, 0, 0, 0));
+      helper.changeInputValueTo('10123-03');
+      expect(+$rootScope.value).toBe(Date.UTC(10123, 2, 1, 0, 0, 0));
 
-        $rootScope.$apply(function () {
-          $rootScope.value = new Date(Date.UTC(20456, 3, 1, 0, 0, 0));
-        });
-        expect(inputElm.val()).toBe('20456-04');
+      $rootScope.$apply(function () {
+        $rootScope.value = new Date(Date.UTC(20456, 3, 1, 0, 0, 0));
       });
-    }
+      expect(inputElm.val()).toBe('20456-04');
+    });
 
     it('should only change the month of a bound date', function () {
       var inputElm = helper.compileInput(
@@ -1022,23 +722,19 @@ describe('input', function () {
       expect(inputElm).toBeValid();
     });
 
-    // Support: Edge 16
-    // Edge does not support years with any number of digits other than 4.
-    if (!isEdge) {
-      it('should allow four or more digits in year', function () {
-        var inputElm = helper.compileInput(
-          '<input type="week" ng-model="value"  ng-model-options="{timezone: \'UTC\'}"/>'
-        );
+    it('should allow four or more digits in year', function () {
+      var inputElm = helper.compileInput(
+        '<input type="week" ng-model="value"  ng-model-options="{timezone: \'UTC\'}"/>'
+      );
 
-        helper.changeInputValueTo('10123-W03');
-        expect(+$rootScope.value).toBe(Date.UTC(10123, 0, 21));
+      helper.changeInputValueTo('10123-W03');
+      expect(+$rootScope.value).toBe(Date.UTC(10123, 0, 21));
 
-        $rootScope.$apply(function () {
-          $rootScope.value = new Date(Date.UTC(20456, 0, 28));
-        });
-        expect(inputElm.val()).toBe('20456-W04');
+      $rootScope.$apply(function () {
+        $rootScope.value = new Date(Date.UTC(20456, 0, 28));
       });
-    }
+      expect(inputElm.val()).toBe('20456-W04');
+    });
 
     it('should use UTC if specified in the options', function () {
       var inputElm = helper.compileInput(
@@ -1425,21 +1121,17 @@ describe('input', function () {
       expect(+$rootScope.value).toBe(+new Date(2000, 0, 1, 1, 2, 0));
     });
 
-    // Support: Edge 16
-    // Edge does not support years with any number of digits other than 4.
-    if (!isEdge) {
-      it('should allow four or more digits in year', function () {
-        var inputElm = helper.compileInput('<input type="datetime-local" ng-model="value" />');
+    it('should allow four or more digits in year', function () {
+      var inputElm = helper.compileInput('<input type="datetime-local" ng-model="value" />');
 
-        helper.changeInputValueTo('10123-01-01T01:02:03.456');
-        expect(+$rootScope.value).toBe(+new Date(10123, 0, 1, 1, 2, 3, 456));
+      helper.changeInputValueTo('10123-01-01T01:02:03.456');
+      expect(+$rootScope.value).toBe(+new Date(10123, 0, 1, 1, 2, 3, 456));
 
-        $rootScope.$apply(function () {
-          $rootScope.value = new Date(20456, 1, 1, 1, 2, 3, 456);
-        });
-        expect(inputElm.val()).toBe('20456-02-01T01:02:03.456');
+      $rootScope.$apply(function () {
+        $rootScope.value = new Date(20456, 1, 1, 1, 2, 3, 456);
       });
-    }
+      expect(inputElm.val()).toBe('20456-02-01T01:02:03.456');
+    });
 
     it('should label parse errors as `datetimelocal`', function () {
       var inputElm = helper.compileInput('<input type="datetime-local" ng-model="val" name="alias" />', {
@@ -1767,22 +1459,18 @@ describe('input', function () {
       expect(inputElm).toBeValid();
     });
 
-    // Support: Edge 16
-    // Edge does not support years with any number of digits other than 4.
-    if (!isEdge) {
-      it('should correctly handle 2-digit years', function () {
-        helper.compileInput('<input type="datetime-local" ng-model="value" name="alias" />');
+    it('should correctly handle 2-digit years', function () {
+      helper.compileInput('<input type="datetime-local" ng-model="value" name="alias" />');
 
-        helper.changeInputValueTo('0001-01-01T12:34:00');
-        expect($rootScope.value.getFullYear()).toBe(1);
+      helper.changeInputValueTo('0001-01-01T12:34:00');
+      expect($rootScope.value.getFullYear()).toBe(1);
 
-        helper.changeInputValueTo('0099-01-01T12:34:00');
-        expect($rootScope.value.getFullYear()).toBe(99);
+      helper.changeInputValueTo('0099-01-01T12:34:00');
+      expect($rootScope.value.getFullYear()).toBe(99);
 
-        helper.changeInputValueTo('0100-01-01T12:34:00');
-        expect($rootScope.value.getFullYear()).toBe(100);
-      });
-    }
+      helper.changeInputValueTo('0100-01-01T12:34:00');
+      expect($rootScope.value.getFullYear()).toBe(100);
+    });
   });
 
   describe('time', function () {
@@ -2366,21 +2054,19 @@ describe('input', function () {
       }
     );
 
-    if (!isEdge) {
-      it('should allow four or more digits in year', function () {
-        var inputElm = helper.compileInput(
-          '<input type="date" ng-model="value" ng-model-options="{timezone: \'UTC\'}" />'
-        );
+    it('should allow four or more digits in year', function () {
+      var inputElm = helper.compileInput(
+        '<input type="date" ng-model="value" ng-model-options="{timezone: \'UTC\'}" />'
+      );
 
-        helper.changeInputValueTo('10123-01-01');
-        expect(+$rootScope.value).toBe(Date.UTC(10123, 0, 1, 0, 0, 0));
+      helper.changeInputValueTo('10123-01-01');
+      expect(+$rootScope.value).toBe(Date.UTC(10123, 0, 1, 0, 0, 0));
 
-        $rootScope.$apply(function () {
-          $rootScope.value = new Date(Date.UTC(20456, 1, 1, 0, 0, 0));
-        });
-        expect(inputElm.val()).toBe('20456-02-01');
+      $rootScope.$apply(function () {
+        $rootScope.value = new Date(Date.UTC(20456, 1, 1, 0, 0, 0));
       });
-    }
+      expect(inputElm.val()).toBe('20456-02-01');
+    });
 
     it('should label parse errors as `date`', function () {
       var inputElm = helper.compileInput('<input type="date" ng-model="val" name="alias" />', {
@@ -2731,22 +2417,18 @@ describe('input', function () {
       expect(inputElm).toBeValid();
     });
 
-    // Support: Edge 16
-    // Edge does not support years with any number of digits other than 4.
-    if (!isEdge) {
-      it('should correctly handle 2-digit years', function () {
-        helper.compileInput('<input type="date" ng-model="value" name="alias" />');
+    it('should correctly handle 2-digit years', function () {
+      helper.compileInput('<input type="date" ng-model="value" name="alias" />');
 
-        helper.changeInputValueTo('0001-01-01');
-        expect($rootScope.value.getFullYear()).toBe(1);
+      helper.changeInputValueTo('0001-01-01');
+      expect($rootScope.value.getFullYear()).toBe(1);
 
-        helper.changeInputValueTo('0099-01-01');
-        expect($rootScope.value.getFullYear()).toBe(99);
+      helper.changeInputValueTo('0099-01-01');
+      expect($rootScope.value.getFullYear()).toBe(99);
 
-        helper.changeInputValueTo('0100-01-01');
-        expect($rootScope.value.getFullYear()).toBe(100);
-      });
-    }
+      helper.changeInputValueTo('0100-01-01');
+      expect($rootScope.value.getFullYear()).toBe(100);
+    });
 
     describe('ISO_DATE_REGEXP', function () {
       var dates = [
@@ -5221,15 +4903,7 @@ describe('input', function () {
       });
 
       expect(inputElm[0].value).toBe('');
-      // Support: IE 9-11, Edge
-      // In IE it is not possible to remove the `value` attribute from an input element.
-      if (!msie && !isEdge) {
-        expect(inputElm[0].getAttribute('value')).toBeNull();
-      } else {
-        // Support: IE 9-11, Edge
-        // This will fail if the Edge bug gets fixed
-        expect(inputElm[0].getAttribute('value')).toBe('something');
-      }
+      expect(inputElm[0].getAttribute('value')).toBeNull();
     });
 
     they(

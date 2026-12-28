@@ -2305,18 +2305,14 @@ describe('parser', function () {
         expect(scope.$eval('getter()()')).toBe(33);
       });
 
-      // Support: IE 9 only
-      // There is no "strict mode" in IE9
-      if (msie !== 9) {
-        it('should set no context to functions returned by other functions', function () {
-          scope.getter = function () {
-            return function () {
-              expect(this).toBeUndefined();
-            };
+      it('should set no context to functions returned by other functions', function () {
+        scope.getter = function () {
+          return function () {
+            expect(this).toBeUndefined();
           };
-          scope.$eval('getter()()');
-        });
-      }
+        };
+        scope.$eval('getter()()');
+      });
 
       it('should evaluate multiplication and division', function () {
         scope.taxRate = 8;
@@ -4620,15 +4616,7 @@ describe('parser', function () {
             tryParseAndIgnoreException('a.c["d"] = 2');
             expect(scope).toEqual({ a: { b: falsyValue, c: falsyValue } });
 
-            // Helpers
-            //
-            // Normally assigning property on a primitive should throw exception in strict mode
-            // and silently fail in non-strict mode, IE seems to always have the non-strict-mode behavior,
-            // so if we try to use 'expect(function() {$parse('a.b=1')({a:false});).toThrow()' for testing
-            // the test will fail in case of IE because it will not throw exception, and if we just use
-            // '$parse('a.b=1')({a:false})' the test will fail because it will throw exception in case of Chrome
-            // so we use tryParseAndIgnoreException helper to catch the exception silently for all cases.
-            //
+            // Assigning a property on a primitive throws in strict mode
             function tryParseAndIgnoreException(expression) {
               try {
                 $parse(expression)(scope);

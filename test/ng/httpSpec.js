@@ -597,7 +597,6 @@ describe('$http', function () {
       });
 
       it('should parse CRLF as delimiter', function () {
-        // IE does use CRLF
         expect(parseHeaders('a: b\r\nc: d\r\n')).toEqual(extend(Object.create(null), { a: 'b', c: 'd' }));
         expect(parseHeaders('a: b\r\nc: d\r\n').a).toBe('b');
       });

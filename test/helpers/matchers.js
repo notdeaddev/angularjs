@@ -383,10 +383,6 @@ beforeEach(function () {
     toBeMarkedAsSelected: function () {
       // Selected is special because the element property and attribute reflect each other's state.
 
-      // Support: IE 9 only
-      // IE9 will wrongly report hasAttribute('selected') === true when the property is
-      // undefined or null, and the dev tools show that no attribute is set
-
       return {
         compare: function (actual) {
           var errors = [];
@@ -396,8 +392,7 @@ beforeEach(function () {
             errors.push('Expected option with value ' + optionVal + ' to have property "selected" set to truthy');
           }
 
-          // Support: IE 9 only
-          if (msie !== 9 && actual.hasAttribute('selected') === false) {
+          if (actual.hasAttribute('selected') === false) {
             errors.push('Expected option with value ' + optionVal + ' to have attribute "selected"');
           }
 
@@ -416,8 +411,7 @@ beforeEach(function () {
             errors.push('Expected option with value ' + optionVal + ' property "selected" to be falsy');
           }
 
-          // Support: IE 9 only
-          if (msie !== 9 && actual.hasAttribute('selected')) {
+          if (actual.hasAttribute('selected')) {
             errors.push('Expected option with value ' + optionVal + ' not to have attribute "selected"');
           }
 

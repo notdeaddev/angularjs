@@ -256,111 +256,102 @@ describe('ngProp*', function () {
   });
 
   ['img', 'audio', 'video'].forEach(function (tag) {
-    // Support: IE 9 only
-    // IE9 rejects the `video` / `audio` tags with "Error: Not implemented"
-    if (msie !== 9 || tag === 'img') {
-      describe(tag + '[src] context requirement', function () {
-        it('should NOT require trusted values for trusted URIs', inject(function ($rootScope, $compile) {
-          var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
-          $rootScope.testUrl = 'http://example.com/image.mp4'; // `http` is trusted
-          $rootScope.$digest();
-          expect(element.prop('src')).toEqual('http://example.com/image.mp4');
-        }));
+    describe(tag + '[src] context requirement', function () {
+      it('should NOT require trusted values for trusted URIs', inject(function ($rootScope, $compile) {
+        var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
+        $rootScope.testUrl = 'http://example.com/image.mp4'; // `http` is trusted
+        $rootScope.$digest();
+        expect(element.prop('src')).toEqual('http://example.com/image.mp4');
+      }));
 
-        it('should accept trusted values', inject(function ($rootScope, $compile, $sce) {
-          // As a MEDIA_URL URL
-          var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
-          // Some browsers complain if you try to write `javascript:` into an `img[src]`
-          // So for the test use something different
-          $rootScope.testUrl = $sce.trustAsMediaUrl('untrusted:foo()');
-          $rootScope.$digest();
-          expect(element.prop('src')).toEqual('untrusted:foo()');
+      it('should accept trusted values', inject(function ($rootScope, $compile, $sce) {
+        // As a MEDIA_URL URL
+        var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
+        // Some browsers complain if you try to write `javascript:` into an `img[src]`
+        // So for the test use something different
+        $rootScope.testUrl = $sce.trustAsMediaUrl('untrusted:foo()');
+        $rootScope.$digest();
+        expect(element.prop('src')).toEqual('untrusted:foo()');
 
-          // As a URL
-          element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
-          $rootScope.testUrl = $sce.trustAsUrl('untrusted:foo()');
-          $rootScope.$digest();
-          expect(element.prop('src')).toEqual('untrusted:foo()');
+        // As a URL
+        element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsUrl('untrusted:foo()');
+        $rootScope.$digest();
+        expect(element.prop('src')).toEqual('untrusted:foo()');
 
-          // As a RESOURCE URL
-          element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
-          $rootScope.testUrl = $sce.trustAsResourceUrl('untrusted:foo()');
-          $rootScope.$digest();
-          expect(element.prop('src')).toEqual('untrusted:foo()');
-        }));
+        // As a RESOURCE URL
+        element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsResourceUrl('untrusted:foo()');
+        $rootScope.$digest();
+        expect(element.prop('src')).toEqual('untrusted:foo()');
+      }));
 
-        it('should sanitize non-trusted values', inject(function ($rootScope, $compile, $sce) {
-          // As a MEDIA_URL URL
-          var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
-          // Some browsers complain if you try to write `javascript:` into an `img[src]`
-          // So for the test use something different
-          $rootScope.testUrl = 'untrusted:foo()';
-          $rootScope.$digest();
-          expect(element.prop('src')).toEqual('unsafe:untrusted:foo()');
-        }));
+      it('should sanitize non-trusted values', inject(function ($rootScope, $compile, $sce) {
+        // As a MEDIA_URL URL
+        var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
+        // Some browsers complain if you try to write `javascript:` into an `img[src]`
+        // So for the test use something different
+        $rootScope.testUrl = 'untrusted:foo()';
+        $rootScope.$digest();
+        expect(element.prop('src')).toEqual('unsafe:untrusted:foo()');
+      }));
 
-        it('should sanitize wrongly typed values', inject(function ($rootScope, $compile, $sce) {
-          // As a MEDIA_URL URL
-          var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
-          // Some browsers complain if you try to write `javascript:` into an `img[src]`
-          // So for the test use something different
-          $rootScope.testUrl = $sce.trustAsCss('untrusted:foo()');
-          $rootScope.$digest();
-          expect(element.prop('src')).toEqual('unsafe:untrusted:foo()');
-        }));
-      });
-    }
+      it('should sanitize wrongly typed values', inject(function ($rootScope, $compile, $sce) {
+        // As a MEDIA_URL URL
+        var element = $compile('<' + tag + ' ng-prop-src="testUrl"></' + tag + '>')($rootScope);
+        // Some browsers complain if you try to write `javascript:` into an `img[src]`
+        // So for the test use something different
+        $rootScope.testUrl = $sce.trustAsCss('untrusted:foo()');
+        $rootScope.$digest();
+        expect(element.prop('src')).toEqual('unsafe:untrusted:foo()');
+      }));
+    });
   });
 
-  // Support: IE 9 only
-  // IE 9 rejects the `source` / `track` tags with
-  // "Unable to get value of the property 'childNodes': object is null or undefined"
-  if (msie !== 9) {
-    ['source', 'track'].forEach(function (tag) {
-      describe(tag + '[src]', function () {
-        it('should NOT require trusted values for trusted URIs', inject(function ($rootScope, $compile) {
-          var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
-          $rootScope.testUrl = 'http://example.com/image.mp4'; // `http` is trusted
-          $rootScope.$digest();
-          expect(element.find(tag).prop('src')).toEqual('http://example.com/image.mp4');
-        }));
+  ['source', 'track'].forEach(function (tag) {
+    describe(tag + '[src]', function () {
+      it('should NOT require trusted values for trusted URIs', inject(function ($rootScope, $compile) {
+        var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
+        $rootScope.testUrl = 'http://example.com/image.mp4'; // `http` is trusted
+        $rootScope.$digest();
+        expect(element.find(tag).prop('src')).toEqual('http://example.com/image.mp4');
+      }));
 
-        it('should accept trusted values', inject(function ($rootScope, $compile, $sce) {
-          // As a MEDIA_URL URL
-          var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
-          $rootScope.testUrl = $sce.trustAsMediaUrl('javascript:foo()');
-          $rootScope.$digest();
-          expect(element.find(tag).prop('src')).toEqual('javascript:foo()');
+      it('should accept trusted values', inject(function ($rootScope, $compile, $sce) {
+        // As a MEDIA_URL URL
+        var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsMediaUrl('javascript:foo()');
+        $rootScope.$digest();
+        expect(element.find(tag).prop('src')).toEqual('javascript:foo()');
 
-          // As a URL
-          element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
-          $rootScope.testUrl = $sce.trustAsUrl('javascript:foo()');
-          $rootScope.$digest();
-          expect(element.find(tag).prop('src')).toEqual('javascript:foo()');
+        // As a URL
+        element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsUrl('javascript:foo()');
+        $rootScope.$digest();
+        expect(element.find(tag).prop('src')).toEqual('javascript:foo()');
 
-          // As a RESOURCE URL
-          element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
-          $rootScope.testUrl = $sce.trustAsResourceUrl('javascript:foo()');
-          $rootScope.$digest();
-          expect(element.find(tag).prop('src')).toEqual('javascript:foo()');
-        }));
+        // As a RESOURCE URL
+        element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsResourceUrl('javascript:foo()');
+        $rootScope.$digest();
+        expect(element.find(tag).prop('src')).toEqual('javascript:foo()');
+      }));
 
-        it('should sanitize non-trusted values', inject(function ($rootScope, $compile, $sce) {
-          var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
-          $rootScope.testUrl = 'untrusted:foo()';
-          $rootScope.$digest();
-          expect(element.find(tag).prop('src')).toEqual('unsafe:untrusted:foo()');
-        }));
+      it('should sanitize non-trusted values', inject(function ($rootScope, $compile, $sce) {
+        var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
+        $rootScope.testUrl = 'untrusted:foo()';
+        $rootScope.$digest();
+        expect(element.find(tag).prop('src')).toEqual('unsafe:untrusted:foo()');
+      }));
 
-        it('should sanitize wrongly typed values', inject(function ($rootScope, $compile, $sce) {
-          var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
-          $rootScope.testUrl = $sce.trustAsCss('untrusted:foo()');
-          $rootScope.$digest();
-          expect(element.find(tag).prop('src')).toEqual('unsafe:untrusted:foo()');
-        }));
-      });
+      it('should sanitize wrongly typed values', inject(function ($rootScope, $compile, $sce) {
+        var element = $compile('<video><' + tag + ' ng-prop-src="testUrl"></' + tag + '></video>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsCss('untrusted:foo()');
+        $rootScope.$digest();
+        expect(element.find(tag).prop('src')).toEqual('unsafe:untrusted:foo()');
+      }));
     });
-  }
+  });
 
   describe('img[src] sanitization', function () {
     it('should accept trusted values', inject(function ($rootScope, $compile, $sce) {
@@ -394,8 +385,6 @@ describe('ngProp*', function () {
       });
       inject(function ($compile, $rootScope, $sce) {
         var element = $compile('<img ng-prop-src="testUrl"></img>')($rootScope);
-        // Assigning javascript:foo to src makes at least IE9-11 complain, so use another
-        // protocol name.
         $rootScope.testUrl = $sce.trustAsMediaUrl('untrusted:foo();');
         $rootScope.$apply();
         expect(element.prop('src')).toBe('untrusted:foo();');
@@ -404,145 +393,131 @@ describe('ngProp*', function () {
   });
 
   ['img', 'source'].forEach(function (srcsetElement) {
-    // Support: IE 9 only
-    // IE9 ignores source[srcset] property assignments
-    if (msie !== 9 || srcsetElement === 'img') {
-      describe(srcsetElement + '[srcset] sanitization', function () {
-        it('should not error if srcset is blank', inject(function ($compile, $rootScope) {
+    describe(srcsetElement + '[srcset] sanitization', function () {
+      it('should not error if srcset is blank', inject(function ($compile, $rootScope) {
+        var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')($rootScope);
+        // Set srcset to a value
+        $rootScope.testUrl = 'http://example.com/';
+        $rootScope.$digest();
+        expect(element.prop('srcset')).toBe('http://example.com/');
+
+        // Now set it to blank
+        $rootScope.testUrl = '';
+        $rootScope.$digest();
+        expect(element.prop('srcset')).toBe('');
+      }));
+
+      it('should NOT require trusted values for trusted URI values', inject(function ($rootScope, $compile, $sce) {
+        var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')($rootScope);
+        $rootScope.testUrl = 'http://example.com/image.png'; // `http` is trusted
+        $rootScope.$digest();
+        expect(element.prop('srcset')).toEqual('http://example.com/image.png');
+      }));
+
+      it('should accept trusted values, if they are also trusted URIs', inject(function ($rootScope, $compile, $sce) {
+        var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsUrl('http://example.com');
+        $rootScope.$digest();
+        expect(element.prop('srcset')).toEqual('http://example.com');
+      }));
+
+      it('should NOT work with trusted values', inject(function ($rootScope, $compile, $sce) {
+        // A limitation of the approach used for srcset is that you cannot use `trustAsUrl`.
+        // Use trustAsHtml and ng-bind-html to work around this.
+        var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')($rootScope);
+        $rootScope.testUrl = $sce.trustAsUrl('javascript:something');
+        $rootScope.$digest();
+        expect(element.prop('srcset')).toEqual('unsafe:javascript:something');
+
+        element = $compile(
+          '<' + srcsetElement + ' ng-prop-srcset="testUrl + \',\' + testUrl"></' + srcsetElement + '>'
+        )($rootScope);
+        $rootScope.testUrl = $sce.trustAsUrl('javascript:something');
+        $rootScope.$digest();
+        expect(element.prop('srcset')).toEqual('unsafe:javascript:something ,unsafe:javascript:something');
+      }));
+
+      it('should use $$sanitizeUri', function () {
+        var $$sanitizeUri = jasmine.createSpy('$$sanitizeUri').and.returnValue('someSanitizedUrl');
+        module(function ($provide) {
+          $provide.value('$$sanitizeUri', $$sanitizeUri);
+        });
+        inject(function ($compile, $rootScope) {
           var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')(
             $rootScope
           );
-          // Set srcset to a value
-          $rootScope.testUrl = 'http://example.com/';
-          $rootScope.$digest();
-          expect(element.prop('srcset')).toBe('http://example.com/');
-
-          // Now set it to blank
-          $rootScope.testUrl = '';
-          $rootScope.$digest();
-          expect(element.prop('srcset')).toBe('');
-        }));
-
-        it('should NOT require trusted values for trusted URI values', inject(function ($rootScope, $compile, $sce) {
-          var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')(
-            $rootScope
-          );
-          $rootScope.testUrl = 'http://example.com/image.png'; // `http` is trusted
-          $rootScope.$digest();
-          expect(element.prop('srcset')).toEqual('http://example.com/image.png');
-        }));
-
-        it('should accept trusted values, if they are also trusted URIs', inject(function ($rootScope, $compile, $sce) {
-          var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')(
-            $rootScope
-          );
-          $rootScope.testUrl = $sce.trustAsUrl('http://example.com');
-          $rootScope.$digest();
-          expect(element.prop('srcset')).toEqual('http://example.com');
-        }));
-
-        it('should NOT work with trusted values', inject(function ($rootScope, $compile, $sce) {
-          // A limitation of the approach used for srcset is that you cannot use `trustAsUrl`.
-          // Use trustAsHtml and ng-bind-html to work around this.
-          var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')(
-            $rootScope
-          );
-          $rootScope.testUrl = $sce.trustAsUrl('javascript:something');
-          $rootScope.$digest();
-          expect(element.prop('srcset')).toEqual('unsafe:javascript:something');
+          $rootScope.testUrl = 'someUrl';
+          $rootScope.$apply();
+          expect(element.prop('srcset')).toBe('someSanitizedUrl');
+          expect($$sanitizeUri).toHaveBeenCalledWith($rootScope.testUrl, true);
 
           element = $compile(
             '<' + srcsetElement + ' ng-prop-srcset="testUrl + \',\' + testUrl"></' + srcsetElement + '>'
           )($rootScope);
-          $rootScope.testUrl = $sce.trustAsUrl('javascript:something');
-          $rootScope.$digest();
-          expect(element.prop('srcset')).toEqual('unsafe:javascript:something ,unsafe:javascript:something');
-        }));
+          $rootScope.testUrl = 'javascript:yay';
+          $rootScope.$apply();
+          expect(element.prop('srcset')).toEqual('someSanitizedUrl ,someSanitizedUrl');
 
-        it('should use $$sanitizeUri', function () {
-          var $$sanitizeUri = jasmine.createSpy('$$sanitizeUri').and.returnValue('someSanitizedUrl');
-          module(function ($provide) {
-            $provide.value('$$sanitizeUri', $$sanitizeUri);
-          });
-          inject(function ($compile, $rootScope) {
-            var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')(
-              $rootScope
-            );
-            $rootScope.testUrl = 'someUrl';
-            $rootScope.$apply();
-            expect(element.prop('srcset')).toBe('someSanitizedUrl');
-            expect($$sanitizeUri).toHaveBeenCalledWith($rootScope.testUrl, true);
-
-            element = $compile(
-              '<' + srcsetElement + ' ng-prop-srcset="testUrl + \',\' + testUrl"></' + srcsetElement + '>'
-            )($rootScope);
-            $rootScope.testUrl = 'javascript:yay';
-            $rootScope.$apply();
-            expect(element.prop('srcset')).toEqual('someSanitizedUrl ,someSanitizedUrl');
-
-            element = $compile('<' + srcsetElement + ' ng-prop-srcset="\'java\' + testUrl"></' + srcsetElement + '>')(
-              $rootScope
-            );
-            $rootScope.testUrl = 'script:yay, javascript:nay';
-            $rootScope.$apply();
-            expect(element.prop('srcset')).toEqual('someSanitizedUrl ,someSanitizedUrl');
-          });
-        });
-
-        it('should sanitize all uris in srcset', inject(function ($rootScope, $compile) {
-          var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')(
+          element = $compile('<' + srcsetElement + ' ng-prop-srcset="\'java\' + testUrl"></' + srcsetElement + '>')(
             $rootScope
           );
-          var testSet = {
-            'http://example.com/image.png': 'http://example.com/image.png',
-            ' http://example.com/image.png': 'http://example.com/image.png',
-            'http://example.com/image.png ': 'http://example.com/image.png',
-            'http://example.com/image.png 128w': 'http://example.com/image.png 128w',
-            'http://example.com/image.png 2x': 'http://example.com/image.png 2x',
-            'http://example.com/image.png 1.5x': 'http://example.com/image.png 1.5x',
-            'http://example.com/image1.png 1x,http://example.com/image2.png 2x':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 1x ,http://example.com/image2.png 2x':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 1x, http://example.com/image2.png 2x':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 1x , http://example.com/image2.png 2x':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
-            'http://example.com/image1.png 48w,http://example.com/image2.png 64w':
-              'http://example.com/image1.png 48w,http://example.com/image2.png 64w',
-            //Test regex to make sure doesn't mistake parts of url for width descriptors
-            'http://example.com/image1.png?w=48w,http://example.com/image2.png 64w':
-              'http://example.com/image1.png?w=48w,http://example.com/image2.png 64w',
-            'http://example.com/image1.png 1x,http://example.com/image2.png 64w':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 64w',
-            'http://example.com/image1.png,http://example.com/image2.png':
-              'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png ,http://example.com/image2.png':
-              'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png, http://example.com/image2.png':
-              'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png , http://example.com/image2.png':
-              'http://example.com/image1.png ,http://example.com/image2.png',
-            'http://example.com/image1.png 1x, http://example.com/image2.png 2x, http://example.com/image3.png 3x':
-              'http://example.com/image1.png 1x,http://example.com/image2.png 2x,http://example.com/image3.png 3x',
-            'javascript:doEvilStuff() 2x': 'unsafe:javascript:doEvilStuff() 2x',
-            'http://example.com/image1.png 1x,javascript:doEvilStuff() 2x':
-              'http://example.com/image1.png 1x,unsafe:javascript:doEvilStuff() 2x',
-            'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x':
-              'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x',
-            //Test regex to make sure doesn't mistake parts of url for pixel density descriptors
-            'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x':
-              'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x'
-          };
-
-          forEach(testSet, function (ref, url) {
-            $rootScope.testUrl = url;
-            $rootScope.$digest();
-            expect(element.prop('srcset')).toEqual(ref);
-          });
-        }));
+          $rootScope.testUrl = 'script:yay, javascript:nay';
+          $rootScope.$apply();
+          expect(element.prop('srcset')).toEqual('someSanitizedUrl ,someSanitizedUrl');
+        });
       });
-    }
+
+      it('should sanitize all uris in srcset', inject(function ($rootScope, $compile) {
+        var element = $compile('<' + srcsetElement + ' ng-prop-srcset="testUrl"></' + srcsetElement + '>')($rootScope);
+        var testSet = {
+          'http://example.com/image.png': 'http://example.com/image.png',
+          ' http://example.com/image.png': 'http://example.com/image.png',
+          'http://example.com/image.png ': 'http://example.com/image.png',
+          'http://example.com/image.png 128w': 'http://example.com/image.png 128w',
+          'http://example.com/image.png 2x': 'http://example.com/image.png 2x',
+          'http://example.com/image.png 1.5x': 'http://example.com/image.png 1.5x',
+          'http://example.com/image1.png 1x,http://example.com/image2.png 2x':
+            'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
+          'http://example.com/image1.png 1x ,http://example.com/image2.png 2x':
+            'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
+          'http://example.com/image1.png 1x, http://example.com/image2.png 2x':
+            'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
+          'http://example.com/image1.png 1x , http://example.com/image2.png 2x':
+            'http://example.com/image1.png 1x,http://example.com/image2.png 2x',
+          'http://example.com/image1.png 48w,http://example.com/image2.png 64w':
+            'http://example.com/image1.png 48w,http://example.com/image2.png 64w',
+          //Test regex to make sure doesn't mistake parts of url for width descriptors
+          'http://example.com/image1.png?w=48w,http://example.com/image2.png 64w':
+            'http://example.com/image1.png?w=48w,http://example.com/image2.png 64w',
+          'http://example.com/image1.png 1x,http://example.com/image2.png 64w':
+            'http://example.com/image1.png 1x,http://example.com/image2.png 64w',
+          'http://example.com/image1.png,http://example.com/image2.png':
+            'http://example.com/image1.png ,http://example.com/image2.png',
+          'http://example.com/image1.png ,http://example.com/image2.png':
+            'http://example.com/image1.png ,http://example.com/image2.png',
+          'http://example.com/image1.png, http://example.com/image2.png':
+            'http://example.com/image1.png ,http://example.com/image2.png',
+          'http://example.com/image1.png , http://example.com/image2.png':
+            'http://example.com/image1.png ,http://example.com/image2.png',
+          'http://example.com/image1.png 1x, http://example.com/image2.png 2x, http://example.com/image3.png 3x':
+            'http://example.com/image1.png 1x,http://example.com/image2.png 2x,http://example.com/image3.png 3x',
+          'javascript:doEvilStuff() 2x': 'unsafe:javascript:doEvilStuff() 2x',
+          'http://example.com/image1.png 1x,javascript:doEvilStuff() 2x':
+            'http://example.com/image1.png 1x,unsafe:javascript:doEvilStuff() 2x',
+          'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x':
+            'http://example.com/image1.jpg?x=a,b 1x,http://example.com/ima,ge2.jpg 2x',
+          //Test regex to make sure doesn't mistake parts of url for pixel density descriptors
+          'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x':
+            'http://example.com/image1.jpg?x=a2x,b 1x,http://example.com/ima,ge2.jpg 2x'
+        };
+
+        forEach(testSet, function (ref, url) {
+          $rootScope.testUrl = url;
+          $rootScope.$digest();
+          expect(element.prop('srcset')).toEqual(ref);
+        });
+      }));
+    });
   });
 
   describe('a[href] sanitization', function () {
@@ -937,17 +912,6 @@ describe('ngProp*', function () {
   });
 
   describe('*[style]', function () {
-    // Support: IE9
-    // Some browsers throw when assignging to HTMLElement.style
-    function canAssignStyleProp() {
-      try {
-        window.document.createElement('div').style = 'margin-left: 10px';
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
     it('should NOT set style for untrusted values', inject(function ($rootScope, $compile) {
       var element = $compile('<div ng-prop-style="style"></div>')($rootScope);
       $rootScope.style = 'margin-left: 10px';
@@ -964,21 +928,11 @@ describe('ngProp*', function () {
       }).toThrowMinErr('$sce', 'unsafe', 'Attempting to use an unsafe value in a safe context.');
     }));
 
-    if (canAssignStyleProp()) {
-      it('should set style for trusted values', inject(function ($rootScope, $compile, $sce) {
-        var element = $compile('<div ng-prop-style="style"></div>')($rootScope);
-        $rootScope.style = $sce.trustAsCss('margin-left: 10px');
-        $rootScope.$digest();
-
-        // Support: IE
-        // IE allows assignments but does not register the styles
-        // Sometimes the value is '0px', sometimes ''
-        if (msie) {
-          expect(parseInt(element.css('margin-left'), 10) || 0).toBe(0);
-        } else {
-          expect(element.css('margin-left')).toEqual('10px');
-        }
-      }));
-    }
+    it('should set style for trusted values', inject(function ($rootScope, $compile, $sce) {
+      var element = $compile('<div ng-prop-style="style"></div>')($rootScope);
+      $rootScope.style = $sce.trustAsCss('margin-left: 10px');
+      $rootScope.$digest();
+      expect(element.css('margin-left')).toEqual('10px');
+    }));
   });
 });

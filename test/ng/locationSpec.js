@@ -39,15 +39,10 @@ describe('$location', function () {
     var urlParsingNodePlaceholder;
 
     beforeEach(function () {
-      // Support: non-Windows browsers
-      // These tests expect a Windows environment which we can only guarantee
-      // on IE & Edge.
-      if (msie || /\bEdge\/[\d.]+\b/.test(window.navigator.userAgent)) return;
-
       urlParsingNodePlaceholder = urlParsingNode;
 
       //temporarily overriding the DOM element
-      //with output from IE, if not in IE
+      //with the output of a browser on Windows
       urlParsingNode = {
         hash: '#/C:/',
         host: '',
@@ -62,8 +57,6 @@ describe('$location', function () {
     });
 
     afterEach(function () {
-      // Support: non-Windows browsers
-      if (msie || /\bEdge\/[\d.]+\b/.test(window.navigator.userAgent)) return;
       //reset urlParsingNode
       urlParsingNode = urlParsingNodePlaceholder;
     });
@@ -2029,7 +2022,6 @@ describe('$location', function () {
         };
       });
       inject(function ($location) {
-        // make IE happy
         jqLite(window.document.body).html('<a href="http://server/test.html">link</a>');
 
         var event = {
@@ -2058,7 +2050,6 @@ describe('$location', function () {
         };
       });
       inject(function ($rootScope, $compile, $browser, $rootElement, $document, $location) {
-        // make IE happy
         jqLite(window.document.body).html('<a href="http://server/index.html#test">link</a>');
 
         var event = {

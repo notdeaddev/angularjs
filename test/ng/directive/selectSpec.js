@@ -100,8 +100,7 @@ describe('select', function () {
             forEach(actual.find('option'), function (option) {
               optionGroup = option.parentNode.label || '';
               actualValues[optionGroup] = actualValues[optionGroup] || [];
-              // IE9 doesn't populate the label property from the text property like other browsers
-              optionValue = option.label || option.text;
+              optionValue = option.label;
               actualValues[optionGroup].push(option.selected ? [optionValue] : optionValue);
             });
 
