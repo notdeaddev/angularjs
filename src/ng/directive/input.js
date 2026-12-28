@@ -1081,7 +1081,7 @@ var inputType = {
    *
    * The model for the range input must always be a `Number`.
    *
-   * IE9 and other browsers that do not support the `range` type fall back
+   * Browsers that do not support the `range` type fall back
    * to a text input without any default values for `min`, `max` and `step`. Model binding,
    * validation and number parsing are nevertheless supported.
    *
@@ -1279,11 +1279,9 @@ function baseInputType(scope, element, attr, ctrl, $sniffer, $browser) {
       composing = true;
     });
 
-    // Support: IE9+
     element.on('compositionupdate', function (ev) {
-      // End composition when ev.data is empty string on 'compositionupdate' event.
-      // When the input de-focusses (e.g. by clicking away), IE triggers 'compositionupdate'
-      // instead of 'compositionend'.
+      // End composition when ev.data is empty string on 'compositionupdate' event, e.g. when the
+      // composed text is deleted.
       if (isUndefined(ev.data) || ev.data === '') {
         composing = false;
       }
@@ -1321,43 +1319,9 @@ function baseInputType(scope, element, attr, ctrl, $sniffer, $browser) {
     }
   };
 
-  // if the browser does support "input" event, we are fine - except on IE9 which doesn't fire the
-  // input event on backspace, delete or cut
-  if ($sniffer.hasEvent('input')) {
-    element.on('input', listener);
-  } else {
-    var deferListener = function (ev, input, origValue) {
-      if (!timeout) {
-        timeout = $browser.defer(function () {
-          timeout = null;
-          if (!input || input.value !== origValue) {
-            listener(ev);
-          }
-        });
-      }
-    };
+  element.on('input', listener);
 
-    element.on(
-      'keydown',
-      /** @this */ function (event) {
-        var key = event.keyCode;
-
-        // ignore
-        //    command            modifiers                   arrows
-        if (key === 91 || (15 < key && key < 19) || (37 <= key && key <= 40)) return;
-
-        deferListener(event, this, this.value);
-      }
-    );
-
-    // if user modifies input value using context menu in IE, we need "paste", "cut" and "drop" events to catch it
-    if ($sniffer.hasEvent('paste')) {
-      element.on('paste cut drop', deferListener);
-    }
-  }
-
-  // if user paste into input using mouse on older browser
-  // or form autocomplete on newer browser, we need "change" event to catch it
+  // form autocomplete may only trigger a "change" event
   element.on('change', listener);
 
   // Some native input types (date-family) have the ability to change validity without
@@ -1874,13 +1838,8 @@ function rangeInputType(scope, element, attr, ctrl, $sniffer, $browser) {
     }
 
     if (supportsRange) {
-      var elVal = element.val();
-      // IE11 doesn't set the el val correctly if the minVal is greater than the element value
-      if (minVal > elVal) {
-        elVal = minVal;
-        element.val(elVal);
-      }
-      ctrl.$setViewValue(elVal);
+      // The browser has already adjusted the value
+      ctrl.$setViewValue(element.val());
     } else {
       // TODO(matsko): implement validateLater to reduce number of validations
       ctrl.$validate();
@@ -1895,14 +1854,8 @@ function rangeInputType(scope, element, attr, ctrl, $sniffer, $browser) {
     }
 
     if (supportsRange) {
-      var elVal = element.val();
-      // IE11 doesn't set the el val correctly if the maxVal is less than the element value
-      if (maxVal < elVal) {
-        element.val(maxVal);
-        // IE11 and Chrome don't set the value to the minVal when max < min
-        elVal = maxVal < minVal ? minVal : maxVal;
-      }
-      ctrl.$setViewValue(elVal);
+      // The browser has already adjusted the value
+      ctrl.$setViewValue(element.val());
     } else {
       // TODO(matsko): implement validateLater to reduce number of validations
       ctrl.$validate();
@@ -2057,19 +2010,6 @@ function checkboxInputType(scope, element, attr, ctrl, $sniffer, $browser, $filt
  *    interaction with the input element.
  * @param {boolean=} [ngTrim=true] If set to false AngularJS will not automatically trim the input.
  *
- * @knownIssue
- *
- * When specifying the `placeholder` attribute of `<textarea>`, Internet Explorer will temporarily
- * insert the placeholder value as the textarea's content. If the placeholder value contains
- * interpolation (`{{ ... }}`), an error will be logged in the console when AngularJS tries to update
- * the value of the by-then-removed text node. This doesn't affect the functionality of the
- * textarea, but can be undesirable.
- *
- * You can work around this Internet Explorer issue by using `ng-attr-placeholder` instead of
- * `placeholder` on textareas, whenever you need interpolation in the placeholder value. You can
- * find more details on `ngAttr` in the
- * [Interpolation](guide/interpolation#-ngattr-for-binding-to-arbitrary-attributes) section of the
- * Developer Guide.
  */
 
 /**
@@ -2268,7 +2208,7 @@ var hiddenInputBrowserCacheDirective = function () {
             node.parentNode.insertBefore(node, node.nextSibling);
           }
 
-          // Support: FF, IE
+          // Support: FF
           // Avoiding direct assignment to .value prevents autofillling
           if (Object.defineProperty) {
             Object.defineProperty(node, 'value', valueProperty);
@@ -2350,10 +2290,7 @@ var ngValueDirective = function () {
    *  makes it possible to use ngValue as a sort of one-way bind.
    */
   function updateElementValue(element, attr, value) {
-    // Support: IE9 only
-    // In IE9 values are converted to string (e.g. `input.value = null` results in `input.value === 'null'`).
-    var propValue = isDefined(value) ? value : msie === 9 ? '' : null;
-    element.prop('value', propValue);
+    element.prop('value', isDefined(value) ? value : null);
     attr.$set('value', value);
   }
 

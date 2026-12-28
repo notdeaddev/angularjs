@@ -105,20 +105,6 @@ describe('$httpBackend', function () {
     expect(callback).toHaveBeenCalledOnce();
   });
 
-  it("should normalize IE's 1223 status code into 204", function () {
-    callback.and.callFake(function (status) {
-      expect(status).toBe(204);
-    });
-
-    $backend('GET', 'URL', null, callback);
-    xhr = MockXhr.$$lastInstance;
-
-    xhr.status = 1223;
-    xhr.onload();
-
-    expect(callback).toHaveBeenCalledOnce();
-  });
-
   it('should set only the requested headers', function () {
     $backend('POST', 'URL', null, noop, { 'X-header1': 'value1', 'X-header2': 'value2' });
     xhr = MockXhr.$$lastInstance;
@@ -391,25 +377,6 @@ describe('$httpBackend', function () {
 
       expect(callback).toHaveBeenCalledOnce();
     });
-
-    it('should read responseText if response was not defined', function () {
-      //  old browsers like IE9, don't support responseType, so they always respond with responseText
-
-      $backend('GET', '/whatever', null, callback, {}, null, null, 'blob');
-
-      var xhrInstance = MockXhr.$$lastInstance;
-      var responseText = '{"some": "object"}';
-      expect(xhrInstance.responseType).toBe('blob');
-
-      callback.and.callFake(function (status, response) {
-        expect(response).toBe(responseText);
-      });
-
-      xhrInstance.responseText = responseText;
-      xhrInstance.onload();
-
-      expect(callback).toHaveBeenCalledOnce();
-    });
   });
 
   describe('JSONP', function () {
@@ -488,7 +455,7 @@ describe('$httpBackend', function () {
     function respond(status, content) {
       xhr = MockXhr.$$lastInstance;
       xhr.status = status;
-      xhr.responseText = content;
+      xhr.response = content;
       xhr.onload();
     }
 

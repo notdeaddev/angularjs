@@ -35,7 +35,7 @@ describe('$anchorScroll', function () {
             '="' +
             match[3] +
             '">' +
-            match[3] + // add some content or else Firefox and IE place the element
+            match[3] + // add some content or else Firefox places the element
             // in weird ways that break yOffset-testing.
             '</' +
             nodeName +

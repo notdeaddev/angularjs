@@ -180,26 +180,6 @@ var wrapMap = {
 wrapMap.tbody = wrapMap.tfoot = wrapMap.colgroup = wrapMap.caption = wrapMap.thead;
 wrapMap.th = wrapMap.td;
 
-// Support: IE <10 only
-// IE 9 requires an option wrapper & it needs to have the whole table structure
-// set up in advance; assigning `"<td></td>"` to `tr.innerHTML` doesn't work, etc.
-var wrapMapIE9 = {
-  option: [1, '<select multiple="multiple">', '</select>'],
-  _default: [0, '', '']
-};
-
-for (var key in wrapMap) {
-  var wrapMapValueClosing = wrapMap[key];
-  var wrapMapValue = wrapMapValueClosing.slice().reverse();
-  wrapMapIE9[key] = [
-    wrapMapValue.length,
-    '<' + wrapMapValue.join('><') + '>',
-    '</' + wrapMapValueClosing.join('></') + '>'
-  ];
-}
-
-wrapMapIE9.optgroup = wrapMapIE9.option;
-
 function jqLiteIsTextNode(html) {
   return !HTML_REGEXP.test(html);
 }
@@ -234,27 +214,16 @@ function jqLiteBuildFragment(html, context) {
     tmp = fragment.appendChild(context.createElement('div'));
     tag = (TAG_NAME_REGEXP.exec(html) || ['', ''])[1].toLowerCase();
 
-    if (msie < 10) {
-      wrap = wrapMapIE9[tag] || wrapMapIE9._default;
-      tmp.innerHTML = wrap[1] + html + wrap[2];
+    wrap = wrapMap[tag] || [];
 
-      // Descend through wrappers to the right content
-      i = wrap[0];
-      while (i--) {
-        tmp = tmp.firstChild;
-      }
-    } else {
-      wrap = wrapMap[tag] || [];
-
-      // Create wrappers & descend into them
-      i = wrap.length;
-      while (--i > -1) {
-        tmp.appendChild(window.document.createElement(wrap[i]));
-        tmp = tmp.firstChild;
-      }
-
-      tmp.innerHTML = html;
+    // Create wrappers & descend into them
+    i = wrap.length;
+    while (--i > -1) {
+      tmp.appendChild(window.document.createElement(wrap[i]));
+      tmp = tmp.firstChild;
     }
+
+    tmp.innerHTML = html;
 
     nodes = concat(nodes, tmp.childNodes);
 
@@ -297,13 +266,7 @@ function jqLiteWrapNode(node, wrapper) {
   wrapper.appendChild(node);
 }
 
-// IE9-11 has no method "contains" in SVG element and in Node.prototype. Bug #10259.
-var jqLiteContains =
-  window.Node.prototype.contains ||
-  /** @this */ function (arg) {
-    // eslint-disable-next-line no-bitwise
-    return !!(this.compareDocumentPosition(arg) & 16);
-  };
+var jqLiteContains = window.Node.prototype.contains;
 
 /////////////////////////////////////////////
 function JQLite(element) {
@@ -366,7 +329,7 @@ function removeIfEmptyData(element) {
 
   if ((!data || isEmptyObject(data)) && (!events || isEmptyObject(events))) {
     delete jqCache[expandoId];
-    element.ng339 = undefined; // don't delete DOM expandos. IE and Chrome don't like it
+    element.ng339 = undefined; // don't delete DOM expandos. Chrome doesn't like it
   }
 }
 
@@ -597,7 +560,6 @@ function jqLiteReady(fn) {
   } else {
     // We can not use jqLite since we are not done loading and jQuery could be loaded later.
 
-    // Works for modern browsers and IE9
     window.document.addEventListener('DOMContentLoaded', trigger);
 
     // Fallback to window.onload for others

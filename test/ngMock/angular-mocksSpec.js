@@ -1359,22 +1359,6 @@ describe('ngMock', function () {
       }));
 
       describe('error stack trace when called outside of spec context', function () {
-        // - Chrome, Firefox, Edge give us the stack trace as soon as an Error is created
-        // - IE10+, PhantomJS give us the stack trace only once the error is thrown
-        // - IE9 does not provide stack traces
-        var stackTraceSupported = (function () {
-          var error = new Error();
-          if (!error.stack) {
-            try {
-              throw error;
-            } catch (e) {
-              /* empty */
-            }
-          }
-
-          return !!error.stack;
-        })();
-
         function testCaller() {
           return inject(function injectableError() {
             throw new Error();
@@ -1382,27 +1366,13 @@ describe('ngMock', function () {
         }
         var throwErrorFromInjectCallback = testCaller();
 
-        if (stackTraceSupported) {
-          describe('on browsers supporting stack traces', function () {
-            it('should update thrown Error stack trace with inject call location', function () {
-              try {
-                throwErrorFromInjectCallback();
-              } catch (e) {
-                expect(e.stack).toMatch('injectableError');
-              }
-            });
-          });
-        } else {
-          describe('on browsers not supporting stack traces', function () {
-            it('should not add stack trace information to thrown Error', function () {
-              try {
-                throwErrorFromInjectCallback();
-              } catch (e) {
-                expect(e.stack).toBeUndefined();
-              }
-            });
-          });
-        }
+        it('should update thrown Error stack trace with inject call location', function () {
+          try {
+            throwErrorFromInjectCallback();
+          } catch (e) {
+            expect(e.stack).toMatch('injectableError');
+          }
+        });
       });
 
       describe('ErrorAddingDeclarationLocationStack', function () {
@@ -3164,8 +3134,6 @@ describe('ngMockE2E', function () {
         $animate,
         $rootScope
       ) {
-        if (!browserSupportsCssAnimations()) return;
-
         ss.addRule('.leave-me.ng-leave', 'transition:1s linear all;');
 
         var i,
@@ -3230,8 +3198,6 @@ describe('ngMockE2E', function () {
 
     describe('$animate.closeAndFlush()', function () {
       it('should close the currently running $animateCss animations', inject(function ($animateCss, $animate) {
-        if (!browserSupportsCssAnimations()) return;
-
         var spy = jasmine.createSpy();
         var runner = $animateCss(element, {
           duration: 1,
@@ -3268,8 +3234,6 @@ describe('ngMockE2E', function () {
         $$animation,
         $rootElement
       ) {
-        if (!browserSupportsCssAnimations()) return;
-
         var element = angular.element('<div></div>');
         $rootElement.append(element);
 

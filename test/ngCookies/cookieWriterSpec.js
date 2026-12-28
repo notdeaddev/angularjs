@@ -117,7 +117,7 @@ describe('$$cookieWriter', function () {
 
     it('should default path in cookie to "" (empty string)', function () {
       $$cookieWriter('cookie', 'bender');
-      // This only fails in Safari and IE when cookiePath returns undefined
+      // This only fails in Safari when cookiePath returns undefined
       // Where it now succeeds since baseHref return '' instead of undefined
       expect(document.cookie).toEqual('cookie=bender');
     });

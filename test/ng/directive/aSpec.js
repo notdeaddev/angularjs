@@ -61,7 +61,7 @@ describe('a', function () {
     expect(window.document.location.href).toEqual(orgLocation);
   });
 
-  it('should prevent IE for changing text content when setting attribute', function () {
+  it('should not change the text content when setting the attribute', function () {
     // see issue #1949
     element = jqLite('<a href="">hello@you</a>');
     $compile(element);

@@ -11,19 +11,7 @@ describe('support test results', function () {
     userAgent = userAgent.replace(/iPhone OS 10(?:_\d+)+/, 'iPhone OS 8_1');
   }
 
-  if (/edge\//i.test(userAgent)) {
-    expected = {
-      classes: true,
-      fatArrows: true,
-      shorthandMethods: true
-    };
-  } else if (/msie|trident/i.test(userAgent)) {
-    expected = {
-      classes: false,
-      fatArrows: false,
-      shorthandMethods: false
-    };
-  } else if (/iphone os [78]_/i.test(userAgent)) {
+  if (/iphone os [78]_/i.test(userAgent)) {
     expected = {
       classes: false,
       fatArrows: false,

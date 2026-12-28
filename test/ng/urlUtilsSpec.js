@@ -22,15 +22,11 @@ describe('urlUtils', function () {
     });
 
     it('should return pathname as / if empty path provided', function () {
-      // IE (all versions) counts / as empty, necessary to use / so that pathname is not context.html
       var parsed = urlResolve('/');
       expect(parsed.pathname).toBe('/');
     });
 
     it('should return an IPv6 hostname wrapped in brackets', function () {
-      // Support: IE 9-11 only, Edge 16-17 only (fixed in 18 Preview)
-      // IE/Edge don't wrap IPv6 addresses' hostnames in square brackets
-      // when parsed out of an anchor element.
       var parsed = urlResolve('http://[::1]/');
       expect(parsed.hostname).toBe('[::1]');
     });

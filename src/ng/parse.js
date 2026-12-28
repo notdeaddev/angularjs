@@ -145,7 +145,6 @@ Lexer.prototype = {
   },
 
   isWhitespace: function (ch) {
-    // IE treats non-breaking space as \u00A0
     return ch === ' ' || ch === '\r' || ch === '\t' || ch === '\n' || ch === '\v' || ch === '\u00A0';
   },
 

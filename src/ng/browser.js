@@ -68,7 +68,7 @@ function Browser(window, document, $log, $sniffer, $$taskTrackerFactory) {
           try {
             return history.state;
           } catch (e) {
-            // MSIE can reportedly throw when there is no state (UNCONFIRMED).
+            // `history.state` throws if the document is not active, e.g. in an iframe that has been removed.
           }
         };
 
@@ -115,7 +115,7 @@ function Browser(window, document, $log, $sniffer, $$taskTrackerFactory) {
       url = urlResolve(url).href;
 
       // Don't change anything if previous and current URLs and states match. This also prevents
-      // IE<10 from getting into redirect loop when in LocationHashbangInHtml5Url mode.
+      // a redirect loop when in LocationHashbangInHtml5Url mode.
       // See https://github.com/angular/angular.js/commit/ffb2701
       if (lastBrowserUrl === url && (!$sniffer.history || sameState)) {
         return self;
@@ -123,10 +123,8 @@ function Browser(window, document, $log, $sniffer, $$taskTrackerFactory) {
       var sameBase = lastBrowserUrl && stripHash(lastBrowserUrl) === stripHash(url);
       lastBrowserUrl = url;
       lastHistoryState = state;
-      // Don't use history API if only the hash changed
-      // due to a bug in IE10/IE11 which leads
-      // to not firing a `hashchange` nor `popstate` event
-      // in some cases (see #9143).
+      // Don't use the history API if only the hash changed, because it does not fire `hashchange`.
+      // See https://github.com/angular/angular.js/issues/9143
       if ($sniffer.history && (!sameBase || !sameState)) {
         history[replace ? 'replaceState' : 'pushState'](state, '', url);
         cacheState();

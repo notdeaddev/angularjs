@@ -62,17 +62,6 @@ describe('ngHref', function () {
     expect(element.attr('href')).toBe('unsafe:javascript:alert(1);');
   }));
 
-  // Support: IE 9-11 only, Edge 12-17
-  if (msie || /\bEdge\/1[2-7]\.[\d.]+\b/.test(window.navigator.userAgent)) {
-    // IE/Edge fail when setting a href to a URL containing a % that isn't a valid escape sequence
-    // See https://github.com/angular/angular.js/issues/13388
-    it('should throw error if ng-href contains a non-escaped percent symbol', inject(function ($rootScope, $compile) {
-      expect(function () {
-        element = $compile('<a ng-href="http://www.google.com/{{\'a%link\'}}">')($rootScope);
-      }).toThrow();
-    }));
-  }
-
   it('should bind numbers', inject(function ($rootScope, $compile) {
     element = $compile('<a ng-href="{{1234}}"></a>')($rootScope);
     $rootScope.$digest();

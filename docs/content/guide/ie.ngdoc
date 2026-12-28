@@ -23,9 +23,9 @@ we want to fix: please [report it](https://github.com/notdeaddev/angularjs/issue
 **Internet Explorer is not supported.** Microsoft retired Internet Explorer 11 in June 2022, and we do not
 test AngularJS with it.
 
-The source code still contains workaround code for Internet Explorer 9 to 11, inherited from AngularJS 1.8.
-It may still work, but it is untested, it can be removed in any release, and issues that are specific to
-Internet Explorer will not be fixed. The same goes for the legacy, non-Chromium, version of Edge.
+The versions after 1.10.0 no longer contain the workarounds for Internet Explorer 9 to 11, including those that protected
+against its security issues. **Do not use these versions with Internet Explorer.** The same goes for the legacy,
+non-Chromium, version of Edge.
 
 If you must support Internet Explorer, you are on your own with AngularJS 1.8.3 or older, which does not
 receive security fixes.

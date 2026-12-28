@@ -3,7 +3,6 @@
 /* We need to tell ESLint what variables are being exported */
 /* exported
   angular,
-  msie,
   jqLite,
   jQuery,
   slice,
@@ -148,8 +147,7 @@ var uppercase = function (string) {
   return isString(string) ? string.toUpperCase() : string;
 };
 
-var msie, // holds major version number for IE, or NaN if UA is not IE.
-  jqLite, // delay binding since jQuery could be loaded after us.
+var jqLite, // delay binding since jQuery could be loaded after us.
   jQuery, // delay binding
   slice = [].slice,
   splice = [].splice,
@@ -161,13 +159,6 @@ var msie, // holds major version number for IE, or NaN if UA is not IE.
   angular = window.angular || (window.angular = {}),
   angularModule,
   uid = 0;
-
-// Support: IE 9-11 only
-/**
- * documentMode is an IE-only property
- * http://msdn.microsoft.com/en-us/library/ie/cc196988(v=vs.85).aspx
- */
-msie = window.document.documentMode;
 
 /**
  * @private
@@ -977,15 +968,6 @@ function copy(source, destination, maxDepth) {
         return new source.constructor(copyElement(source.buffer), source.byteOffset, source.length);
 
       case '[object ArrayBuffer]':
-        // Support: IE10
-        if (!source.slice) {
-          // If we're in this case we know the environment supports ArrayBuffer
-
-          var copied = new ArrayBuffer(source.byteLength);
-          new Uint8Array(copied).set(new Uint8Array(source));
-
-          return copied;
-        }
         return source.slice(0);
 
       case '[object Boolean]':
@@ -1244,7 +1226,6 @@ function bind(self, fn) {
           return arguments.length ? fn.apply(self, arguments) : fn.call(self);
         };
   } else {
-    // In IE, native methods are not functions so they cannot be bound (note: they don't need to be).
     return fn;
   }
 }
@@ -1325,11 +1306,7 @@ function fromJson(json) {
   return isString(json) ? JSON.parse(json) : json;
 }
 
-var ALL_COLONS = /:/g;
 function timezoneToOffset(timezone, fallback) {
-  // Support: IE 9-11 only, Edge 13-15+
-  // IE/Edge do not "understand" colon (`:`) in timezone
-  timezone = timezone.replace(ALL_COLONS, '');
   var requestedTimezoneOffset = Date.parse('Jan 01, 1970 00:00:00 ' + timezone) / 60000;
   return isNumberNaN(requestedTimezoneOffset) ? fallback : requestedTimezoneOffset;
 }
@@ -1482,8 +1459,7 @@ function allowAutoBootstrap(document) {
   var script = document.currentScript;
 
   if (!script) {
-    // Support: IE 9-11 only
-    // IE does not have `document.currentScript`
+    // `document.currentScript` is `null` if AngularJS is imported by a module or not run directly by a script
     return true;
   }
 

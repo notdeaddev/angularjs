@@ -139,7 +139,6 @@ describe('HTML', function () {
     // Large is non-trivial to quantify, but handling ~100,000 should be sufficient for most purposes.
     var largeNumber = 17; // 2^17 = 131,072
     var result = '<div>b</div>';
-    // Ideally we would use repeat, but that isn't supported in IE.
     for (var i = 0; i < largeNumber; i++) {
       result += result;
     }
@@ -305,20 +304,17 @@ describe('HTML', function () {
       });
     });
 
-    if (!/Edge\/\d{2,}/.test(window.navigator.userAgent)) {
-      // Skip test on Edge due to a browser bug.
-      it('should throw on a form with an input named "nextSibling"', function () {
-        inject(function ($sanitize) {
-          expect(function () {
-            $sanitize('<form><input name="nextSibling" /></form>');
-          }).toThrowMinErr('$sanitize', 'elclob');
+    it('should throw on a form with an input named "nextSibling"', function () {
+      inject(function ($sanitize) {
+        expect(function () {
+          $sanitize('<form><input name="nextSibling" /></form>');
+        }).toThrowMinErr('$sanitize', 'elclob');
 
-          expect(function () {
-            $sanitize('<form><div><div><input name="nextSibling" /></div></div></form>');
-          }).toThrowMinErr('$sanitize', 'elclob');
-        });
+        expect(function () {
+          $sanitize('<form><div><div><input name="nextSibling" /></div></div></form>');
+        }).toThrowMinErr('$sanitize', 'elclob');
       });
-    }
+    });
   });
 
   // See https://github.com/cure53/DOMPurify/blob/a992d3a75031cb8bb032e5ea8399ba972bdf9a65/src/purify.js#L439-L449
@@ -521,7 +517,7 @@ describe('HTML', function () {
       expect(html).toEqual('a&lt;div&gt;&amp;&lt;/div&gt;c');
     });
 
-    it('should escape IE script', function () {
+    it('should not escape curly braces', function () {
       writer.chars('&<>{}');
       expect(html).toEqual('&amp;&lt;&gt;{}');
     });
