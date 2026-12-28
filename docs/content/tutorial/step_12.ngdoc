@@ -75,44 +75,7 @@ thumbnail image.
 
 ## Testing
 
-To verify this new feature, we added two E2E tests. One verifies that `mainImageUrl` is set to the
-first phone image URL by default. The second test clicks on several thumbnail images and verifies
-that the main image URL changes accordingly.
-
-<br />
-**`e2e-tests/scenarios.js`:**
-
-```js
-  ...
-
-  describe('View: Phone detail', function() {
-
-    ...
-
-    it('should display the first phone image as the main phone image', function() {
-      var mainImage = element(by.css('img.phone'));
-
-      expect(mainImage.getAttribute('src')).toMatch(/img\/phones\/nexus-s.0.jpg/);
-    });
-
-    it('should swap the main image when clicking on a thumbnail image', function() {
-      var mainImage = element(by.css('img.phone'));
-      var thumbnails = element.all(by.css('.phone-thumbs img'));
-
-      thumbnails.get(2).click();
-      expect(mainImage.getAttribute('src')).toMatch(/img\/phones\/nexus-s.2.jpg/);
-
-      thumbnails.get(0).click();
-      expect(mainImage.getAttribute('src')).toMatch(/img\/phones\/nexus-s.0.jpg/);
-    });
-
-  });
-
-  ...
-```
-
-
-We also have to refactor one of our unit tests, because of the addition of the `mainImageUrl` model
+We have to refactor one of our unit tests, because of the addition of the `mainImageUrl` model
 property to the controller. As previously, we will use a mocked response.
 
 <br />

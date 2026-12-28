@@ -126,8 +126,7 @@ the model.
 
 ## Testing
 
-The changes we made should be verified with both a unit test and an E2E test. Let's look at the unit
-test first.
+The changes we made to the controller should be verified with a unit test.
 
 <br />
 **`app/phone-list/phone-list.component.spec.js`:**
@@ -170,49 +169,6 @@ You should now see the following output in the Karma tab:
 Chrome 49.0: Executed 2 of 2 SUCCESS (0.136 secs / 0.08 secs)
 ```
 
-Let's turn our attention to the E2E tests.
-
-<br />
-**`e2e-tests/scenarios.js`:**
-
-```js
-  describe('PhoneCat Application', function() {
-
-    describe('phoneList', function() {
-
-      ...
-
-      it('should be possible to control phone order via the drop-down menu', function() {
-        var queryField = element(by.model('$ctrl.query'));
-        var orderSelect = element(by.model('$ctrl.orderProp'));
-        var nameOption = orderSelect.element(by.css('option[value="name"]'));
-        var phoneNameColumn = element.all(by.repeater('phone in $ctrl.phones').column('phone.name'));
-
-        function getNames() {
-          return phoneNameColumn.map(function(elem) {
-            return elem.getText();
-          });
-        }
-
-        queryField.sendKeys('tablet');   // Let's narrow the dataset to make the assertions shorter
-
-        expect(getNames()).toEqual([
-          'Motorola XOOM\u2122 with Wi-Fi',
-          'MOTOROLA XOOM\u2122'
-        ]);
-
-        nameOption.click();
-
-        expect(getNames()).toEqual([
-          'MOTOROLA XOOM\u2122',
-          'Motorola XOOM\u2122 with Wi-Fi'
-        ]);
-      });
-
-      ...
-```
-
-The E2E test verifies that the ordering mechanism of the select box is working correctly.
 
 ## Experiments
 
