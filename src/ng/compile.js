@@ -2070,8 +2070,11 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       $$trustedTypes
     ) {
       var SIMPLE_ATTR_NAME = /^\w/;
-      // jQuery removes these attributes when their value is `false`, in addition to those of `BOOLEAN_ATTR`
-      var JQUERY_BOOLEAN_ATTR = /^(?:async|autofocus|autoplay|controls|defer|hidden|ismap|loop|scoped)$/i;
+      // The boolean attributes according to jQuery 3
+      var JQUERY_BOOLEAN_ATTR =
+        /^(?:checked|selected|async|autofocus|autoplay|controls|defer|disabled|hidden|ismap|loop|multiple|open|readonly|required|scoped)$/i;
+      // jQuery 4 does not know the boolean attributes anymore, and removes any attribute whose value is `false`
+      var emulatesJQuery3Attr = jqLite('<input>').attr('disabled', true)[0].getAttribute('disabled') !== 'disabled';
       var specialAttrHolder = window.document.createElement('div');
 
       var commentDirectivesEnabled = commentDirectivesEnabledConfig;
@@ -2287,7 +2290,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                   var checked = this.$$checkedValue;
                   this.$$element.attr(
                     attrName,
-                    normalizeAttrValue(
+                    getAttrValue(
+                      node,
                       attrName,
                       checked && checked.value === value
                         ? $$trustedTypes.attribute(node, attrName, checked.context, value)
@@ -2352,13 +2356,15 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
         }
       };
 
-      // jQuery 4 writes `disabled="true"` instead of `disabled="disabled"`, and removes any attribute whose value is
-      // `false`, such as `draggable`. Do the same thing with every version of jQuery and with jqLite.
-      function normalizeAttrValue(attrName, value) {
-        var lowercasedName = lowercase(attrName);
+      // The value to give to `attr()`, so that jQuery 4 writes the same attribute as jQuery 3: `disabled="disabled"`
+      // instead of `disabled="true"`, and `draggable="false"` instead of no attribute
+      function getAttrValue(node, attrName, value) {
+        if (!emulatesJQuery3Attr) return value;
 
-        if (BOOLEAN_ATTR[lowercasedName]) return value === false ? false : lowercasedName;
-        return value === false && !JQUERY_BOOLEAN_ATTR.test(attrName) ? 'false' : value;
+        // As in jQuery 3, there are no boolean attributes in SVG and MathML
+        var isBoolean = JQUERY_BOOLEAN_ATTR.test(attrName) && !jqLite.isXMLDoc(node);
+        if (value === false) return isBoolean ? value : 'false';
+        return isBoolean && !/^hidden=until-found$/i.test(attrName + '=' + value) ? attrName : value;
       }
 
       function setSpecialAttr(element, attrName, value) {

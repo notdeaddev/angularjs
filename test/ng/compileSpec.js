@@ -4459,9 +4459,28 @@ describe('$compile', function () {
 
       it('should keep removing the other boolean attributes of jQuery when value is `false`', function () {
         attr.$set('hidden', true);
+        expect(element[0].getAttribute('hidden')).toBe(_jqLiteMode ? 'true' : 'hidden');
+        attr.$set('hidden', 'until-found');
+        expect(element[0].getAttribute('hidden')).toBe(isJQuery2x() ? 'hidden' : 'until-found');
         attr.$set('hidden', false);
         expect(element[0].getAttribute('hidden')).toBe(_jqLiteMode ? 'false' : null);
       });
+
+      it('should keep the values of the attributes of SVG elements with jQuery 3 and 4', inject(function (
+        $compile,
+        $rootScope
+      ) {
+        if (_jqLiteMode || isJQuery2x()) return;
+
+        element = $compile('<svg><g selected="{{value}}" ng-attr-disabled="{{value}}"></g></svg>')($rootScope);
+        $rootScope.$apply('value = false');
+        expect(element.find('g')[0].getAttribute('selected')).toBe('false');
+        expect(element.find('g')[0].getAttribute('disabled')).toBe('false');
+      }));
+
+      function isJQuery2x() {
+        return !_jqLiteMode && parseInt(_jQuery.fn.jquery, 10) === 2;
+      }
 
       it('should call removeAttr for boolean attrs when value is `false`', function () {
         attr.$set('disabled', 'value');
