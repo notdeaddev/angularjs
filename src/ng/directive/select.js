@@ -13,7 +13,7 @@ function setOptionSelectedStatus(optionEl, value) {
    * Note: "selected" is a boolean attr and will be removed when the "value" arg in attr() is false
    * or null
    */
-  optionEl.attr('selected', value);
+  optionEl.attr('selected', value && 'selected');
 }
 
 /**

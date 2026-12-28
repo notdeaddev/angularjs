@@ -15,6 +15,11 @@ describe('jqLite', function () {
     return jQueryVersionParts[0] === '2';
   }
 
+  // jQuery 4 reads and writes boolean attributes like any other attribute.
+  function normalizesBooleanAttrs() {
+    return _jqLiteMode || parseInt(_jQuery.fn.jquery, 10) < 4;
+  }
+
   beforeEach(module(provideLog));
 
   beforeEach(function () {
@@ -777,6 +782,8 @@ describe('jqLite', function () {
     });
 
     it('should read boolean attributes as strings', function () {
+      if (!normalizesBooleanAttrs()) return;
+
       var select = jqLite('<select>');
       expect(select.attr('multiple')).toBeUndefined();
       expect(jqLite('<select multiple>').attr('multiple')).toBe('multiple');
@@ -790,7 +797,7 @@ describe('jqLite', function () {
       expect(select.attr('multiple')).toBeUndefined();
 
       select.attr('multiple', true);
-      expect(select.attr('multiple')).toBe('multiple');
+      expect(select.attr('multiple')).toBe(normalizesBooleanAttrs() ? 'multiple' : 'true');
     });
 
     it('should not take properties into account when getting respective boolean attributes', function () {
@@ -831,6 +838,8 @@ describe('jqLite', function () {
     });
 
     it('should normalize the case of boolean attributes', function () {
+      if (!normalizesBooleanAttrs()) return;
+
       var input = jqLite('<input readonly>');
       expect(input.attr('readonly')).toBe('readonly');
       expect(input.attr('readOnly')).toBe('readonly');
@@ -907,7 +916,7 @@ describe('jqLite', function () {
     it('should not remove the boolean attribute for an empty string as a value', function () {
       var elm = jqLite('<select multiple>');
       elm.attr('multiple', '');
-      expect(elm[0].getAttribute('multiple')).toBe('multiple');
+      expect(elm[0].getAttribute('multiple')).toBe(normalizesBooleanAttrs() ? 'multiple' : '');
     });
 
     it('should not fail on elements without the getAttribute method', function () {

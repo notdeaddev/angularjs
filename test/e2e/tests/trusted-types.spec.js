@@ -1,8 +1,8 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Trusted Types', () => {
-  // jQuery < 4 needs a `default` policy: it writes strings to `innerHTML` as soon as it is loaded
-  test.skip(({ baseURL }) => baseURL.endsWith('/jquery/'), 'jQuery 3 does not support Trusted Types');
+  // jQuery < 4 writes strings to `innerHTML` as soon as it is loaded, and AngularJS gives strings to every jQuery
+  test.skip(({ baseURL }) => /\/jquery(-4)?\/$/.test(baseURL), 'jQuery needs a `default` policy');
 
   test.beforeEach(async ({ page }) => {
     await page.goto('trusted-types/');

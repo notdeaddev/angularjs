@@ -167,8 +167,9 @@ Yes, AngularJS can use [jQuery](https://jquery.com/) if it's present in your app
 application is being bootstrapped. If jQuery is not present in your script path, AngularJS falls back
 to its own implementation of the subset of jQuery that we call {@link angular.element  jQLite}.
 
-AngularJS supports jQuery 2.1 and above, but we recommend the latest jQuery 3.x: versions older than 3.5.0
-have known vulnerabilities.
+AngularJS supports jQuery 2.1 to 4.x, but we recommend the latest jQuery 3.x or 4.x: versions older than 3.5.0
+have known vulnerabilities. See how to
+{@link guide/migration#migrating-to-jquery-4 migrate to jQuery 4}.
 
 
 ### What is testability like in AngularJS?

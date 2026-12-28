@@ -49,14 +49,14 @@ The unit tests use [Jasmine](https://jasmine.github.io/), in headless browsers t
 
 `npm test` runs all these suites, and tells which ones failed:
 
-| Suite                                               | What it tests                                              |
-| --------------------------------------------------- | ---------------------------------------------------------- |
-| `test:jqlite`                                       | The sources, with jqLite                                   |
-| `test:jquery`, `test:jquery-2.2`, `test:jquery-2.1` | The sources, with each supported version of jQuery         |
-| `test:modules`                                      | The modules (`ngRoute`, etc.), with the built `angular.js` |
-| `test:modules-ngAnimate`, `test:modules-ngMock`     | The modules that cannot be loaded together with the others |
-| `test:docs`                                         | The application of the web site                            |
-| `test:node`                                         | `$q` with the Promises/A+ tests, and the i18n scripts      |
+| Suite                                                                | What it tests                                              |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `test:jqlite`                                                        | The sources, with jqLite                                   |
+| `test:jquery-4`, `test:jquery`, `test:jquery-2.2`, `test:jquery-2.1` | The sources, with each supported version of jQuery         |
+| `test:modules`                                                       | The modules (`ngRoute`, etc.), with the built `angular.js` |
+| `test:modules-ngAnimate`, `test:modules-ngMock`                      | The modules that cannot be loaded together with the others |
+| `test:docs`                                                          | The application of the web site                            |
+| `test:node`                                                          | `$q` with the Promises/A+ tests, and the i18n scripts      |
 
 While you work, run one suite, and only the specs whose name contains some text:
 

@@ -2070,6 +2070,11 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       $$trustedTypes
     ) {
       var SIMPLE_ATTR_NAME = /^\w/;
+      // The boolean attributes according to jQuery 3
+      var JQUERY_BOOLEAN_ATTR =
+        /^(?:checked|selected|async|autofocus|autoplay|controls|defer|disabled|hidden|ismap|loop|multiple|open|readonly|required|scoped)$/i;
+      // jQuery 4 does not know the boolean attributes anymore, and removes any attribute whose value is `false`
+      var emulatesJQuery3Attr = jqLite('<input>').attr('disabled', true)[0].getAttribute('disabled') !== 'disabled';
       var specialAttrHolder = window.document.createElement('div');
 
       var commentDirectivesEnabled = commentDirectivesEnabledConfig;
@@ -2285,9 +2290,13 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                   var checked = this.$$checkedValue;
                   this.$$element.attr(
                     attrName,
-                    checked && checked.value === value
-                      ? $$trustedTypes.attribute(node, attrName, checked.context, value)
-                      : value
+                    getAttrValue(
+                      node,
+                      attrName,
+                      checked && checked.value === value
+                        ? $$trustedTypes.attribute(node, attrName, checked.context, value)
+                        : value
+                    )
                   );
                 }
               } else {
@@ -2346,6 +2355,17 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           };
         }
       };
+
+      // The value to give to `attr()`, so that jQuery 4 writes the same attribute as jQuery 3: `disabled="disabled"`
+      // instead of `disabled="true"`, and `draggable="false"` instead of no attribute
+      function getAttrValue(node, attrName, value) {
+        if (!emulatesJQuery3Attr) return value;
+
+        // As in jQuery 3, there are no boolean attributes in SVG and MathML
+        var isBoolean = JQUERY_BOOLEAN_ATTR.test(attrName) && !jqLite.isXMLDoc(node);
+        if (value === false) return isBoolean ? value : 'false';
+        return isBoolean && !/^hidden=until-found$/i.test(attrName + '=' + value) ? attrName : value;
+      }
 
       function setSpecialAttr(element, attrName, value) {
         // Attributes names that do not start with letters (such as `(click)`) cannot be set using `setAttribute`

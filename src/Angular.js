@@ -2014,13 +2014,14 @@ function getBlockNodes(nodes) {
   for (var i = 1; node !== endNode && (node = node.nextSibling); i++) {
     if (blockNodes || nodes[i] !== node) {
       if (!blockNodes) {
-        blockNodes = jqLite(slice.call(nodes, 0, i));
+        blockNodes = slice.call(nodes, 0, i);
       }
       blockNodes.push(node);
     }
   }
 
-  return blockNodes || nodes;
+  // The collections of jQuery 4 have no `push()`, so only create one now
+  return blockNodes ? jqLite(blockNodes) : nodes;
 }
 
 /**

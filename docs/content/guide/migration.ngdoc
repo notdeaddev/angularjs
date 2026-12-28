@@ -21,7 +21,7 @@ AngularJS 1.10 adds support for modern browser features. Most applications have 
 AngularJS packages together: `angular-messages`, `angular-route` and `angular-sanitize` 1.10 do not work with an older
 `angular`.
 
-If you come from 1.8 or older, read {@link guide/migration#migrating-from-1-8-x-to-1-9 the next section} too.
+If you come from 1.8 or older, read {@link guide/migration#migrating-from-1-8-x-to-1-9 the section about 1.9} too.
 
 - **`<form method="dialog">` closes its `<dialog>`**, as in plain HTML. Before, AngularJS prevented it. If the dialog
   has to stay open, e.g. because the form is invalid, call `$event.preventDefault()` in `ng-submit`.
@@ -32,6 +32,28 @@ If you come from 1.8 or older, read {@link guide/migration#migrating-from-1-8-x-
   elements with `addValidElements()`, and use custom URL schemes, add them to
   {@link ng.$compileProvider#imgSrcSanitizationTrustedUrlList `imgSrcSanitizationTrustedUrlList`} instead of
   `aHrefSanitizationTrustedUrlList`.
+
+## Migrating to jQuery 4
+
+AngularJS works with jQuery 4, which is optional. Read the
+[jQuery 4 upgrade guide](https://jquery.com/upgrade-guide/4.0/) for the code of your application that uses jQuery,
+including your directives. Some of its changes are also visible through AngularJS:
+
+- **Numbers in {@link ng.directive:ngStyle `ng-style`}** and in the styles of animations: jQuery 4 only adds `px` to a few
+  properties, such as `width`, `margin` and `top`. For the other properties that need a unit, write
+  `{'font-size': '12px'}` instead of `{'font-size': 12}`, which is ignored. Numbers still work for the properties without
+  a unit, such as `opacity`. jqLite never adds a unit.
+- **`element.attr('disabled')`** returns the value as it is in the HTML, for example an empty string, instead of `'disabled'`.
+  Use `element.prop('disabled')`.
+- **`element.attr('draggable', false)`** removes the attribute. Use `element.attr('draggable', 'false')`, or
+  `attrs.$set('draggable', false)`, which still writes `false`.
+- **The `focusin` and `focusout` events** come after `focus` and `blur` instead of before, as they do with jqLite. This
+  concerns `ng-on-focusin`, `ng-on-focusout` and `updateOn: 'focusout'`. To run code after the model is updated, use
+  `ng-change` instead of `ng-blur`.
+- **Scripts in templates:** a `<script src>` of the same site that has the attribute `crossorigin` is loaded asynchronously,
+  so the scripts after it run first. Remove the attribute.
+- **Templates that start with a table element,** such as `<tr>`: the elements after it that a table cannot contain are no
+  longer dropped. With `replace: true`, such a template throws {@link error/$compile/tplrt tplrt}, as with jqLite.
 
 ## Migrating from 1.8.x to 1.9
 

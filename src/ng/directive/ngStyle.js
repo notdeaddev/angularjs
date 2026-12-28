@@ -20,6 +20,9 @@
  * object whose keys are CSS style names and values are corresponding values for those CSS
  * keys.
  *
+ * Give the lengths with their unit, e.g. `'12px'`: jqLite never adds one to a number, and jQuery 4 only adds `px` to a
+ * few properties, such as `width`.
+ *
  * Since some CSS style names are not valid keys for an object, they must be quoted.
  * See the 'background-color' style in the example below.
  *

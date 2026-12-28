@@ -2,6 +2,7 @@
  * Static file server for the end-to-end tests:
  *  - `/e2e/fixtures/<name>/<file>`: a file of a fixture, or else of `build/` (e.g. `angular.js`)
  *  - `/e2e/jquery/<name>/<file>`: the same, with jQuery loaded before AngularJS
+ *  - `/e2e/jquery-4/<name>/<file>`: the same, with jQuery 4
  *  - `/node_modules/<file>`
  *  - anything else: the documentation in `build/docs/`, served the way GitHub Pages does it
  */
@@ -27,7 +28,7 @@ function findFile(...candidates) {
 }
 
 function resolveFile(pathname) {
-  const [, fixture, file] = /^\/e2e\/(?:fixtures|jquery)\/([\w-]+)\/(.*)$/.exec(pathname) || [];
+  const [, fixture, file] = /^\/e2e\/(?:fixtures|jquery|jquery-4)\/([\w-]+)\/(.*)$/.exec(pathname) || [];
   if (fixture) {
     return findFile(path.join(__dirname, 'fixtures', fixture, file || 'index.html'), path.join(root, 'build', file));
   }
@@ -66,10 +67,11 @@ http
     }
 
     let content = fs.readFileSync(file);
-    if (pathname.startsWith('/e2e/jquery/') && file.endsWith('.html')) {
+    const [, jquery] = /^\/e2e\/(jquery|jquery-4)\//.exec(pathname) || [];
+    if (jquery && file.endsWith('.html')) {
       content = content
         .toString()
-        .replace('<script', '<script src="/node_modules/jquery/dist/jquery.js"></script>\n<script');
+        .replace('<script', `<script src="/node_modules/${jquery}/dist/jquery.js"></script>\n<script`);
     }
     // For the example of the `ngCsp` directive, which is named `example.csp`
     if (/\.csp\//.test(pathname)) res.setHeader('Content-Security-Policy', "default-src 'self'");

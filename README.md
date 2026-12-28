@@ -66,7 +66,7 @@ hashes of the files, and a zip file with all of them.
 | 1.10.x          | Supported                                                                       |
 | 1.9.x and older | Not supported: [upgrade to 1.10](https://angularjs.notdead.dev/guide/migration) |
 
-AngularJS supports the current versions of Chrome, Edge, Firefox and Safari, and jQuery 2.1 to 3.x, which is
+AngularJS supports the current versions of Chrome, Edge, Firefox and Safari, and jQuery 2.1 to 4.x, which is
 optional.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).

@@ -11,8 +11,10 @@ updates:
       # Old versions on purpose: AngularJS supports them
       - dependency-name: jquery-2.1
       - dependency-name: jquery-2.2
-      # AngularJS does not support jQuery 4
+      # Version 4 is tested too, as jquery-4
       - dependency-name: jquery
+        update-types: [version-update:semver-major]
+      - dependency-name: jquery-4
         update-types: [version-update:semver-major]
       # Version 2 has no createStream()
       - dependency-name: sax
