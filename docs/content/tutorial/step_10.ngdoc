@@ -167,37 +167,6 @@ You should now see the following output in the Karma tab:
 Chrome 49.0: Executed 3 of 3 SUCCESS (0.159 secs / 0.136 secs)
 ```
 
-We also added a new E2E test that navigates to the 'Nexus S' details page and verifies that the
-heading on the page is "Nexus S".
-
-<br />
-**`e2e-tests/scenarios.js`**
-
-```js
-  ...
-
-  describe('View: Phone detail', function() {
-
-    beforeEach(function() {
-      browser.get('index.html#!/phones/nexus-s');
-    });
-
-    it('should display the `nexus-s` page', function() {
-      expect(element(by.binding('$ctrl.phone.name')).getText()).toBe('Nexus S');
-    });
-
-  });
-
-  ...
-```
-
-## Experiments
-
-<div></div>
-
-* Using [Protractor's API][protractor-docs] as a reference, write a test that verifies that we display 4 thumbnail
-  images on the 'Nexus S' details page.
-
 
 ## Summary
 
@@ -206,6 +175,3 @@ write your own custom display filter.
 
 
 <ul doc-tutorial-nav="10"></ul>
-
-
-[protractor-docs]: https://www.protractortest.org/#/api

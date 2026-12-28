@@ -28,7 +28,6 @@ When you finish the tutorial you will be able to:
 * Create a dynamic application that works in all modern browsers.
 * Use data binding to wire up your data model to your views.
 * Create and run unit tests, with Karma.
-* Read and understand end-to-end tests.
 * Move application logic out of the template and into components and controllers.
 * Get data from a server using AngularJS services.
 * Apply animations to your application, using the `ngAnimate` module.
@@ -145,12 +144,11 @@ Once you have Node.js installed on your machine, you can download these dependen
 npm install
 ```
 
-This command reads angular-phonecat's `package.json` file and downloads the following dependencies
-into the `node_modules` directory:
+This command reads angular-phonecat's `package.json` file and downloads its dependencies into the
+`node_modules` directory, including:
 
 * [Http-Server][http-server] - simple local static web server
 * [Karma][karma] - unit test runner
-* [Protractor][protractor] - end-to-end (E2E) test runner (discontinued, see [below](tutorial/#e2e-tests))
 
 Running `npm install` will also automatically copy the AngularJS framework and other dependencies
 necessary for our app to work into the `app/lib/` directory.
@@ -252,15 +250,9 @@ feedback about whether your changes pass the unit tests while you are working on
 E2E (end-to-end) tests ensure that the application as a whole operates as expected. They simulate real user
 interaction with the real application running in the browser.
 
-The E2E tests of this project are kept in the `e2e-tests` directory, and were written for
-[Protractor][protractor], the E2E test runner of the original AngularJS project.
-
-<div class="alert alert-warning">
-  Protractor was discontinued in 2023, and `npm run protractor` fails with current versions of Chrome: it
-  can only install a driver for Chrome 114 or older. You can **skip the E2E tests**: no step depends on them.
-  The tutorial still shows them, because they explain what each step is expected to do.
-  See the {@link guide/e2e-testing E2E testing guide} to test your own applications.
-</div>
+This tutorial only covers unit tests. Ignore the `e2e-tests` directory of the project: its tests need a test
+runner that is discontinued, and that does not work with current browsers. To write E2E tests for your own
+applications, see the {@link guide/e2e-testing E2E testing guide}.
 
 
 ### Updating dependencies
@@ -314,5 +306,4 @@ Now that you have set up your local machine, let's get started with the tutorial
 [nvm]: https://github.com/nvm-sh/nvm
 [nvm-windows]: https://github.com/coreybutler/nvm-windows
 [package-lock]: https://docs.npmjs.com/cli/configuring-npm/package-lock-json
-[protractor]: https://github.com/angular/protractor
 [semver-ranges]: https://github.com/npm/node-semver#ranges
