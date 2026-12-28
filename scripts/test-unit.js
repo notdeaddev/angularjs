@@ -34,6 +34,7 @@ const isolated = (name, ...deps) => [...deps, ...files.angularModules[name], `te
 const suites = {
   jqlite: ['node_modules/jquery/dist/jquery.js', 'test/jquery_remove.js', ...everything, '!test/jquery_alias.js'],
   jquery: withJquery('jquery'),
+  'jquery-4': withJquery('jquery-4'),
   'jquery-2.2': withJquery('jquery-2.2'),
   'jquery-2.1': withJquery('jquery-2.1'),
   modules: [

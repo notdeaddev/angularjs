@@ -20,6 +20,7 @@ module.exports = defineConfig({
   projects: [
     { name: 'angular', testDir: 'test/e2e/tests', use: { baseURL: `${origin}/e2e/fixtures/` } },
     { name: 'angular-jquery', testDir: 'test/e2e/tests', use: { baseURL: `${origin}/e2e/jquery/` } },
+    { name: 'angular-jquery-4', testDir: 'test/e2e/tests', use: { baseURL: `${origin}/e2e/jquery-4/` } },
     // The specs of the examples are extracted from the documentation by `npm run docs`
     { name: 'examples', testDir: 'build/docs-e2e' },
     { name: 'docs', testDir: 'docs/app/e2e' }

@@ -2070,6 +2070,8 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
       $$trustedTypes
     ) {
       var SIMPLE_ATTR_NAME = /^\w/;
+      // jQuery removes these attributes when their value is `false`, in addition to those of `BOOLEAN_ATTR`
+      var JQUERY_BOOLEAN_ATTR = /^(?:async|autofocus|autoplay|controls|defer|hidden|ismap|loop|scoped)$/i;
       var specialAttrHolder = window.document.createElement('div');
 
       var commentDirectivesEnabled = commentDirectivesEnabledConfig;
@@ -2285,9 +2287,12 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
                   var checked = this.$$checkedValue;
                   this.$$element.attr(
                     attrName,
-                    checked && checked.value === value
-                      ? $$trustedTypes.attribute(node, attrName, checked.context, value)
-                      : value
+                    normalizeAttrValue(
+                      attrName,
+                      checked && checked.value === value
+                        ? $$trustedTypes.attribute(node, attrName, checked.context, value)
+                        : value
+                    )
                   );
                 }
               } else {
@@ -2346,6 +2351,15 @@ function $CompileProvider($provide, $$sanitizeUriProvider) {
           };
         }
       };
+
+      // jQuery 4 writes `disabled="true"` instead of `disabled="disabled"`, and removes any attribute whose value is
+      // `false`, such as `draggable`. Do the same thing with every version of jQuery and with jqLite.
+      function normalizeAttrValue(attrName, value) {
+        var lowercasedName = lowercase(attrName);
+
+        if (BOOLEAN_ATTR[lowercasedName]) return value === false ? false : lowercasedName;
+        return value === false && !JQUERY_BOOLEAN_ATTR.test(attrName) ? 'false' : value;
+      }
 
       function setSpecialAttr(element, attrName, value) {
         // Attributes names that do not start with letters (such as `(click)`) cannot be set using `setAttribute`

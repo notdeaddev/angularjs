@@ -4444,6 +4444,25 @@ describe('$compile', function () {
         expect(element.attr('disabled')).toEqual('disabled');
       });
 
+      it('should set the value to the name for interpolated boolean attrs', inject(function ($compile, $rootScope) {
+        element = $compile('<div disabled="{{value}}"></div>')($rootScope);
+        $rootScope.$apply('value = "yes"');
+        expect(element[0].getAttribute('disabled')).toBe('disabled');
+      }));
+
+      it('should write `false` for the attributes that are not boolean', function () {
+        forEach(['draggable', 'contenteditable', 'spellcheck', 'data-open', 'aria-hidden'], function (name) {
+          attr.$set(name, false, true, name);
+          expect(element[0].getAttribute(name)).toBe('false');
+        });
+      });
+
+      it('should keep removing the other boolean attributes of jQuery when value is `false`', function () {
+        attr.$set('hidden', true);
+        attr.$set('hidden', false);
+        expect(element[0].getAttribute('hidden')).toBe(_jqLiteMode ? 'false' : null);
+      });
+
       it('should call removeAttr for boolean attrs when value is `false`', function () {
         attr.$set('disabled', 'value');
 
